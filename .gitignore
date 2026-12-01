@@ -1,1 +1,38 @@
+# Symfony
+/vendor/
+/var/
+/public/bundles/
+/config/secrets/prod/prod.decrypt.private.php
+
+# Environment — local overrides only; .env stays tracked as the reference
+/.env.local
+/.env.local.php
+/.env.*.local
+
+# PHPUnit
+/phpunit.xml
+.phpunit.result.cache
+/.phpunit.cache/
+
+# Node / generated assets
+/node_modules/
+/public/assets/
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Docker runtime data
+/docker/data/
+/docker/mysql-data/
+*.sql.gz
+
+# Local agent sessions
+.claude/
+.cursor/
+
+# Challenge material (not part of the deliverable)
 md/
