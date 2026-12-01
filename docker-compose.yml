@@ -21,9 +21,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      # No APP_ENV here: the dev server reads it from .env, tests get APP_ENV=test
-      # from phpunit.dist.xml (a process-level APP_ENV would win over the phpunit
-      # <server> directive inside the container).
+      # No APP_ENV here: a process-level value would beat phpunit.dist.xml's APP_ENV=test in the container.
       APP_SECRET: ${APP_SECRET}
       DATABASE_URL: ${DATABASE_URL}
     volumes:

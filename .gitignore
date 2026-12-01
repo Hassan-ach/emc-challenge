@@ -1,43 +1,36 @@
-# Symfony
 /vendor/
 /var/
 /public/bundles/
 /config/secrets/prod/prod.decrypt.private.php
 
-# Environment — .env is local only, .env.example is the committed reference
 /.env
 /.env.local
 /.env.local.php
 /.env.*.local
 
-# PHPUnit
 /phpunit.xml
 .phpunit.result.cache
 /.phpunit.cache/
 
-# Node / generated assets
 /node_modules/
 /public/assets/
 
-# IDE and OS
 .idea/
 .vscode/
 *.iml
 .DS_Store
 Thumbs.db
 
-# Docker runtime data
 /docker/data/
 /docker/mysql-data/
 *.sql.gz
 
-# Local agent sessions
 .claude/
 .cursor/
 .opencode/
 
-# Challenge material (not part of the deliverable)
+# Challenge material, deliberately not part of the deliverable
 md/
 
-# Local implementation plan (never committed or pushed)
+# Local working notes, never pushed
 IMPL-PLAN.md
