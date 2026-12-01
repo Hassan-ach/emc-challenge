@@ -80,9 +80,10 @@ erDiagram
         int passenger_id FK
         int from_position
         int to_position
-        int seats
+        int seats "1..4"
         decimal price "snapshot"
-        enum status "pending, confirmed, cancelled"
+        enum status "confirmed, cancelled"
+        enum cancelled_by "nullable"
         datetime cancelled_at "nullable"
         datetime created_at
     }
@@ -90,6 +91,7 @@ erDiagram
         int id PK
         int booking_id FK
         decimal amount
+        decimal refund_amount "nullable"
         enum status "pending, paid, failed, refunded"
         string reference
         datetime paid_at "nullable"
@@ -107,6 +109,7 @@ erDiagram
     }
     PLATFORM_SETTING {
         int id PK "toujours 1"
+        decimal suggested_price_per_km
         decimal min_price_per_km
         decimal max_price_per_km
         int time_margin_minutes
@@ -236,9 +239,10 @@ et `status = 'published'`.
 | `passenger_id` | INT UNSIGNED | non | FK → `user.id` | Compte qui réserve |
 | `from_position` | TINYINT UNSIGNED | non | | Arrêt d'embarquement |
 | `to_position` | TINYINT UNSIGNED | non | > `from_position` | Arrêt de descente |
-| `seats` | TINYINT UNSIGNED | non | ≥ 1 | Places réservées |
+| `seats` | TINYINT UNSIGNED | non | 1 ≤ seats ≤ 4 | Places réservées, tout ou rien |
 | `price` | DECIMAL(10,2) | non | | **Copie**, **par place** : somme des `leg_to_next_price` couverts. Total payé = `price × seats` |
-| `status` | VARCHAR(20) | non | `pending`, `confirmed`, `cancelled` | |
+| `status` | VARCHAR(20) | non | `confirmed`, `cancelled` | |
+| `cancelled_by` | VARCHAR(20) | oui | `passenger`, `driver`, `admin` | Auteur de l'annulation |
 | `cancelled_at` | DATETIME | oui | | |
 | `created_at` | DATETIME | non | | |
 
@@ -247,6 +251,13 @@ et `status = 'published'`.
 - `INDEX (passenger_id)` — sert l'espace passager.
 - Invariant applicatif : `from_position` et `to_position` existent dans `trip_stop`
   **pour ce `trip_id`**.
+- Une réservation est créée `confirmed` avec son `Payment` `paid` **dans la même
+  transaction** ; il n'existe pas d'état `pending`.
+- La réservation ferme à `scheduled_at` de l'arrêt `from_position`, pas à l'heure de
+  départ du trajet.
+- Un conducteur ne peut pas réserver son propre trajet.
+- Un passager ne peut pas détenir deux réservations `confirmed` qui partagent un tronçon
+  sur le même trajet.
 
 ### `payment` — paiement simulé
 
@@ -255,11 +266,16 @@ et `status = 'published'`.
 | `id` | INT UNSIGNED AI | non | PK | |
 | `booking_id` | INT UNSIGNED | non | FK → `booking.id`, UNIQUE | Un paiement par réservation |
 | `amount` | DECIMAL(10,2) | non | | = `booking.price × booking.seats` |
-| `status` | VARCHAR(20) | non | `pending`, `paid`, `failed`, `refunded` | |
+| `refund_amount` | DECIMAL(10,2) | oui | 0 ≤ refund_amount ≤ amount | Montant remboursé (total ou partiel) |
+| `status` | VARCHAR(20) | non | `pending`, `paid`, `failed`, `refunded` | `refunded` couvre aussi les remboursements partiels |
 | `reference` | VARCHAR(64) | non | | Référence du faux prestataire |
 | `paid_at` | DATETIME | oui | | |
 | `refunded_at` | DATETIME | oui | | |
 | `created_at` | DATETIME | non | | |
+
+**Contraintes :** le `Payment` est créé `paid` dans la même transaction que la réservation
+(D-30). `pending` et `failed` restent dans l'énumération pour un futur prestataire réel,
+mais ne sont pas produits par le flux actuel.
 
 ### `review` — avis
 
@@ -284,6 +300,7 @@ et `status = 'published'`.
 | Colonne | Type | Null | Contrainte | Description |
 |---|---|---|---|---|
 | `id` | TINYINT | non | PK, toujours `1` | Ligne unique |
+| `suggested_price_per_km` | DECIMAL(6,3) | non | > 0 | Tarif de référence du prix suggéré ; défaut = milieu de la bande |
 | `min_price_per_km` | DECIMAL(6,3) | non | > 0 | Borne basse de la bande |
 | `max_price_per_km` | DECIMAL(6,3) | non | > min | Borne haute de la bande |
 | `time_margin_minutes` | SMALLINT UNSIGNED | non | défaut 15 | Marge d'**affichage** uniquement |
@@ -320,29 +337,63 @@ et `status = 'published'`.
 | Un avis par auteur et par réservation | `UNIQUE (booking_id, author_id)` | — |
 | Un paiement par réservation | `UNIQUE (booking_id)` | — |
 | Trajet immuable dès la première réservation | — | Garde dans le service de mise à jour |
+| Places par réservation entre 1 et 4 | `CHECK` (ou validation) | Formulaire + service |
+| Un conducteur ne réserve pas son trajet | — | Garde dans le service de réservation |
+| Pas deux réservations actives chevauchantes | — | Vérification dans la transaction |
+| Réservation créée avec un paiement payé | — | Même transaction |
+| Remboursement calculé par palier | — | Service unique + un test par borne |
 
 ## 5. Requêtes clés
 
-### Recherche d'un trajet (sens garanti)
+### Recherche d'un trajet (sens garanti + places disponibles pour la portion)
 
 ```sql
-SELECT DISTINCT t.*
-FROM trip t
-JOIN trip_stop s_from ON s_from.trip_id = t.id AND s_from.city_id = :from
-JOIN trip_stop s_to   ON s_to.trip_id   = t.id AND s_to.city_id   = :to
-WHERE s_from.position < s_to.position
-  AND s_from.scheduled_at >= :day_start
-  AND s_from.scheduled_at <  :day_end
-  AND t.status = 'published'
-ORDER BY s_from.scheduled_at;
+WITH portions AS (
+  SELECT s_from.trip_id, s_from.position AS from_pos, s_to.position AS to_pos
+  FROM trip_stop s_from
+  JOIN trip_stop s_to ON s_to.trip_id = s_from.trip_id
+  WHERE s_from.city_id = :from
+    AND s_to.city_id   = :to
+    AND s_from.position < s_to.position
+    AND s_from.scheduled_at >= :day_start
+    AND s_from.scheduled_at <  :day_end
+    AND s_from.scheduled_at >  NOW()
+),
+occupation AS (
+  SELECT p.trip_id, p.from_pos, p.to_pos,
+         COALESCE(SUM(b.seats), 0) AS used
+  FROM portions p
+  JOIN trip_stop leg ON leg.trip_id = p.trip_id
+                    AND leg.position >= p.from_pos
+                    AND leg.position <  p.to_pos
+  LEFT JOIN booking b
+         ON b.trip_id = p.trip_id
+        AND b.status = 'confirmed'
+        AND b.from_position <= leg.position
+        AND b.to_position   >  leg.position
+  GROUP BY p.trip_id, p.from_pos, p.to_pos, leg.position
+)
+SELECT t.*, o.from_pos, o.to_pos,
+       t.seats_offered - MAX(o.used) AS seats_available
+FROM occupation o
+JOIN trip t ON t.id = o.trip_id
+WHERE t.status = 'published'
+GROUP BY t.id, o.from_pos, o.to_pos
+HAVING seats_available >= 1
+ORDER BY t.departure_at;
 ```
+
+`seats_available = seats_offered − max(occupation)` sur les tronçons de la portion : c'est
+le nombre de places réellement réservables. Les trajets où ce nombre est inférieur à 1
+sont masqués.
 
 ### Vérification de disponibilité (dans la transaction)
 
 ```sql
 BEGIN;
 
--- 1. Point de sérialisation : deux réservations du même trajet s'exécutent l'une après l'autre
+-- 1. PREMIÈRE instruction de la transaction, aucune lecture Doctrine avant :
+--    point de sérialisation ; deux réservations du même trajet s'exécutent l'une après l'autre
 SELECT id FROM trip WHERE id = :trip FOR UPDATE;
 
 -- 2. Réservations chevauchant la plage demandée
@@ -358,8 +409,14 @@ WHERE trip_id = :trip
 --    si occupation(t) + :seats > trip.seats_offered → ROLLBACK
 
 INSERT INTO booking (...) VALUES (...);
+-- 4. Payment créé « paid » dans la même transaction (D-30)
 COMMIT;
 ```
+
+**Règle (D-31) :** le verrou est la **première instruction** de la transaction. En InnoDB /
+REPEATABLE READ, le snapshot de lecture est pris à la première lecture cohérente ; toute
+lecture antérieure fige un état périmé et fausse la vérification. **Rien ne doit être chargé
+via Doctrine avant le verrou** dans la transaction de réservation.
 
 ### Tronçons couverts par une réservation
 
@@ -376,4 +433,8 @@ prix de la portion  = SUM(leg_to_next_price) sur ces positions
 - `UNIQUE (trip_id, position)` via `#[UniqueConstraint]` sur l'entité `TripStop`.
 - Montants en `DECIMAL` (`Types::DECIMAL`, `precision`/`scale`) ; comparaisons de la bande
   de prix converties en **centimes entiers** dans le service pour éviter les flottants.
+- `Booking.cancelled_by` et `Booking.status` : `BackedEnum` + `enumType`, ou constantes de
+  classe mappées en `string`.
+- `Payment.refund_amount` : `DECIMAL(10,2)` nullable ; `0.00` signifie « annulé sans
+  remboursement » (le statut reste `paid`).
 - Tous les `DATETIME` stockés en **UTC**, affichés en `Africa/Casablanca`.
