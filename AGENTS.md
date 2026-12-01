@@ -72,6 +72,10 @@ doc silently and never let code and docs drift apart.
 - **No cross-reference noise.** Decision IDs (`D-xx`), phase names and task lists stay in
   the docs (`docs/DECISIONS.md`) and the local plan. Never cite them in code, code
   comments, or `AGENTS.md` — and never in commit messages.
+- **No comments in code.** Names, types and structure should carry the meaning. Add a
+  comment only when the code genuinely cannot be understood without one (a non-obvious
+  workaround, a subtle invariant, or documenting *why* something is deliberately absent).
+  Never leave narration, "what" comments, or commented-out code.
 - One commit per task (a task may touch several files, e.g. entity + migration + test).
   Messages are small, focused, and **in English**, imperative (e.g.
   `feat: add booking service with for update lock as first statement`). No AI-marking
