@@ -33,6 +33,7 @@ Thumbs.db
 # Local agent sessions
 .claude/
 .cursor/
+.opencode/
 
 # Challenge material (not part of the deliverable)
 md/
