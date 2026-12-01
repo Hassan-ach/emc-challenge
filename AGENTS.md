@@ -67,9 +67,10 @@ doc silently and never let code and docs drift apart.
 - Small tasks. Write or update tests before or with the code. Run the suite before declaring
   a task done.
 - One commit per task (a task may touch several files, e.g. entity + migration + test).
-  Messages are small, focused, and in French, imperative (e.g.
-  "docs: précise les bornes d'annulation"). No AI-marking requirement in commit messages.
-- Docs and commit messages are both in French.
+  Messages are small, focused, and **in English**, imperative (e.g.
+  `feat: add booking service with for update lock as first statement`). No AI-marking
+  requirement in commit messages.
+- Docs stay in French; **commit messages are in English**.
 - Never amend, rebase, reset, squash or force-push. Fix mistakes with a new commit.
 - Never write secrets in any file. Only `.env.example` is committed, with placeholder values.
 - Do not push unless asked. The human pushes.

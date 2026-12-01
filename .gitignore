@@ -36,3 +36,6 @@ Thumbs.db
 
 # Challenge material (not part of the deliverable)
 md/
+
+# Local implementation plan (never committed or pushed)
+IMPL-PLAN.md
