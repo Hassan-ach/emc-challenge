@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261201164057 extends AbstractMigration
+final class Version20261201165335 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -21,7 +21,7 @@ final class Version20261201164057 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE `admin` (id INT AUTO_INCREMENT NOT NULL, email VARCHAR(180) NOT NULL, password VARCHAR(255) NOT NULL, display_name VARCHAR(100) NOT NULL, roles JSON NOT NULL, created_at DATETIME NOT NULL, UNIQUE INDEX UNIQ_880E0D76E7927C74 (email), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
-        $this->addSql('CREATE TABLE booking (id INT AUTO_INCREMENT NOT NULL, from_position SMALLINT NOT NULL, to_position SMALLINT NOT NULL, seats SMALLINT NOT NULL, price NUMERIC(10, 2) NOT NULL, status VARCHAR(255) NOT NULL, cancelled_by VARCHAR(20) DEFAULT NULL, cancelled_at DATETIME DEFAULT NULL, created_at DATETIME NOT NULL, trip_id INT NOT NULL, passenger_id INT NOT NULL, INDEX idx_booking_trip_status (trip_id, status), INDEX idx_booking_passenger (passenger_id), INDEX IDX_E00CEDDEA5BC2E0E (trip_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
+        $this->addSql('CREATE TABLE booking (id INT AUTO_INCREMENT NOT NULL, from_position SMALLINT NOT NULL, to_position SMALLINT NOT NULL, seats SMALLINT NOT NULL, price NUMERIC(10, 2) NOT NULL, status VARCHAR(20) DEFAULT NULL, cancelled_by VARCHAR(20) DEFAULT NULL, cancelled_at DATETIME DEFAULT NULL, created_at DATETIME NOT NULL, trip_id INT NOT NULL, passenger_id INT NOT NULL, INDEX idx_booking_trip_status (trip_id, status), INDEX idx_booking_passenger (passenger_id), INDEX IDX_E00CEDDEA5BC2E0E (trip_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
         $this->addSql('CREATE TABLE city (id INT AUTO_INCREMENT NOT NULL, name VARCHAR(120) NOT NULL, region VARCHAR(120) DEFAULT NULL, latitude NUMERIC(9, 6) NOT NULL, longitude NUMERIC(9, 6) NOT NULL, created_at DATETIME NOT NULL, UNIQUE INDEX UNIQ_2D5B02345E237E06 (name), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
         $this->addSql('CREATE TABLE payment (id INT AUTO_INCREMENT NOT NULL, amount NUMERIC(10, 2) NOT NULL, refund_amount NUMERIC(10, 2) DEFAULT NULL, status VARCHAR(20) DEFAULT NULL, reference VARCHAR(64) NOT NULL, paid_at DATETIME DEFAULT NULL, refunded_at DATETIME DEFAULT NULL, created_at DATETIME NOT NULL, booking_id INT NOT NULL, UNIQUE INDEX UNIQ_6D28840D3301C60 (booking_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
         $this->addSql('CREATE TABLE platform_setting (id INT NOT NULL, suggested_price_per_km NUMERIC(6, 3) NOT NULL, min_price_per_km NUMERIC(6, 3) NOT NULL, max_price_per_km NUMERIC(6, 3) NOT NULL, time_margin_minutes SMALLINT NOT NULL, auto_complete_after_minutes SMALLINT NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');

@@ -38,7 +38,7 @@ class Booking
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $price = null;
 
-    #[ORM\Column(enumType: BookingStatus::class)]
+    #[ORM\Column(nullable: true, length: 20, enumType: BookingStatus::class)]
     private BookingStatus $status = BookingStatus::Confirmed;
 
     #[ORM\Column(name: 'cancelled_by', nullable: true, length: 20, enumType: CancelledBy::class)]

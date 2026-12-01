@@ -442,13 +442,12 @@ prix de la portion  = SUM(leg_to_next_price) sur ces positions
 - Les index FK à colonne unique redondants avec les index composites (ex.
   `booking.trip_id` vs `idx_booking_trip_status`) sont conservés : overhead d'écriture
   accepté à ce niveau de concurrence.
-- `enum` mappé en `string` + constante de classe (ou `BackedEnum` + `enumType`).
+- `enum` mappé en `BackedEnum` + `enumType`.
 - `json` mappé en `Types::JSON` (`route_geometry`, `roles`).
 - `UNIQUE (trip_id, position)` via `#[UniqueConstraint]` sur l'entité `TripStop`.
 - Montants en `DECIMAL` (`Types::DECIMAL`, `precision`/`scale`) ; comparaisons de la bande
   de prix converties en **centimes entiers** dans le service pour éviter les flottants.
-- `Booking.cancelled_by` et `Booking.status` : `BackedEnum` + `enumType`, ou constantes de
-  classe mappées en `string`.
+- `Booking.cancelled_by` et `Booking.status` : `BackedEnum` + `enumType`.
 - `Payment.refund_amount` : `DECIMAL(10,2)` nullable ; `0.00` signifie « annulé sans
   remboursement » (le statut reste `paid`).
 - Tous les `DATETIME` stockés en **UTC**, affichés en `Africa/Casablanca`.
