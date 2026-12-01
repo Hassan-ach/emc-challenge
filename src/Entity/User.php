@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -42,8 +44,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    /** @var Collection<int, Vehicle> */
+    #[ORM\OneToMany(mappedBy: 'owner', targetEntity: Vehicle::class)]
+    private Collection $vehicles;
+
+    /** @var Collection<int, Trip> */
+    #[ORM\OneToMany(mappedBy: 'driver', targetEntity: Trip::class)]
+    private Collection $trips;
+
+    /** @var Collection<int, Booking> */
+    #[ORM\OneToMany(mappedBy: 'passenger', targetEntity: Booking::class)]
+    private Collection $bookings;
+
+    /** @var Collection<int, Review> */
+    #[ORM\OneToMany(mappedBy: 'author', targetEntity: Review::class)]
+    private Collection $reviewsWritten;
+
+    /** @var Collection<int, Review> */
+    #[ORM\OneToMany(mappedBy: 'target', targetEntity: Review::class)]
+    private Collection $reviewsReceived;
+
     public function __construct()
     {
+        $this->vehicles = new ArrayCollection();
+        $this->trips = new ArrayCollection();
+        $this->bookings = new ArrayCollection();
+        $this->reviewsWritten = new ArrayCollection();
+        $this->reviewsReceived = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
@@ -151,5 +178,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /** @return Collection<int, Vehicle> */
+    public function getVehicles(): Collection
+    {
+        return $this->vehicles;
+    }
+
+    /** @return Collection<int, Trip> */
+    public function getTrips(): Collection
+    {
+        return $this->trips;
+    }
+
+    /** @return Collection<int, Booking> */
+    public function getBookings(): Collection
+    {
+        return $this->bookings;
+    }
+
+    /** @return Collection<int, Review> */
+    public function getReviewsWritten(): Collection
+    {
+        return $this->reviewsWritten;
+    }
+
+    /** @return Collection<int, Review> */
+    public function getReviewsReceived(): Collection
+    {
+        return $this->reviewsReceived;
     }
 }
