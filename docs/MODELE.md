@@ -284,7 +284,7 @@ départ est dans la journée demandée, et s'il reste **au moins une place sur l
 demandée**.
 
 Les places disponibles pour la portion valent
-`places_libres = seats_offered − max(occupation)` sur ses tronçons : c'est ce que le
+`seats_available = seats_offered − max(occupation)` sur ses tronçons : c'est ce que le
 passager peut réellement réserver, pas la capacité du véhicule. Les trajets dont ce nombre
 est inférieur à 1 sont masqués.
 
@@ -315,12 +315,12 @@ occupation AS (
   GROUP BY p.trip_id, p.from_pos, p.to_pos, leg.position
 )
 SELECT t.*, o.from_pos, o.to_pos,
-       t.seats_offered - MAX(o.used) AS places_libres
+       t.seats_offered - MAX(o.used) AS seats_available
 FROM occupation o
 JOIN trip t ON t.id = o.trip_id
 WHERE t.status = 'published'
 GROUP BY t.id, o.from_pos, o.to_pos
-HAVING places_libres >= 1
+HAVING seats_available >= 1
 ORDER BY t.departure_at;
 ```
 
