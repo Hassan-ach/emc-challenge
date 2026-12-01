@@ -29,6 +29,15 @@ class TripCreationServiceTest extends KernelTestCase
         self::bootKernel();
         $this->em = self::getContainer()->get(EntityManagerInterface::class);
         $this->em->getConnection()->beginTransaction();
+        $this->ensureSettings();
+    }
+
+    private function ensureSettings(): void
+    {
+        if ($this->em->find(\App\Entity\PlatformSetting::class, 1) === null) {
+            $this->em->persist(\App\Entity\PlatformSetting::defaults());
+            $this->em->flush();
+        }
     }
 
     protected function tearDown(): void
@@ -215,16 +224,26 @@ class TripCreationServiceTest extends KernelTestCase
     {
         $driver = $this->user('driver-create@example.com');
         $vehicle = $this->vehicle($driver, 'AA-111-AA', 5);
-        $cityRepo = $this->em->getRepository(City::class);
-        $marrakech = $cityRepo->findOneBy(['name' => 'Marrakech']);
-        $essaouira = $cityRepo->findOneBy(['name' => 'Essaouira']);
-        $agadir = $cityRepo->findOneBy(['name' => 'Agadir']);
-
-        self::assertNotNull($marrakech);
-        self::assertNotNull($essaouira);
-        self::assertNotNull($agadir);
+        $marrakech = $this->city('Marrakech', 31.629472, -7.981084);
+        $essaouira = $this->city('Essaouira', 31.508492, -9.759535);
+        $agadir = $this->city('Agadir', 30.427755, -9.598107);
 
         return [$driver, $vehicle, $marrakech, $essaouira, $agadir];
+    }
+
+    private function city(string $name, float $latitude, float $longitude): City
+    {
+        $city = $this->em->getRepository(City::class)->findOneBy(['name' => $name]);
+        if ($city === null) {
+            $city = new City();
+            $city->setName($name);
+            $city->setLatitude((string) $latitude);
+            $city->setLongitude((string) $longitude);
+            $this->em->persist($city);
+            $this->em->flush();
+        }
+
+        return $city;
     }
 
     private function user(string $email): User
