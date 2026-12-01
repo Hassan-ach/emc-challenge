@@ -1,0 +1,4 @@
+services:
+    App\Testing\SqlCollectorMiddleware:
+        public: true
+        tags: ['doctrine.middleware']

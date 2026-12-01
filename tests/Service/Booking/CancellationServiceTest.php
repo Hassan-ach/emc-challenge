@@ -111,6 +111,25 @@ class CancellationServiceTest extends KernelTestCase
         self::assertSame('cancelled', $booking->getStatus()->value);
     }
 
+    public function testRefundTierBoundariesJustEitherSideOfThe24hMark(): void
+    {
+        $booking1 = $this->bookOne();
+        $this->service->cancelByPassenger(
+            $booking1,
+            $booking1->getPassenger(),
+            now: new \DateTimeImmutable('2026-12-02 07:59:59', new \DateTimeZone('UTC'))
+        );
+        self::assertSame('480.00', $this->paymentOf($booking1)->getRefundAmount());
+
+        $booking2 = $this->bookOne();
+        $this->service->cancelByPassenger(
+            $booking2,
+            $booking2->getPassenger(),
+            now: new \DateTimeImmutable('2026-12-02 08:00:01', new \DateTimeZone('UTC'))
+        );
+        self::assertSame('240.00', $this->paymentOf($booking2)->getRefundAmount());
+    }
+
     public function testRefundTierBoundariesJustEitherSideOfTheTwoHourMark(): void
     {
         $booking1 = $this->bookOne();

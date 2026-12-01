@@ -73,6 +73,64 @@ class BookingServiceTest extends KernelTestCase
         self::assertNull($payment->getRefundAmount());
     }
 
+    public function testFirstStatementInsideTheTransactionIsTheLockOnTheTripRow(): void
+    {
+        $collector = self::getContainer()->get('App\Testing\SqlCollectorMiddleware.default');
+
+        $passenger = $this->passenger('rider2@example.com');
+        $collector->reset();
+        $this->service->book(
+            passenger: $passenger,
+            trip: $this->trip,
+            fromPosition: 0,
+            toPosition: 1,
+            seats: 1,
+            now: new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'))
+        );
+
+        self::assertStringContainsString('FOR UPDATE', $collector->statements[0]);
+        self::assertStringContainsString('FROM trip', $collector->statements[0]);
+    }
+
+    public function testCanJoinAnIntermediateStopAfterTheTripDeparted(): void
+    {
+        $rider = $this->passenger('rider-mid@example.com');
+
+        $late = $this->service->book(
+            $rider,
+            $this->trip,
+            1,
+            2,
+            1,
+            now: new \DateTimeImmutable('2026-12-03 09:00:00', new \DateTimeZone('UTC'))
+        );
+        self::assertSame('80.00', $late->getPrice());
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('boarding');
+
+        $this->service->book(
+            $rider,
+            $this->trip,
+            1,
+            2,
+            1,
+            now: new \DateTimeImmutable('2026-12-03 12:00:01', new \DateTimeZone('UTC'))
+        );
+    }
+
+    public function testTwoPassengersMayOverlapWhenSeatsRemain(): void
+    {
+        $rider1 = $this->passenger('rider-share1@example.com');
+        $rider2 = $this->passenger('rider-share2@example.com');
+        $now = new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'));
+
+        $this->service->book($rider1, $this->trip, 0, 1, 1, $now);
+        $second = $this->service->book($rider2, $this->trip, 0, 1, 1, $now);
+
+        self::assertSame('160.00', $second->getPrice());
+    }
+
     public function testDriverCannotBookTheirOwnTrip(): void
     {
         $this->expectException(\DomainException::class);

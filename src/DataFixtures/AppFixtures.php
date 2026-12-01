@@ -13,6 +13,7 @@ use App\Service\Booking\BookingService;
 use App\Service\Routing\TripPreviewService;
 use App\Service\Trip\TripCreationService;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -22,7 +23,7 @@ class AppFixtures extends Fixture
         private readonly TripCreationService $tripCreation,
         private readonly BookingService $bookingService,
         private readonly TripPreviewService $tripPreview,
-        private readonly \Doctrine\ORM\EntityManagerInterface $em,
+        private readonly EntityManagerInterface $em,
     ) {
     }
 

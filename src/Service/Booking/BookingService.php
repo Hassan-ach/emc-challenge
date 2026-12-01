@@ -131,6 +131,12 @@ final class BookingService
             return $booking;
         } catch (\Throwable $exception) {
             $connection->rollBack();
+            if (isset($booking)) {
+                $this->em->detach($booking);
+            }
+            if (isset($payment)) {
+                $this->em->detach($payment);
+            }
 
             throw $exception;
         }
