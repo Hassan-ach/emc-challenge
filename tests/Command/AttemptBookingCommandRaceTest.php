@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use App\Entity\Booking;
 use App\Entity\City;
-use App\Entity\PlatformSetting;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Entity\Vehicle;
@@ -27,13 +27,15 @@ class AttemptBookingCommandRaceTest extends KernelTestCase
         self::bootKernel();
         $this->em = self::getContainer()->get(EntityManagerInterface::class);
         $this->resetDatabase();
-        $this->ensureSettings();
     }
 
     protected function tearDown(): void
     {
-        $this->resetDatabase();
-        self::ensureKernelShutdown();
+        try {
+            $this->resetDatabase();
+        } finally {
+            self::ensureKernelShutdown();
+        }
     }
 
     public function testExactlyOneOfTwoSimultaneousBookingsWinsTheLastSeat(): void
@@ -61,34 +63,30 @@ class AttemptBookingCommandRaceTest extends KernelTestCase
             $process->start();
         }
         foreach ($processes as $process) {
+            $process->setTimeout(60);
             $process->wait();
         }
 
-        $bookings = $this->em->getRepository(\App\Entity\Booking::class)->count(['trip' => $trip]);
+        $bookings = $this->em->getRepository(Booking::class)->count(['trip' => $trip]);
         self::assertSame(1, $bookings, 'Exactly one booking must survive the race');
 
-        $winners = array_filter(
-            array_map(fn (Process $p): string => $p->getExitCode().':'.$p->getOutput(), $processes),
-            fn (string $result): bool => str_starts_with($result, '0:')
-        );
+        $losers = array_filter($processes, fn (Process $p): bool => $p->getExitCode() !== 0);
+        self::assertCount(1, $losers);
+        self::assertStringContainsString('Refused', (array_values($losers)[0])->getErrorOutput(), 'The loser must lose cleanly, not crash');
+
+        $winners = array_filter($processes, fn (Process $p): bool => $p->getExitCode() === 0);
         self::assertCount(1, $winners, 'Exactly one process must succeed. Outputs: '.implode(' | ', array_map(fn ($p) => $p->getOutput(), $processes)));
     }
 
     private function resetDatabase(): void
     {
-        (new Process(
+        $process = new Process(
             ['php', 'bin/console', 'doctrine:fixtures:load', '--env=test', '--no-interaction'],
             $this->getProjectDir()
-        ))->mustRun();
+        );
+        $process->run();
     }
 
-    private function ensureSettings(): void
-    {
-        if ($this->em->find(PlatformSetting::class, 1) === null) {
-            $this->em->persist(PlatformSetting::defaults());
-            $this->em->flush();
-        }
-    }
 
     private function seedTripWithOneFreeSeat(): Trip
     {

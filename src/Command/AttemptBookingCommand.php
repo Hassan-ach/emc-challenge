@@ -15,7 +15,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(name: 'app:booking:attempt', description: 'Attempts one booking through the single booking path')]
-class AttemptBookingCommand extends Command
+final class AttemptBookingCommand extends Command
 {
     public function __construct(
         private readonly BookingService $bookingService,
@@ -36,13 +36,20 @@ class AttemptBookingCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $trip = $this->em->find(Trip::class, (int) $input->getOption('trip-id'));
+        $options = $this->numericOptions($input);
+        if ($options === null) {
+            $this->error($output, 'Trip, positions and seats must be numeric');
+
+            return Command::FAILURE;
+        }
+
+        $trip = $this->em->find(Trip::class, $options['trip-id']);
         $passenger = $this->em->getRepository(User::class)->findOneBy([
             'email' => $input->getOption('email'),
         ]);
 
         if ($trip === null || $passenger === null) {
-            $output->writeln('Unknown trip or passenger');
+            $this->error($output, 'Unknown trip or passenger');
 
             return Command::FAILURE;
         }
@@ -51,12 +58,16 @@ class AttemptBookingCommand extends Command
             $booking = $this->bookingService->book(
                 passenger: $passenger,
                 trip: $trip,
-                fromPosition: (int) $input->getOption('from'),
-                toPosition: (int) $input->getOption('to'),
-                seats: (int) $input->getOption('seats')
+                fromPosition: $options['from'],
+                toPosition: $options['to'],
+                seats: $options['seats']
             );
         } catch (\DomainException | \InvalidArgumentException $error) {
-            $output->writeln('Refused: '.$error->getMessage());
+            $this->error($output, 'Refused: '.$error->getMessage());
+
+            return Command::FAILURE;
+        } catch (\Throwable $error) {
+            $this->error($output, 'Failed: '.$error->getMessage());
 
             return Command::FAILURE;
         }
@@ -70,5 +81,30 @@ class AttemptBookingCommand extends Command
         ));
 
         return Command::SUCCESS;
+    }
+
+    /** @return array{trip-id: int, from: int, to: int, seats: int}|null */
+    private function numericOptions(InputInterface $input): ?array
+    {
+        $options = [];
+        foreach (['trip-id', 'from', 'to', 'seats'] as $name) {
+            $value = (string) $input->getOption($name);
+            if (!is_numeric($value)) {
+                return null;
+            }
+            $options[$name] = (int) $value;
+        }
+
+        return $options;
+    }
+
+    private function error(OutputInterface $output, string $message): void
+    {
+        if ($output instanceof \Symfony\Component\Console\Output\ConsoleOutput) {
+            $output->getErrorOutput()->writeln($message);
+
+            return;
+        }
+        $output->writeln($message);
     }
 }
