@@ -219,11 +219,14 @@ calculé par **un seul service**, fondé sur l'heure d'embarquement (`scheduled_
 
 **Passager** — remboursement dégressif :
 
-| Délai avant l'embarquement | Remboursement |
+| Délai avant l'embarquement (`t`) | Remboursement |
 |---|---|
-| plus de 24 h | 100 % |
-| entre 24 h et 2 h | 50 % |
-| moins de 2 h | 0 % |
+| `t > 24 h` | 100 % |
+| `2 h < t ≤ 24 h` | 50 % |
+| `t ≤ 2 h` | 0 % |
+
+Bornes explicites : à exactement 24 h, le remboursement est de 50 % ; à exactement 2 h, il
+est de 0 %.
 
 L'annulation libère **exactement les tronçons de cette réservation** ; les autres
 réservations du trajet ne bougent pas.
@@ -257,7 +260,7 @@ est stocké, jamais recalculé après coup.
 - **Un passager ne peut pas détenir deux réservations actives qui se chevauchent** sur le
   même trajet (chevauchement = au moins un tronçon commun).
 - **La recherche affiche les places disponibles pour la portion demandée** :
-  `places_libres = seats_offered − max(occupation)` sur ses tronçons ; les trajets où ce
+  `seats_available = seats_offered − max(occupation)` sur ses tronçons ; les trajets où ce
   nombre est inférieur à 1 sont masqués.
 - **Places par réservation : 1 à 4**, tout ou rien.
 
@@ -466,8 +469,9 @@ l'extension serait un seuil de « modification mineure » avec annulation gratui
 passagers.
 
 ### 4. Un passager peut-il réserver plusieurs places en une fois ?
-**Oui.** Une réservation porte 1 à n places et couvre une plage contiguë de tronçons
-(D-17) : une famille de 4 remplit un véhicule de 4 places en une seule réservation.
+**Oui.** Une réservation porte **1 à 4 places** et couvre une plage contiguë de tronçons
+(D-17, plafond fixé par D-30) : une famille de 4 remplit un véhicule de 4 places en une
+seule réservation. Un groupe plus grand se répartit en plusieurs réservations.
 La disponibilité est vérifiée sur **chaque** tronçon de la plage
 (`seats ≤ min(places libres)`), pas seulement sur le premier.
 Une réservation ne peut pas couvrir deux plages disjointes : ce serait deux réservations.
@@ -495,3 +499,5 @@ rester bloqué si le conducteur oublie de clôturer.
 | 01/12/2026 | D-31 ajoutée : verrou en première instruction et test de concurrence réelle ; D-16 et D-23 amendées. |
 | 01/12/2026 | D-32 ajoutée : priorisation du travail et ordre d'abandon des éléments optionnels. |
 | 01/12/2026 | Réponse à la question 3 complétée (compromis d'immuabilité stricte). |
+| 01/12/2026 | D-28 précisée : bornes de remboursement explicites (`t > 24 h` → 100 %, `2 h < t ≤ 24 h` → 50 %, `t ≤ 2 h` → 0 %). |
+| 01/12/2026 | Corrections de cohérence : réponse 4 alignée sur le plafond de 4 places (D-30) ; alias de recherche unifié en `seats_available` (ERD, modèle, D-30). |
