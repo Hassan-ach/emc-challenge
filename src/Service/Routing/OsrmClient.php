@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service\Routing;
 
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final class OsrmClient implements OsrmClientInterface
 {
     public function __construct(
         private readonly HttpClientInterface $client,
+        private readonly LoggerInterface $logger,
         private readonly string $baseUrl,
     ) {
     }
@@ -29,12 +31,16 @@ final class OsrmClient implements OsrmClientInterface
         try {
             $response = $this->client->request('GET', $url);
             $payload = $response->toArray();
-        } catch (\Throwable) {
+        } catch (\Throwable $error) {
+            $this->logger->warning('OSRM request failed', ['error' => $error->getMessage()]);
+
             return null;
         }
 
         $routes = $payload['routes'] ?? [];
-        if ($payload['code'] !== 'Ok' || $routes === []) {
+        if (($payload['code'] ?? null) !== 'Ok' || $routes === []) {
+            $this->logger->warning('OSRM response was not usable', ['code' => $payload['code'] ?? null]);
+
             return null;
         }
         $route = $routes[0];

@@ -11,7 +11,7 @@ use App\Entity\PaymentStatus;
 use App\Entity\Trip;
 use App\Entity\TripStatus;
 use App\Entity\User;
-use App\Service\Routing\Cents;
+use App\Service\Money\Cents;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class BookingService
@@ -114,11 +114,11 @@ final class BookingService
             $booking->setFromPosition($fromPosition);
             $booking->setToPosition($toPosition);
             $booking->setSeats($seats);
-            $booking->setPrice(self::centsToDecimal($priceCents));
+            $booking->setPrice(Cents::toDecimal($priceCents));
 
             $payment = new Payment();
             $payment->setBooking($booking);
-            $payment->setAmount(self::centsToDecimal($priceCents * $seats));
+            $payment->setAmount(Cents::toDecimal($priceCents * $seats));
             $payment->setStatus(PaymentStatus::Paid);
             $payment->setReference('SIM-'.bin2hex(random_bytes(16)));
             $payment->setPaidAt($now->setTimezone(new \DateTimeZone('UTC')));
@@ -164,8 +164,4 @@ final class BookingService
         ));
     }
 
-    private static function centsToDecimal(int $cents): string
-    {
-        return number_format($cents / 100, 2, '.', '');
-    }
 }

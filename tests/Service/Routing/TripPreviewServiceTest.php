@@ -9,7 +9,7 @@ use App\Service\Routing\OsrmClientInterface;
 use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
 use App\Tests\Support\FakeOsrmClient;
-use App\Tests\Support\NullCache;
+use App\Tests\Support\InMemoryCache;
 use PHPUnit\Framework\TestCase;
 
 class TripPreviewServiceTest extends TestCase
@@ -23,7 +23,7 @@ class TripPreviewServiceTest extends TestCase
             estimated: false,
         ));
 
-        $service = new TripPreviewService($client, new NullCache());
+        $service = new TripPreviewService($client, new InMemoryCache());
         $preview = $service->preview($this->marrakechAgadirViaEssaouira(), '0.725');
 
         self::assertSame(250_000, $preview->totalKmMeters);
@@ -37,7 +37,7 @@ class TripPreviewServiceTest extends TestCase
     {
         $client = new FakeOsrmClient(null);
 
-        $service = new TripPreviewService($client, new NullCache());
+        $service = new TripPreviewService($client, new InMemoryCache());
         $preview = $service->preview($this->marrakechAgadirViaEssaouira(), '0.725');
 
         self::assertTrue($preview->estimated);
@@ -57,7 +57,7 @@ class TripPreviewServiceTest extends TestCase
             estimated: false,
         ));
 
-        $service = new TripPreviewService($client, new NullCache());
+        $service = new TripPreviewService($client, new InMemoryCache());
         $service->preview($this->marrakechAgadirViaEssaouira(), '0.725');
         $service->preview($this->marrakechAgadirViaEssaouira(), '0.725');
 

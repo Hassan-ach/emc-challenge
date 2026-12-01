@@ -17,7 +17,7 @@ use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
 use App\Service\Trip\TripCreationService;
 use App\Tests\Support\FakeOsrmClient;
-use App\Tests\Support\NullCache;
+use App\Tests\Support\InMemoryCache;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -197,7 +197,7 @@ class BookingServiceTest extends KernelTestCase
         $creation = new TripCreationService(
             new TripPreviewService(
                 new FakeOsrmClient(new RoutePlan(300_000, [200_000, 100_000], null, false)),
-                new NullCache()
+                new InMemoryCache()
             ),
             $this->em
         );

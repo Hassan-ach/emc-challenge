@@ -6,7 +6,7 @@ namespace App\Tests\Support;
 
 use Symfony\Contracts\Cache\CacheInterface;
 
-class NullCache implements CacheInterface
+class InMemoryCache implements CacheInterface
 {
     /** @var array<string, mixed> */
     private array $items = [];

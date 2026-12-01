@@ -13,7 +13,7 @@ use App\Entity\PaymentStatus;
 use App\Entity\Trip;
 use App\Entity\TripStatus;
 use App\Entity\User;
-use App\Service\Routing\Cents;
+use App\Service\Money\Cents;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class CancellationService
@@ -142,7 +142,7 @@ final class CancellationService
     {
         $payment = $this->em->getRepository(Payment::class)->findOneBy(['booking' => $booking]);
         if ($payment === null) {
-            throw new \RuntimeException('The booking has no payment to refund');
+            throw new \DomainException('The booking has no payment to refund');
         }
 
         $boardingAt = $this->boardingAt($booking);
@@ -169,7 +169,7 @@ final class CancellationService
 
     private function applyRefund(Payment $payment, int $refundCents, \DateTimeImmutable $now): void
     {
-        $payment->setRefundAmount(self::centsToDecimal($refundCents));
+        $payment->setRefundAmount(Cents::toDecimal($refundCents));
         if ($refundCents > 0) {
             $payment->setStatus(PaymentStatus::Refunded);
             $payment->setRefundedAt($now);
@@ -183,14 +183,10 @@ final class CancellationService
             [$booking->getTrip()->getId(), $booking->getFromPosition()]
         );
         if ($boardingAt === false) {
-            throw new \RuntimeException('The boarding stop of this booking no longer exists');
+            throw new \DomainException('The boarding stop of this booking no longer exists');
         }
 
         return new \DateTimeImmutable((string) $boardingAt, new \DateTimeZone('UTC'));
     }
 
-    private static function centsToDecimal(int $cents): string
-    {
-        return number_format($cents / 100, 2, '.', '');
-    }
 }

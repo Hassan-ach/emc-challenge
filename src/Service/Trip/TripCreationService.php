@@ -10,7 +10,7 @@ use App\Entity\Trip;
 use App\Entity\TripStop;
 use App\Entity\User;
 use App\Entity\Vehicle;
-use App\Service\Routing\Cents;
+use App\Service\Money\Cents;
 use App\Service\Routing\TripPreview;
 use App\Service\Routing\TripPreviewService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,6 +46,10 @@ final class TripCreationService
             $this->setting()->getSuggestedPricePerKm()
         );
 
+        if ($preview->totalKmMeters <= 0) {
+            throw new \DomainException('The route returned an empty distance');
+        }
+
         $totalCents = Cents::fromDecimal($pricePerSeat);
         $pricePerKmCents = (int) round($totalCents * 1000 / $preview->totalKmMeters);
         $this->guardPriceCorridor($pricePerKmCents, $totalCents, $preview->totalKmMeters);
@@ -60,8 +64,8 @@ final class TripCreationService
         $trip->setDepartureAt($departureAt);
         $trip->setArrivalAt($arrivalAt);
         $trip->setTotalKm(self::metersToKm($preview->totalKmMeters));
-        $trip->setPricePerSeat(self::centsToDecimal($totalCents));
-        $trip->setPricePerKm(self::centsToPerKmDecimal($pricePerKmCents));
+        $trip->setPricePerSeat(Cents::toDecimal($totalCents));
+        $trip->setPricePerKm(Cents::toPerKmDecimal($pricePerKmCents));
         $trip->setSeatsOffered($seatsOffered);
         $trip->setRouteGeometry($preview->geometry);
         $trip->setDistanceEstimated($preview->estimated);
@@ -170,7 +174,7 @@ final class TripCreationService
                     (int) round($totalSeconds * $cumulativeMeters / $preview->totalKmMeters)
                 )));
                 $stop->setLegToNextKm(self::metersToKm($preview->legKmMeters[$position]));
-                $stop->setLegToNextPrice(self::centsToDecimal($legPrices[$position]));
+                $stop->setLegToNextPrice(Cents::toDecimal($legPrices[$position]));
             }
 
             $trip->addStop($stop);
@@ -182,18 +186,10 @@ final class TripCreationService
         return number_format($meters / 1000, 2, '.', '');
     }
 
-    private static function centsToDecimal(int $cents): string
-    {
-        return number_format($cents / 100, 2, '.', '');
-    }
 
-    private static function centsToPerKmDecimal(int $cents): string
-    {
-        return number_format($cents / 100, 3, '.', '');
-    }
 
     private static function corridorTotal(int $perKmCents, int $totalKmMeters): string
     {
-        return self::centsToDecimal((int) round($perKmCents * $totalKmMeters / 1000));
+        return Cents::toDecimal((int) round($perKmCents * $totalKmMeters / 1000));
     }
 }
