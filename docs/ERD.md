@@ -274,7 +274,7 @@ et `status = 'published'`.
 | `created_at` | DATETIME | non | | |
 
 **Contraintes :** le `Payment` est créé `paid` dans la même transaction que la réservation
-(D-30). `pending` et `failed` restent dans l'énumération pour un futur prestataire réel,
+`pending` et `failed` restent dans l'énumération pour un futur prestataire réel,
 mais ne sont pas produits par le flux actuel.
 
 ### `review` — avis
@@ -409,11 +409,11 @@ WHERE trip_id = :trip
 --    si occupation(t) + :seats > trip.seats_offered → ROLLBACK
 
 INSERT INTO booking (...) VALUES (...);
--- 4. Payment créé « paid » dans la même transaction (D-30)
+-- 4. Payment créé « paid » dans la même transaction
 COMMIT;
 ```
 
-**Règle (D-31) :** le verrou est la **première instruction** de la transaction. En InnoDB /
+**Règle :** le verrou est la **première instruction** de la transaction. En InnoDB /
 REPEATABLE READ, le snapshot de lecture est pris à la première lecture cohérente ; toute
 lecture antérieure fige un état périmé et fausse la vérification. **Rien ne doit être chargé
 via Doctrine avant le verrou** dans la transaction de réservation.
@@ -428,7 +428,7 @@ prix de la portion  = SUM(leg_to_next_price) sur ces positions
 ## 6. Notes Doctrine
 
 - **Attributs PHP uniquement** (Doctrine ORM 3) — pas d'annotations.
-- **Mapping des types avec DBAL 4** (décision migrée depuis le journal) : `TINYINT
+- **Mapping des types avec DBAL 4** : `TINYINT
   UNSIGNED` → `SMALLINT` signé, `INT UNSIGNED` → `INT` signé, `platform_setting.id`
   (`TINYINT`) → `INT`. Les bornes métier (1–4 places, 2–9 sièges, 0–3 arrêts) restent
   validées applicativement. Pas de `DEFAULT` en base : les entités fournissent les

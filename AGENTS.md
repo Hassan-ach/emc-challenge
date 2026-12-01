@@ -53,18 +53,14 @@ doc silently and never let code and docs drift apart.
 ## Keeping docs in sync
 
 - **`docs/DECISIONS.md` is not editable without explicit human approval.** It is the
-  functional log: only the decisions that define **how the platform should behave**,
-  kept lean. The agent must not edit, delete, or expand it on its own; propose a
-  change and wait for approval. New entries are appended (numbered IDs are never
-  renumbered, even after cleanups leave gaps).
-
-- Never edit or delete an existing `D-xx` body. Append a new entry and add
-  `*Amendé par D-xx (...)*` to the old one.
-- Continue the numbering. IDs are referenced across all three docs — never renumber.
-- Every change gets a dated row in section 10: `| 01/12/2026 | … |`.
-- **No priority codes.** `P0/P1/P2` were deliberately removed; priorities use
-  *Requis / Souhaitable / Optionnel*.
-- Section 9 answers the brief's five questions and must stay consistent with the decisions.
+  functional log, written in **plain English without decision IDs**: only the
+  decisions that define how the platform should behave, kept lean. The agent must
+  not edit, delete, or expand it on its own; propose a change and wait for approval.
+  New decisions are appended at the end; existing ones are never silently rewritten.
+- Never edit the docs silently. If code must deviate, ask for a new dated decision
+  first — never let code and docs drift apart.
+- Every change gets a dated row in the decisions journal.
+- **No priority codes.** Priorities use *Requis / Souhaitable / Optionnel*.
 - The search alias `seats_available` is identical in `ERD.md` and `MODELE.md` — keep it so.
 
 ## Workflow

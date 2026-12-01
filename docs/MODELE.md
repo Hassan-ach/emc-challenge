@@ -149,14 +149,14 @@ erDiagram
 | `Vehicle` | Véhicule d'un conducteur. | `seats` = places **totales** du véhicule ; le conducteur n'est pas un passager. |
 | `Trip` | Un trajet publié. | Porte le prix, la capacité, l'état, et la géométrie de l'itinéraire. |
 | `TripStop` | Un arrêt du trajet. | Porte l'ordre **et** les données du tronçon vers l'arrêt suivant. |
-| `Booking` | Une réservation de 1 à 4 places sur une plage de tronçons. | `trip_id` obligatoire ; naît `confirmed` et payée dans la même transaction (D-30). |
-| `Payment` | Paiement simulé d'une réservation. | Sépare le cycle de paiement du cycle de réservation ; `refund_amount` porte les remboursements partiels (D-28). |
+| `Booking` | Une réservation de 1 à 4 places sur une plage de tronçons. | `trip_id` obligatoire ; naît `confirmed` et payée dans la même transaction. |
+| `Payment` | Paiement simulé d'une réservation. | Sépare le cycle de paiement du cycle de réservation ; `refund_amount` porte les remboursements partiels. |
 | `Review` | Avis d'un participant sur l'autre. | Une seule par réservation et par auteur. |
 | `PlatformSetting` | Paramètres plateforme (ligne unique). | Prix suggéré, bande de prix, marge d'affichage, délai de clôture automatique. |
 
 ## 5. Les invariants du modèle
 
-Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir `DECISIONS.md`, D-23 et D-31).
+Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir `DECISIONS.md`).
 
 1. **Aucune surréservation.** Sur tout tronçon `t`, la somme des places des réservations
    confirmées couvrant `t` est inférieure ou égale à `Trip.seats_offered`.
@@ -173,11 +173,11 @@ Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir
 7. **Un trajet avec réservation est immuable.** Aucune modification d'arrêt, d'horaire ou
    de prix à partir de la première réservation.
 8. **L'annulation libère exactement les tronçons de la réservation.** Les autres
-   réservations du trajet ne bougent pas (D-28).
+   réservations du trajet ne bougent pas.
 9. **Une seule réservation active par portion et par passager.** Deux réservations
-   actives d'un même passager ne peuvent pas partager un tronçon (D-30).
+   actives d'un même passager ne peuvent pas partager un tronçon.
 10. **Une réservation naît confirmée et payée.** Statut `confirmed` et `Payment` `paid`
-    créés dans la même transaction (D-30).
+    créés dans la même transaction.
 
 ## 6. Choix structurants et justifications
 
@@ -239,7 +239,7 @@ pas de tâche planifiée, et les avis ne restent jamais bloqués si le conducteu
 
 ### 6.7 Annulation et remboursement
 
-Deux politiques distinctes (D-28), calculées à partir de l'heure d'embarquement
+Deux politiques distinctes, calculées à partir de l'heure d'embarquement
 (`scheduled_at` de l'arrêt `from_position`) :
 
 | Annulation | Remboursement |
@@ -247,7 +247,7 @@ Deux politiques distinctes (D-28), calculées à partir de l'heure d'embarquemen
 | Passager, plus de 24 h avant | 100 % |
 | Passager, entre 24 h et 2 h avant | 50 % |
 | Passager, moins de 2 h avant | 0 % |
-| Conducteur annulant son trajet | 100 % (D-11) |
+| Conducteur annulant son trajet | 100 % |
 | Admin | même service, mêmes règles que le conducteur |
 
 Le calcul vit dans **un seul service**. Le montant est stocké (`Payment.refund_amount`),
@@ -256,8 +256,8 @@ réservation : les autres réservations du trajet restent intactes.
 
 ### 6.8 Prix suggéré et aperçu avant publication
 
-Le sujet demande de proposer au conducteur un prix fondé sur la distance routière réelle
-(D-29). Comme ce prix et l'aperçu de carte sont nécessaires **avant** la soumission, un
+Le sujet demande de proposer au conducteur un prix fondé sur la distance routière réelle.
+Comme ce prix et l'aperçu de carte sont nécessaires **avant** la soumission, un
 endpoint d'aperçu appelle OSRM une fois pour la chaîne d'arrêts et renvoie distance, km
 par tronçon, géométrie et prix suggéré. Le résultat est mis en cache (clé = liste ordonnée
 des villes) et la création le réutilise.
@@ -330,9 +330,8 @@ Marrakech → Agadir ne peut pas remonter le trajet inverse.
 ## 9. Hors périmètre du modèle
 
 Trajets récurrents · places numérotées · annulation partielle d'une réservation (une
-réservation s'annule **en entier** ; en revanche le **remboursement** peut être partiel,
-D-28) · paiement réel · notifications · commissions plateforme · gestion de plusieurs
+réservation s'annule **en entier** ; en revanche le **remboursement** peut être partiel) · paiement réel · notifications · commissions plateforme · gestion de plusieurs
 devises.
 
 Ces absences sont des choix documentés, pas des oublis : voir `DECISIONS.md`.
-Les éléments facultatifs et leur ordre d'abandon sont listés dans `DECISIONS.md` (D-32).
+Les éléments facultatifs et leur ordre d'abandon sont listés dans `DECISIONS.md`.
