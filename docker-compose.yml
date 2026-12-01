@@ -2,33 +2,37 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set in .env (see .env.example)}
+      MYSQL_USER: ${MYSQL_USER:?set in .env (see .env.example)}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in .env (see .env.example)}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env (see .env.example)}
     volumes:
-      - ./docker/mysql-data:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
       interval: 5s
       timeout: 3s
       retries: 20
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
 
   app:
     build: ./docker/php
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       APP_ENV: ${APP_ENV:-dev}
       APP_SECRET: ${APP_SECRET}
       DATABASE_URL: ${DATABASE_URL}
     volumes:
       - .:/app
+    user: "${UID:-1000}:${GID:-1000}"
     depends_on:
       db:
         condition: service_healthy
     command: >
       bash -c "composer install --no-interaction --no-progress &&
                php -S 0.0.0.0:8000 -t public"
+
+volumes:
+  mysql-data:

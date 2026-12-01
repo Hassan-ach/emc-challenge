@@ -41,8 +41,3 @@ md/
 
 # Local implementation plan (never committed or pushed)
 IMPL-PLAN.md
-
-###> phpunit/phpunit ###
-/phpunit.xml
-/.phpunit.cache/
-###< phpunit/phpunit ###

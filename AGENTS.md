@@ -118,6 +118,17 @@ pinned stack).
 | `performance-optimizer` | Search query (ERD §5) and map rendering, only if slow |
 | `silent-failure-hunter` | On the OSRM/Nominatim clients (fallbacks must surface, not swallow) |
 
+## Running the app and tests
+
+- All DB-touching commands and the test suite run **inside the container**:
+  `docker compose exec -e APP_ENV=dev app php bin/console …` and
+  `docker compose exec app bin/phpunit`.
+- The test suite uses a separate database via Doctrine's `dbname_suffix`
+  (`covoiturage_test`); create it once with
+  `docker compose exec app php bin/console doctrine:database:create --env=test`.
+- The dev server inside the container is `php -S` (single-threaded): fine for pages,
+  not a concurrency proof — the D-31 race test uses raw DB connections.
+
 ## End-of-phase validation (mandatory)
 
 No phase is declared done until all of the following pass. Validation happens on the
