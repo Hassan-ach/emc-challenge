@@ -18,8 +18,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class AppFixtures extends Fixture
 {
-    private ObjectManager $manager;
-
     public function __construct(
         private readonly TripCreationService $tripCreation,
         private readonly BookingService $bookingService,
@@ -30,14 +28,12 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        $this->manager = $manager;
         $cities = $this->loadCities($manager);
         $this->loadPlatformSetting($manager);
         $accounts = $this->loadAccounts($manager, $cities);
-
-        $this->loadDemoTrips($accounts, $cities);
-
         $manager->flush();
+
+        $this->loadDemoTrips($accounts, $cities, $manager);
     }
 
     /**
@@ -113,10 +109,8 @@ class AppFixtures extends Fixture
      * @param array<string, User> $users
      * @param array<string, City> $cities
      */
-    private function loadDemoTrips(array $users, array $cities): void
+    private function loadDemoTrips(array $users, array $cities, ObjectManager $manager): void
     {
-        $manager = $this->manager;
-
         $amineVehicle = new Vehicle();
         $amineVehicle->setOwner($users['amine']);
         $amineVehicle->setBrand('Dacia');
@@ -131,7 +125,6 @@ class AppFixtures extends Fixture
         $salmaVehicle->setModel('Clio');
         $salmaVehicle->setPlate('67890-B-1');
         $salmaVehicle->setSeats(5);
-        $manager->persist($salmaVehicle);
         $manager->flush();
 
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
