@@ -117,6 +117,45 @@ breaks nothing required.
 
 ---
 
+## Answers to the five open questions
+
+**1. Can a seat freed at an intermediate stop be resold for the rest of the trip?**
+Yes. Every segment is counted independently: occupancy is always computed per segment,
+never over the whole trip. A booking for Agadir → Ouarzazate occupies segments 0–1; a
+booking for Ouarzazate → Marrakech uses segment 2 and does not depend on the first.
+That is what maximizes occupancy: one seat sold over three portions earns the sum of
+the three portions.
+
+**2. How is the price of a portion calculated?**
+The driver enters one **total price per seat** for the full trip. The server
+distributes it over the segments in proportion to their road distances
+(`segment_price = total × segment_km / total_km`), the last segment absorbing the
+rounding. The price of a portion is the **sum of the segments it covers**, and it is
+**copied onto the booking**: later price or corridor changes never alter a sold ticket.
+
+**3. What happens when the driver changes a time or removes a stop after bookings?**
+It cannot happen. A trip is editable only while it has no bookings; from the first
+booking it is strictly immutable. The only action left is cancelling the trip, which
+cancels every booking, refunds all payments at 100 % and frees the seats — then the
+driver republishes. Strict immutability was chosen deliberately: it is explicit,
+verifiable and testable; a lighter "minor change" rule would be an extension with its
+own free-cancellation semantics.
+
+**4. Can a passenger book several seats at once?**
+Yes. A booking carries **1 to 4 seats** over one contiguous segment range: a family of
+4 fills a 4-seat car in a single booking. Availability is checked on **every** segment
+of the range (`seats ≤ min(free seats per segment)`), not only the first. A booking
+cannot span two disjoint ranges — that would be two bookings.
+
+**5. Who rates whom, and when?**
+Both participants, mutually: passenger → driver and driver → passenger. One review per
+(booking, author) pair, enforced by a unique constraint. A review is only possible
+once the booking is confirmed **and** the trip is completed — completed meaning the
+driver confirmed it, or the arrival time plus the grace period has passed. Reviews can
+never stay locked if the driver forgets to close the trip.
+
+---
+
 ## Assumptions
 
 - Single currency: **MAD**. Payment is **simulated**: no real provider.
@@ -140,3 +179,4 @@ multi-currency · drag-and-drop stop reordering · manual completion by the pass
 | Date | Entry |
 |---|---|
 | 01/12/2026 | File rewritten with owner approval: functional decisions only, plain English, no IDs; technical type-mapping notes moved to `ERD.md`. |
+| 01/12/2026 | Answers to the five open questions restored with owner approval (required deliverable content). |
