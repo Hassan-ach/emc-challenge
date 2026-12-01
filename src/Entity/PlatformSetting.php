@@ -38,6 +38,13 @@ class PlatformSetting
         return $this->id;
     }
 
+    public function setId(int $id): static
+    {
+        $this->id = $id;
+
+        return $this;
+    }
+
     public function getSuggestedPricePerKm(): ?string
     {
         return $this->suggestedPricePerKm;
