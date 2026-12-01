@@ -428,6 +428,20 @@ prix de la portion  = SUM(leg_to_next_price) sur ces positions
 ## 6. Notes Doctrine
 
 - **Attributs PHP uniquement** (Doctrine ORM 3) — pas d'annotations.
+- **Mapping des types avec DBAL 4** (décision migrée depuis le journal) : `TINYINT
+  UNSIGNED` → `SMALLINT` signé, `INT UNSIGNED` → `INT` signé, `platform_setting.id`
+  (`TINYINT`) → `INT`. Les bornes métier (1–4 places, 2–9 sièges, 0–3 arrêts) restent
+  validées applicativement. Pas de `DEFAULT` en base : les entités fournissent les
+  valeurs ; le chemin d'écriture est exclusivement Doctrine.
+- **Statuts en `VARCHAR(20)` via enums PHP** (`enumType`) : `published`, `cancelled`,
+  `confirmed`, `paid`, `pending`, `failed`, `refunded`, `passenger`, `driver`, `admin`.
+- `platform_setting` est une ligne unique : `id = 1` fixé par un constructeur nommé de
+  l'entité, sans setter d'identifiant.
+- Les dates sont normalisées en **UTC dans les setters** des entités ;
+  `Trip.updatedAt` est estampillé par un callback `PreUpdate`.
+- Les index FK à colonne unique redondants avec les index composites (ex.
+  `booking.trip_id` vs `idx_booking_trip_status`) sont conservés : overhead d'écriture
+  accepté à ce niveau de concurrence.
 - `enum` mappé en `string` + constante de classe (ou `BackedEnum` + `enumType`).
 - `json` mappé en `Types::JSON` (`route_geometry`, `roles`).
 - `UNIQUE (trip_id, position)` via `#[UniqueConstraint]` sur l'entité `TripStop`.

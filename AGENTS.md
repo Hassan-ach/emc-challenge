@@ -52,6 +52,12 @@ doc silently and never let code and docs drift apart.
 
 ## Keeping docs in sync
 
+- **`docs/DECISIONS.md` is not editable without explicit human approval.** It is the
+  functional log: only the decisions that define **how the platform should behave**,
+  kept lean. The agent must not edit, delete, or expand it on its own; propose a
+  change and wait for approval. New entries are appended (numbered IDs are never
+  renumbered, even after cleanups leave gaps).
+
 - Never edit or delete an existing `D-xx` body. Append a new entry and add
   `*Amendé par D-xx (...)*` to the old one.
 - Continue the numbering. IDs are referenced across all three docs — never renumber.
