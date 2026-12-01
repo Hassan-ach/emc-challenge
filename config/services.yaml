@@ -19,5 +19,11 @@ services:
     App\:
         resource: '../src/'
 
+    App\Service\Routing\OsrmClient:
+        arguments:
+            $baseUrl: '%env(OSRM_BASE_URL)%'
+
+    App\Service\Routing\OsrmClientInterface: '@App\Service\Routing\OsrmClient'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
