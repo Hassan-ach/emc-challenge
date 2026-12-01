@@ -13,7 +13,6 @@ use Doctrine\Persistence\ObjectManager;
 
 class AppFixtures extends Fixture
 {
-
     public function load(ObjectManager $manager): void
     {
         $this->loadCities($manager);
@@ -48,15 +47,7 @@ class AppFixtures extends Fixture
 
     private function loadPlatformSetting(ObjectManager $manager): void
     {
-        $setting = new PlatformSetting();
-        $setting->setId(1);
-        $setting->setSuggestedPricePerKm('0.700');
-        $setting->setMinPricePerKm('0.250');
-        $setting->setMaxPricePerKm('1.200');
-        $setting->setTimeMarginMinutes(15);
-        $setting->setAutoCompleteAfterMinutes(120);
-        $setting->setUpdatedAt(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
-        $manager->persist($setting);
+        $manager->persist(PlatformSetting::defaults());
     }
 
     private function hashPassword(string $plainPassword): string

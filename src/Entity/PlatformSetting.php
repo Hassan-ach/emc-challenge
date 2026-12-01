@@ -13,7 +13,7 @@ class PlatformSetting
 {
     #[ORM\Id]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id = 1;
 
     #[ORM\Column(name: 'suggested_price_per_km', type: Types::DECIMAL, precision: 6, scale: 3)]
     private ?string $suggestedPricePerKm = null;
@@ -33,16 +33,22 @@ class PlatformSetting
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    public static function defaults(): self
+    {
+        $setting = new self();
+        $setting->suggestedPricePerKm = '0.725';
+        $setting->minPricePerKm = '0.250';
+        $setting->maxPricePerKm = '1.200';
+        $setting->timeMarginMinutes = 15;
+        $setting->autoCompleteAfterMinutes = 120;
+        $setting->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        return $setting;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function setId(int $id): static
-    {
-        $this->id = $id;
-
-        return $this;
     }
 
     public function getSuggestedPricePerKm(): ?string

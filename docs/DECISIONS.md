@@ -411,6 +411,27 @@ Recherche, parcours de réservation, espace conducteur, profils, avis.
 *Conséquence :* chaque élément optionnel a un repli documenté, et son abandon ne casse aucun
 élément requis.
 
+### D-33 — Mapping des types MySQL avec Doctrine DBAL 4 · 01/12/2026
+Doctrine DBAL 4 abandonne `UNSIGNED` et `TINYINT`. Mapping retenu pour le schéma physique :
+- Les colonnes `TINYINT UNSIGNED` de l'ERD (positions, places, sièges, note) sont mappées en
+  `SMALLINT` signé ; les `INT UNSIGNED` (PK/FK) en `INT` signé ; `platform_setting.id`
+  (`TINYINT`) en `INT`.
+- Les bornes métier (1–4 places, 2–9 sièges, 0–3 arrêts intermédiaires) restent validées
+  applicativement, pas par le type de colonne.
+- Les colonnes de statut sont en `VARCHAR(20)` via enums PHP (`enumType`) : `published`,
+  `cancelled`, `confirmed`, `paid`, `pending`, `failed`, `refunded`, `passenger`, `driver`,
+  `admin`.
+- Pas de valeur `DEFAULT` en base : `is_active`, `distance_estimated`, `seats_offered` et les
+  paramètres reçoivent leur valeur par défaut côté entité ; le chemin d'écriture est
+  exclusivement Doctrine.
+- Les index FK à colonne unique redondants avec les index composites (ex. `booking.trip_id`
+  vs `idx_booking_trip_status`) sont conservés : ils sortent du mapping Doctrine et
+  l'overhead d'écriture est accepté à ce niveau de concurrence.
+- Les dates sont normalisées en UTC dans les setters des entités ; `Trip.updatedAt` est
+  estampillé par un callback `PreUpdate`.
+- `platform_setting` est une ligne unique : l'entité fixe `id = 1` dans un constructeur
+  nommé, sans setter d'identifiant.
+
 ---
 
 ## 7. Hypothèses
@@ -501,3 +522,4 @@ rester bloqué si le conducteur oublie de clôturer.
 | 01/12/2026 | Réponse à la question 3 complétée (compromis d'immuabilité stricte). |
 | 01/12/2026 | D-28 précisée : bornes de remboursement explicites (`t > 24 h` → 100 %, `2 h < t ≤ 24 h` → 50 %, `t ≤ 2 h` → 0 %). |
 | 01/12/2026 | Corrections de cohérence : réponse 4 alignée sur le plafond de 4 places (D-30) ; alias de recherche unifié en `seats_available` (ERD, modèle, D-30). |
+| 01/12/2026 | D-33 ajoutée : mapping DBAL 4 des types entiers, statuts en VARCHAR(20), défauts applicatifs, UTC dans les setters. |

@@ -8,8 +8,10 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Events;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Table(name: 'trip')]
 #[ORM\Index(name: 'idx_trip_status_departure', columns: ['status', 'departure_at'])]
 #[ORM\Index(name: 'idx_trip_driver', columns: ['driver_id'])]
@@ -54,8 +56,8 @@ class Trip
     #[ORM\Column(name: 'seats_offered', type: Types::SMALLINT)]
     private ?int $seatsOffered = null;
 
-    #[ORM\Column(length: 20)]
-    private string $status = 'published';
+    #[ORM\Column(length: 20, enumType: TripStatus::class)]
+    private TripStatus $status = TripStatus::Published;
 
     #[ORM\Column(name: 'completed_at', nullable: true)]
     private ?\DateTimeImmutable $completedAt = null;
@@ -147,7 +149,7 @@ class Trip
 
     public function setDepartureAt(\DateTimeImmutable $departureAt): static
     {
-        $this->departureAt = $departureAt;
+        $this->departureAt = self::toUtc($departureAt);
 
         return $this;
     }
@@ -159,7 +161,7 @@ class Trip
 
     public function setArrivalAt(\DateTimeImmutable $arrivalAt): static
     {
-        $this->arrivalAt = $arrivalAt;
+        $this->arrivalAt = self::toUtc($arrivalAt);
 
         return $this;
     }
@@ -212,12 +214,12 @@ class Trip
         return $this;
     }
 
-    public function getStatus(): string
+    public function getStatus(): TripStatus
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(TripStatus $status): static
     {
         $this->status = $status;
 
@@ -231,7 +233,7 @@ class Trip
 
     public function setCompletedAt(?\DateTimeImmutable $completedAt): static
     {
-        $this->completedAt = $completedAt;
+        $this->completedAt = $completedAt === null ? null : self::toUtc($completedAt);
 
         return $this;
     }
@@ -308,5 +310,37 @@ class Trip
     public function getBookings(): Collection
     {
         return $this->bookings;
+    }
+
+    public function addBooking(Booking $booking): static
+    {
+        if (!$this->bookings->contains($booking)) {
+            $this->bookings->add($booking);
+            $booking->setTrip($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBooking(Booking $booking): static
+    {
+        if ($this->bookings->removeElement($booking)) {
+            if ($booking->getTrip() === $this) {
+                $booking->setTrip(null);
+            }
+        }
+
+        return $this;
+    }
+
+    #[ORM\PreUpdate]
+    public function stampUpdatedAt(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+    }
+
+    private static function toUtc(\DateTimeImmutable $dateTime): \DateTimeImmutable
+    {
+        return $dateTime->setTimezone(new \DateTimeZone('UTC'));
     }
 }

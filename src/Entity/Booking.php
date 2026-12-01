@@ -41,7 +41,7 @@ class Booking
     #[ORM\Column(enumType: BookingStatus::class)]
     private BookingStatus $status = BookingStatus::Confirmed;
 
-    #[ORM\Column(name: 'cancelled_by', nullable: true, enumType: CancelledBy::class)]
+    #[ORM\Column(name: 'cancelled_by', nullable: true, length: 20, enumType: CancelledBy::class)]
     private ?CancelledBy $cancelledBy = null;
 
     #[ORM\Column(name: 'cancelled_at', nullable: true)]
@@ -166,7 +166,7 @@ class Booking
 
     public function setCancelledAt(?\DateTimeImmutable $cancelledAt): static
     {
-        $this->cancelledAt = $cancelledAt;
+        $this->cancelledAt = $cancelledAt === null ? null : $cancelledAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }

@@ -26,7 +26,7 @@ class Payment
     #[ORM\Column(name: 'refund_amount', type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $refundAmount = null;
 
-    #[ORM\Column(enumType: PaymentStatus::class)]
+    #[ORM\Column(nullable: true, length: 20, enumType: PaymentStatus::class)]
     private PaymentStatus $status = PaymentStatus::Paid;
 
     #[ORM\Column(length: 64)]
@@ -118,7 +118,7 @@ class Payment
 
     public function setPaidAt(?\DateTimeImmutable $paidAt): static
     {
-        $this->paidAt = $paidAt;
+        $this->paidAt = $paidAt === null ? null : $paidAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }
@@ -130,7 +130,7 @@ class Payment
 
     public function setRefundedAt(?\DateTimeImmutable $refundedAt): static
     {
-        $this->refundedAt = $refundedAt;
+        $this->refundedAt = $refundedAt === null ? null : $refundedAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }

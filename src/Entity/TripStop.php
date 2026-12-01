@@ -86,7 +86,7 @@ class TripStop
 
     public function setScheduledAt(\DateTimeImmutable $scheduledAt): static
     {
-        $this->scheduledAt = $scheduledAt;
+        $this->scheduledAt = $scheduledAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }
