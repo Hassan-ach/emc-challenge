@@ -81,6 +81,8 @@ Si OSRM échoue : repli haversine × 1,25, trajet marqué `distance_estimated` e
 **publié quand même**.
 *Justification :* une démonstration ne doit jamais être bloquée par une API gratuite.
 
+*Amendé par D-29 (OSRM est aussi appelé par l'aperçu, avant la création).*
+
 ### D-14 — Chaîne d'arrêts et modèle temporel · 01/12/2026
 - **Ensemble ordonné, pas liste chaînée** : l'ordre est la colonne `position`, pas un
   pointeur `next_stop_id`. La recherche « A avant B » devient une comparaison de
@@ -111,6 +113,8 @@ Une famille de 4 remplit un véhicule de 4 places en une seule réservation.
 - `seats ≤ min(places libres) sur chaque tronçon de la plage`, pas seulement le premier.
 - Deux plages disjointes = deux réservations distinctes.
 - L'annulation porte sur **toutes** les places de la réservation. Pas d'annulation partielle.
+
+*Amendé par D-30 (plafond de 4 places et règles de réservation).*
 
 ## 3. Règles et cycle de vie
 
@@ -167,12 +171,16 @@ COMMIT;
 - *Compromis documenté :* verrou grossier acceptable à ce niveau de concurrence ; à
   l'échelle, il faudrait le découper par tronçon.
 
+*Amendé par D-31 (le verrou doit être la première instruction de la transaction).*
+
 ### D-19 — Autorité sur la distance et le prix · 01/12/2026
 OSRM est appelé **uniquement à la création du trajet**. Jamais à la réservation, à
 l'affichage d'une liste, ni au rendu d'une page.
 Le prix de la réservation est **copié** : une modification ultérieure du tarif ou de la
 bande ne change pas un billet vendu.
 *Justification :* l'API externe sort du chemin critique ; l'historique reste reproductible.
+
+*Amendé par D-29 (OSRM est aussi appelé à l'aperçu, avant création).*
 
 ### D-21 — Clôture du trajet par le conducteur · 01/12/2026
 Le **propriétaire** du trajet marque le trajet terminé (`completed_at`). Un conducteur
@@ -203,6 +211,89 @@ Avis **mutuels** : passager → conducteur et conducteur → passager.
 Un seul avis par couple `(réservation, auteur)` — contrainte d'unicité.
 Autorisé uniquement si la réservation est confirmée **et** le trajet terminé.
 Note de 1 à 5 et commentaire optionnel ; le profil affiche la moyenne et le nombre d'avis.
+
+### D-28 — Annulation : deux politiques distinctes · 01/12/2026
+Le passager et le conducteur n'annulent pas dans les mêmes conditions. Le remboursement est
+calculé par **un seul service**, fondé sur l'heure d'embarquement (`scheduled_at` de l'arrêt
+`from_position`).
+
+**Passager** — remboursement dégressif :
+
+| Délai avant l'embarquement | Remboursement |
+|---|---|
+| plus de 24 h | 100 % |
+| entre 24 h et 2 h | 50 % |
+| moins de 2 h | 0 % |
+
+L'annulation libère **exactement les tronçons de cette réservation** ; les autres
+réservations du trajet ne bougent pas.
+
+**Conducteur** — annulation du trajet : toutes les réservations sont annulées, remboursées à
+**100 %**, places libérées (comportement de D-11).
+
+**Admin** — passe par le même service, avec les règles du conducteur.
+
+Schéma :
+- `Booking.cancelled_by` : `passenger`, `driver` ou `admin` (nullable).
+- `Payment.refund_amount` : DECIMAL(10,2) nullable ; le statut `refunded` couvre aussi les
+  remboursements **partiels**. Un remboursement de 0 laisse le statut à `paid`.
+- Un cas de test par borne (24 h, 2 h).
+
+*Conséquence :* annuler à 3 h de l'embarquement rend 50 %, à 1 h rien. Le montant remboursé
+est stocké, jamais recalculé après coup.
+
+### D-30 — Règles de réservation · 01/12/2026
+*Amende D-17.*
+
+- **Statuts : uniquement `confirmed` et `cancelled`.** `pending` disparaît. Une réservation
+  est créée `confirmed` avec un `Payment` `paid` **dans la même transaction** (paiement
+  simulé).
+  *Justification :* une réservation `pending` ne compterait pas dans la requête de
+  disponibilité et permettrait la surréservation.
+- **Un conducteur ne peut pas réserver son propre trajet.**
+- **La réservation ferme à l'heure d'embarquement** (`scheduled_at` de l'arrêt
+  `from_position`), pas à l'heure de départ du trajet : on peut monter à un arrêt
+  intermédiaire après le départ.
+- **Un passager ne peut pas détenir deux réservations actives qui se chevauchent** sur le
+  même trajet (chevauchement = au moins un tronçon commun).
+- **La recherche affiche les places disponibles pour la portion demandée** :
+  `places_libres = seats_offered − max(occupation)` sur ses tronçons ; les trajets où ce
+  nombre est inférieur à 1 sont masqués.
+- **Places par réservation : 1 à 4**, tout ou rien.
+
+*Conséquence :* le nombre affiché dans les résultats est ce que le passager peut réellement
+réserver, pas la capacité du véhicule.
+
+### D-31 — Concurrence : verrou en première instruction · 01/12/2026
+*Amende D-16 et D-23.*
+
+Le `SELECT … FOR UPDATE` sur la ligne `trip` doit être la **première instruction** de la
+transaction de réservation :
+
+```sql
+BEGIN;
+SELECT id FROM trip WHERE id = :trip FOR UPDATE;   -- première instruction
+...
+COMMIT;
+```
+
+*Justification :* en InnoDB / REPEATABLE READ, le snapshot de lecture est pris à la première
+lecture cohérente. Toute lecture antérieure au verrou — y compris un chargement Doctrine
+implicite — fige un état potentiellement périmé et fausse la vérification d'occupation.
+**Rien ne doit être chargé via Doctrine avant le verrou** dans cette transaction.
+
+Tests de concurrence, deux niveaux aux preuves différentes :
+1. **Entrelacement simulé** (test unitaire, conservé de D-23) : prouve que l'algorithme
+   refuse la seconde réservation quand les places manquent. Limite : ne prouve pas le
+   comportement du moteur.
+2. **Concurrence réelle** : deux connexions distinctes (A garde le verrou, B tente une
+   réservation avec un `innodb_lock_wait_timeout` court et doit bloquer ou échouer), **ou**
+   deux processus parallèles (`Symfony Process` lançant une commande console de réservation)
+   sur un trajet avec **une seule place libre**, en vérifiant qu'exactement une réussit.
+   Limite : dépend du moteur et de la machine, donc plus lent.
+
+*Conséquence :* « verrou en premier » devient une contrainte de code vérifiée par un test,
+pas une intention.
 
 ## 4. Comptes et back-office
 
@@ -247,7 +338,33 @@ suppression seule.
 - Détails à retenir : OSRM attend l'ordre **`lon,lat`** ; `router.project-osrm.org` est un
   serveur de démonstration — mettre en cache et documenter la limite.
 
-## 6. Tests et paramètres
+### D-29 — Prix suggéré et aperçu OSRM · 01/12/2026
+*Amende D-09 et D-19.*
+
+Le sujet demande de **proposer** au conducteur un prix fondé sur la distance routière réelle.
+
+- Prix suggéré = `total_km` (distance OSRM) × `suggested_price_per_km`, arrondi au MAD.
+- `suggested_price_per_km` est un nouveau champ de `PlatformSetting`, dont la valeur par
+  défaut est le **milieu de la bande de prix** (D-12). Si la bande n'est pas construite, la
+  valeur par défaut devient une constante.
+- Le formulaire de trajet **pré-remplit** le prix suggéré ; le conducteur peut le modifier,
+  et sa valeur reste contrôlée par la bande (D-12).
+- La suggestion et l'aperçu de carte étant nécessaires **avant** la soumission, un
+  **endpoint d'aperçu** appelle OSRM une fois pour la chaîne d'arrêts et renvoie distance,
+  km par tronçon, géométrie et prix suggéré. Le résultat est **mis en cache** (clé = liste
+  ordonnée des identifiants de villes).
+- L'étape de création **réutilise** ce résultat : OSRM est appelé **au plus une fois par
+  création de trajet**.
+
+*Formulation amendée de D-19 :* « OSRM est appelé à l'aperçu ou à la création du trajet,
+jamais à la réservation ni au rendu d'une page. »
+
+Repli inchangé : haversine × 1,25 et `distance_estimated = 1`.
+
+*Conséquence :* le conducteur voit une distance et un prix avant de publier, sans multiplier
+les appels à l'API.
+
+## 6. Tests, paramètres et priorisation
 
 ### D-23 — Tests de concurrence · 01/12/2026
 Test par **entrelacement simulé** au niveau du service (deux réservations en course sur le
@@ -256,9 +373,40 @@ parallèles ne sont pas testés.
 *Justification :* un test parallèle réel est lent et instable ; une limite énoncée vaut
 mieux qu'un test vert trompeur.
 
+*Amendé par D-31 (un test de concurrence réelle est ajouté en plus de l'entrelacement simulé).*
+
 ### D-25 — Stockage de `time_margin_minutes` · 01/12/2026
 La marge d'affichage vit dans `PlatformSetting`, à côté de la bande de prix, éditable par
 l'admin. Appliquée au rendu uniquement, jamais stockée sur les trajets.
+
+### D-32 — Priorisation du travail · 01/12/2026
+Le travail requis par le sujet passe avant tout le reste.
+
+**Requis — construit en premier.**
+Les décisions de revue (D-28 à D-31), les niveaux 1 à 5 du sujet, les tests, la
+documentation et Docker.
+
+**Souhaitable — nécessaire au produit, mais simple.**
+Recherche, parcours de réservation, espace conducteur, profils, avis.
+
+**Optionnel — construit seulement si le requis et le souhaitable sont terminés et testés.**
+
+| Élément optionnel | Repli s'il est abandonné |
+|---|---|
+| Marge d'affichage ± minutes (D-13, D-25) | Horaires affichés sans `≈` ni ± ; le champ `time_margin_minutes` disparaît. |
+| Bande de prix (D-12) | Plus de contrôle du tarif ; `min_price_per_km` et `max_price_per_km` disparaissent ; le prix suggéré garde une constante par défaut. |
+| Clôture automatique hybride (D-27) | Clôture explicite par le conducteur uniquement ; `auto_complete_after_minutes` disparaît. |
+| Table `Admin` séparée (D-18) | `ROLE_ADMIN` sur `User` ; la table `admin` disparaît ; un admin pourrait alors réserver, limite assumée. |
+| Gardes et finitions d'UX au-delà du sujet | Comportement par défaut des formulaires. |
+
+**Ordre d'abandon si le temps manque :**
+1. la marge d'affichage,
+2. la bande de prix,
+3. la clôture automatique,
+4. la table `Admin`.
+
+*Conséquence :* chaque élément optionnel a un repli documenté, et son abandon ne casse aucun
+élément requis.
 
 ---
 
@@ -275,7 +423,8 @@ l'admin. Appliquée au rendu uniquement, jamais stockée sur les trajets.
 
 ## 8. Hors périmètre
 
-Trajets récurrents · places numérotées · annulation partielle d'une réservation ·
+Trajets récurrents · places numérotées · **annulation partielle** d'une réservation (une
+réservation s'annule en entier ; en revanche le **remboursement** peut être partiel, D-28) ·
 paiement réel · notifications et emails · commissions plateforme · gestion multi-devises ·
 réordonnancement des arrêts par glisser-déposer · clôture manuelle par le passager.
 
@@ -311,6 +460,10 @@ libère les places (D-11).
 *Justification :* modifier un horaire ou une étape invaliderait des réservations déjà
 payées. Annuler et republier est explicite, vérifiable, et ne laisse aucune place à une
 modification silencieuse.
+*Compromis assumé :* l'immuabilité est stricte — même un retard de 10 minutes impose
+d'annuler et de republier — choix fait pour la testabilité dans le temps imparti ;
+l'extension serait un seuil de « modification mineure » avec annulation gratuite pour les
+passagers.
 
 ### 4. Un passager peut-il réserver plusieurs places en une fois ?
 **Oui.** Une réservation porte 1 à n places et couvre une plage contiguë de tronçons
@@ -336,3 +489,9 @@ rester bloqué si le conducteur oublie de clôturer.
 | Date | Entrée |
 |---|---|
 | 01/12/2026 | Création du journal. D-01 à D-27 arrêtées. |
+| 01/12/2026 | D-28 ajoutée : annulation distincte passager / conducteur, remboursement dégressif. |
+| 01/12/2026 | D-29 ajoutée : prix suggéré et aperçu OSRM mis en cache ; D-09 et D-19 amendées. |
+| 01/12/2026 | D-30 ajoutée : règles de réservation (statuts, 4 places, chevauchement, disponibilité par portion) ; D-17 amendée. |
+| 01/12/2026 | D-31 ajoutée : verrou en première instruction et test de concurrence réelle ; D-16 et D-23 amendées. |
+| 01/12/2026 | D-32 ajoutée : priorisation du travail et ordre d'abandon des éléments optionnels. |
+| 01/12/2026 | Réponse à la question 3 complétée (compromis d'immuabilité stricte). |
