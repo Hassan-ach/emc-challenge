@@ -118,6 +118,27 @@ pinned stack).
 | `performance-optimizer` | Search query (ERD §5) and map rendering, only if slow |
 | `silent-failure-hunter` | On the OSRM/Nominatim clients (fallbacks must surface, not swallow) |
 
+## End-of-phase validation (mandatory)
+
+No phase is declared done until all of the following pass. Validation happens on the
+phase branch **before** asking the human for approval to start the next one.
+
+1. **Tests** — full `bin/phpunit` suite green, including the phase's new tests.
+2. **Code review** — subagent `code-reviewer` on the full phase diff (`main`/previous phase → HEAD).
+3. **PHP & Symfony review** — subagent `php-reviewer` on the same diff (PSR-12, Doctrine,
+   Symfony conventions).
+4. **Security review** — subagent `security-reviewer` after any phase touching auth,
+   booking/payment, or admin; for other phases a quick pass is enough.
+5. **Static analysis** — `phpstan` skill, level agreed in the repo, no suppressed errors.
+
+CRITICAL and HIGH findings are fixed on the phase branch (new commits) and re-validated
+before the phase is presented. MEDIUM findings are fixed when cheap; the rest are listed
+in the phase log.
+
+**After each phase, produce a phase log** (appended to `IMPL-PLAN.md` and summarized in
+chat): every file added/modified with what it does, every commit, the validation results
+(tests, reviews, static analysis), and any deviations from the docs.
+
 ## Priorities
 
 Build the required scope first (levels 1 to 5 of the brief). Items marked *Optionnel* in D-32
