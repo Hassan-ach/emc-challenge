@@ -16,9 +16,9 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final class CancellationService
 {
-    private const int FULL_REFUND_HOURS = 24;
+    private const FULL_REFUND_HOURS = 24;
 
-    private const int HALF_REFUND_HOURS = 2;
+    private const HALF_REFUND_HOURS = 2;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
