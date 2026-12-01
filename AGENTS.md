@@ -18,7 +18,7 @@ PHPUnit · DoctrineFixturesBundle · EasyAdmin 4.
 |---|---|
 | `docs/ERD.md` | physical schema, indexes, SQL queries |
 | `docs/MODELE.md` | domain model and invariants |
-| `docs/DECISIONS.md` | dated decisions `D-01 … D-32` |
+| `docs/DECISIONS.md` | dated decisions |
 
 Docs outrank code. If code must deviate, **add a new dated decision first** — never edit a
 doc silently and never let code and docs drift apart.
@@ -28,23 +28,23 @@ doc silently and never let code and docs drift apart.
 1. **One booking path.** Every booking goes through a single `BookingService`. No controller,
    command, admin action or fixture inserts a `Booking` directly.
 2. **Lock first.** The first statement of the booking transaction is `SELECT … FOR UPDATE`
-   on the `trip` row, with **no Doctrine load before it** (D-31).
+   on the `trip` row, with **no Doctrine load before it**.
 3. **`Booking.status` is `confirmed | cancelled` only.** Reintroducing `pending` re-opens
-   the overbooking hole (D-30): such a row is excluded from the availability query.
+   the overbooking hole: such a row is excluded from the availability query.
 4. **Occupancy is per segment**, computed from `confirmed` bookings over
    `[from_position, to_position)`.
 5. **A booking is 1–4 seats**, one contiguous segment range, all-or-nothing.
 6. **No floats for money.** `DECIMAL` in the database, integer cents in PHP comparisons.
 7. **UTC storage**, rendered in `Africa/Casablanca`.
-8. **OSRM at preview/creation only** (D-29); never at booking time or page render. The map
-   reads the stored geometry (D-26).
+8. **OSRM at preview/creation only**; never at booking time or page render. The map
+   reads the stored geometry.
 9. **Nominatim**: custom `User-Agent`, ≤ 1 request/second, cached.
 10. **One cancellation path.** Passenger, driver and admin cancellations all go through a
-    single service that computes the refund from the boarding stop's `scheduled_at`, per
-    D-28. The tier boundaries are tested: exactly 24 h, exactly 2 h, and just either side.
+    single service that computes the refund from the boarding stop's `scheduled_at`.
+    The tier boundaries are tested: exactly 24 h, exactly 2 h, and just either side.
 11. **Real concurrency test.** The suite includes a genuine race (two DB connections or two
     processes, exactly one free seat, exactly one booking succeeds) in addition to the
-    simulated interleaving test (D-31).
+    simulated interleaving test.
 12. **No self-booking.** A driver cannot book their own trip, and an admin account cannot
     book.
 13. **`md/` is gitignored on purpose** (challenge material). Don't add it, don't un-ignore
@@ -54,10 +54,9 @@ doc silently and never let code and docs drift apart.
 
 - Never edit or delete an existing `D-xx` body. Append a new entry and add
   `*Amendé par D-xx (...)*` to the old one.
-- Continue the numbering (`D-33` is next). IDs are referenced across all three docs — never
-  renumber.
+- Continue the numbering. IDs are referenced across all three docs — never renumber.
 - Every change gets a dated row in section 10: `| 01/12/2026 | … |`.
-- **No priority codes.** `P0/P1/P2` were deliberately removed; D-32 uses
+- **No priority codes.** `P0/P1/P2` were deliberately removed; priorities use
   *Requis / Souhaitable / Optionnel*.
 - Section 9 answers the brief's five questions and must stay consistent with the decisions.
 - The search alias `seats_available` is identical in `ERD.md` and `MODELE.md` — keep it so.
@@ -70,6 +69,9 @@ doc silently and never let code and docs drift apart.
   that pins its behavior first.
 - Small tasks. Write or update tests before or with the code. Run the suite before declaring
   a task done.
+- **No cross-reference noise.** Decision IDs (`D-xx`), phase names and task lists stay in
+  the docs (`docs/DECISIONS.md`) and the local plan. Never cite them in code, code
+  comments, or `AGENTS.md` — and never in commit messages.
 - One commit per task (a task may touch several files, e.g. entity + migration + test).
   Messages are small, focused, and **in English**, imperative (e.g.
   `feat: add booking service with for update lock as first statement`). No AI-marking
@@ -91,9 +93,9 @@ Use the ones below when their situation occurs; don't force the others.
 | Phase 0 — setup | `docker` (compose: PHP-FPM + MySQL), `phpstan`, `lint` |
 | Phase 1 — data model | `entity-new` (attributes only), `migration` (migrations only, never `schema:update`), `fixture-new` |
 | Phase 2 — booking rules | `service-new`, `test` / `test-new` (TDD: failing test first), `plan` |
-| Phase 3 — concurrency tests | `test`, `test-new` (boundary tests, two-connection race per D-31) |
+| Phase 3 — concurrency tests | `test`, `test-new` (boundary tests, two-connection race) |
 | Phase 4 — pages | `controller-new`, `form-new`, `page-new`, `twig`, `component-new` (Stimulus), `voter-new` (driver/admin ownership) |
-| Phase 5 — admin pages | `crud` (EasyAdmin, D-20) |
+| Phase 5 — admin pages | `crud` (EasyAdmin) |
 
 **Quality gates before each commit:** `review` (staged diff), `security` (OWASP), `phpstan`
 (never `@phpstan-ignore`, never lower the level), `deprecations` before `finish`.
@@ -102,7 +104,7 @@ Use the ones below when their situation occurs; don't force the others.
 (N+1, Doctrine hydration).
 
 **Do NOT use in this project:** `api-*` (this is a classic web app, not an API),
-`messenger-*`, `event-new` (no async, no cron — D-27 forbids scheduled tasks),
+`messenger-*`, `event-new` (no async, no cron — scheduled tasks are forbidden by design),
 `ddev-setup` and `deploy` (Docker Compose only, no production), `upgrade` (greenfield,
 pinned stack).
 
@@ -112,7 +114,7 @@ pinned stack).
 |---|---|
 | `php-reviewer` | After any PHP code change (mandatory for this stack) |
 | `code-reviewer` | After each phase's feature commits, before phase merge |
-| `security-reviewer` | Auth setup (D-18), booking/payment paths, admin back-office |
+| `security-reviewer` | Auth setup, booking/payment paths, admin back-office |
 | `tdd-guide` | During phases 2–4 to enforce red-green-refactor per task |
 | `build-error-resolver` | On any composer/console/test bootstrap failure |
 | `performance-optimizer` | Search query (ERD §5) and map rendering, only if slow |
@@ -127,7 +129,7 @@ pinned stack).
   (`covoiturage_test`); create it once with
   `docker compose exec app php bin/console doctrine:database:create --env=test`.
 - The dev server inside the container is `php -S` (single-threaded): fine for pages,
-  not a concurrency proof — the D-31 race test uses raw DB connections.
+  not a concurrency proof — the race test uses raw DB connections.
 
 ## End-of-phase validation (mandatory)
 
@@ -152,5 +154,5 @@ chat): every file added/modified with what it does, every commit, the validation
 
 ## Priorities
 
-Build the required scope first (levels 1 to 5 of the brief). Items marked *Optionnel* in D-32
-only after the required ones are done and tested.
+Build the required scope first (levels 1 to 5 of the brief). Items marked *Optionnel* in
+the docs only after the required ones are done and tested.
