@@ -126,6 +126,7 @@ class AppFixtures extends Fixture
         $salmaVehicle->setModel('Clio');
         $salmaVehicle->setPlate('67890-B-1');
         $salmaVehicle->setSeats(5);
+        $manager->persist($salmaVehicle);
         $manager->flush();
 
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
