@@ -64,6 +64,10 @@ doc silently and never let code and docs drift apart.
 
 ## Workflow
 
+- **TDD is the development process.** For every task: write the failing test first
+  (red), then the minimal implementation to make it pass (green), then refactor if
+  needed. A service, guard or rule from the docs is never implemented without a test
+  that pins its behavior first.
 - Small tasks. Write or update tests before or with the code. Run the suite before declaring
   a task done.
 - One commit per task (a task may touch several files, e.g. entity + migration + test).
