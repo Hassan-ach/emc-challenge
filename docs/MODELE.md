@@ -92,7 +92,7 @@ erDiagram
         decimal total_km
         decimal price_per_seat
         int seats_offered
-        enum status
+        enum status "published, cancelled"
         datetime completed_at
     }
     TRIP_STOP {
@@ -110,15 +110,17 @@ erDiagram
         int passenger_id FK
         int from_position
         int to_position
-        int seats
+        int seats "1..4"
         decimal price
-        enum status
+        enum status "confirmed, cancelled"
+        enum cancelled_by "nullable"
     }
     PAYMENT {
         int id PK
         int booking_id FK
         decimal amount
-        enum status
+        decimal refund_amount "nullable"
+        enum status "pending, paid, failed, refunded"
     }
     REVIEW {
         int id PK
@@ -129,6 +131,7 @@ erDiagram
     }
     PLATFORM_SETTING {
         int id PK
+        decimal suggested_price_per_km
         decimal min_price_per_km
         decimal max_price_per_km
         int time_margin_minutes
@@ -146,14 +149,14 @@ erDiagram
 | `Vehicle` | Véhicule d'un conducteur. | `seats` = places **totales** du véhicule ; le conducteur n'est pas un passager. |
 | `Trip` | Un trajet publié. | Porte le prix, la capacité, l'état, et la géométrie de l'itinéraire. |
 | `TripStop` | Un arrêt du trajet. | Porte l'ordre **et** les données du tronçon vers l'arrêt suivant. |
-| `Booking` | Une réservation de N places sur une plage de tronçons. | `trip_id` obligatoire : une position n'a de sens qu'à l'intérieur d'un trajet. |
-| `Payment` | Paiement simulé d'une réservation. | Sépare le cycle de paiement (payé / remboursé) du cycle de réservation. |
+| `Booking` | Une réservation de 1 à 4 places sur une plage de tronçons. | `trip_id` obligatoire ; naît `confirmed` et payée dans la même transaction (D-30). |
+| `Payment` | Paiement simulé d'une réservation. | Sépare le cycle de paiement du cycle de réservation ; `refund_amount` porte les remboursements partiels (D-28). |
 | `Review` | Avis d'un participant sur l'autre. | Une seule par réservation et par auteur. |
-| `PlatformSetting` | Paramètres plateforme (ligne unique). | Bande de prix, marge d'affichage, délai de clôture automatique. |
+| `PlatformSetting` | Paramètres plateforme (ligne unique). | Prix suggéré, bande de prix, marge d'affichage, délai de clôture automatique. |
 
 ## 5. Les invariants du modèle
 
-Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir `DECISIONS.md`, D-23).
+Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir `DECISIONS.md`, D-23 et D-31).
 
 1. **Aucune surréservation.** Sur tout tronçon `t`, la somme des places des réservations
    confirmées couvrant `t` est inférieure ou égale à `Trip.seats_offered`.
@@ -169,6 +172,12 @@ Ce sont les propriétés que le modèle doit garantir. Elles sont testées (voir
    à la lecture.
 7. **Un trajet avec réservation est immuable.** Aucune modification d'arrêt, d'horaire ou
    de prix à partir de la première réservation.
+8. **L'annulation libère exactement les tronçons de la réservation.** Les autres
+   réservations du trajet ne bougent pas (D-28).
+9. **Une seule réservation active par portion et par passager.** Deux réservations
+   actives d'un même passager ne peuvent pas partager un tronçon (D-30).
+10. **Une réservation naît confirmée et payée.** Statut `confirmed` et `Payment` `paid`
+    créés dans la même transaction (D-30).
 
 ## 6. Choix structurants et justifications
 
@@ -228,6 +237,34 @@ Un trajet est terminé si le conducteur l'a confirmé (`completed_at`), **ou** s
 d'arrivée plus un délai de grâce est passée. C'est une propriété calculée à la lecture :
 pas de tâche planifiée, et les avis ne restent jamais bloqués si le conducteur oublie.
 
+### 6.7 Annulation et remboursement
+
+Deux politiques distinctes (D-28), calculées à partir de l'heure d'embarquement
+(`scheduled_at` de l'arrêt `from_position`) :
+
+| Annulation | Remboursement |
+|---|---|
+| Passager, plus de 24 h avant | 100 % |
+| Passager, entre 24 h et 2 h avant | 50 % |
+| Passager, moins de 2 h avant | 0 % |
+| Conducteur annulant son trajet | 100 % (D-11) |
+| Admin | même service, mêmes règles que le conducteur |
+
+Le calcul vit dans **un seul service**. Le montant est stocké (`Payment.refund_amount`),
+jamais recalculé après coup. Annuler libère **exactement** les tronçons de la
+réservation : les autres réservations du trajet restent intactes.
+
+### 6.8 Prix suggéré et aperçu avant publication
+
+Le sujet demande de proposer au conducteur un prix fondé sur la distance routière réelle
+(D-29). Comme ce prix et l'aperçu de carte sont nécessaires **avant** la soumission, un
+endpoint d'aperçu appelle OSRM une fois pour la chaîne d'arrêts et renvoie distance, km
+par tronçon, géométrie et prix suggéré. Le résultat est mis en cache (clé = liste ordonnée
+des villes) et la création le réutilise.
+
+OSRM reste donc appelé **au plus une fois par création de trajet**, jamais à la réservation
+ni au rendu d'une page.
+
 ## 7. Dénormalisations assumées
 
 | Champ | Source de vérité | Raison |
@@ -242,18 +279,49 @@ dénormalisation ne peut donc pas dériver.
 ## 8. Recherche d'un trajet
 
 Le passager fournit une ville de départ, une ville d'arrivée et une date. Le trajet
-correspond si les deux villes sont des arrêts **du même trajet**, dans le bon ordre, et si
-le départ est dans la journée demandée.
+correspond si les deux villes sont des arrêts **du même trajet**, dans le bon ordre, si le
+départ est dans la journée demandée, et s'il reste **au moins une place sur la portion
+demandée**.
+
+Les places disponibles pour la portion valent
+`places_libres = seats_offered − max(occupation)` sur ses tronçons : c'est ce que le
+passager peut réellement réserver, pas la capacité du véhicule. Les trajets dont ce nombre
+est inférieur à 1 sont masqués.
 
 ```sql
-SELECT t.*
-FROM trip t
-JOIN trip_stop s_from ON s_from.trip_id = t.id AND s_from.city_id = :from
-JOIN trip_stop s_to   ON s_to.trip_id   = t.id AND s_to.city_id   = :to
-WHERE s_from.position < s_to.position
-  AND s_from.scheduled_at >= :day_start
-  AND s_from.scheduled_at <  :day_end
-  AND t.status = 'published';
+WITH portions AS (
+  SELECT s_from.trip_id, s_from.position AS from_pos, s_to.position AS to_pos
+  FROM trip_stop s_from
+  JOIN trip_stop s_to ON s_to.trip_id = s_from.trip_id
+  WHERE s_from.city_id = :from
+    AND s_to.city_id   = :to
+    AND s_from.position < s_to.position
+    AND s_from.scheduled_at >= :day_start
+    AND s_from.scheduled_at <  :day_end
+    AND s_from.scheduled_at >  NOW()
+),
+occupation AS (
+  SELECT p.trip_id, p.from_pos, p.to_pos,
+         COALESCE(SUM(b.seats), 0) AS used
+  FROM portions p
+  JOIN trip_stop leg ON leg.trip_id = p.trip_id
+                    AND leg.position >= p.from_pos
+                    AND leg.position <  p.to_pos
+  LEFT JOIN booking b
+         ON b.trip_id = p.trip_id
+        AND b.status = 'confirmed'
+        AND b.from_position <= leg.position
+        AND b.to_position   >  leg.position
+  GROUP BY p.trip_id, p.from_pos, p.to_pos, leg.position
+)
+SELECT t.*, o.from_pos, o.to_pos,
+       t.seats_offered - MAX(o.used) AS places_libres
+FROM occupation o
+JOIN trip t ON t.id = o.trip_id
+WHERE t.status = 'published'
+GROUP BY t.id, o.from_pos, o.to_pos
+HAVING places_libres >= 1
+ORDER BY t.departure_at;
 ```
 
 Le sens est garanti par `s_from.position < s_to.position` : une recherche
@@ -261,7 +329,10 @@ Marrakech → Agadir ne peut pas remonter le trajet inverse.
 
 ## 9. Hors périmètre du modèle
 
-Trajets récurrents · places numérotées · annulation partielle d'une réservation ·
-paiement réel · notifications · commissions plateforme · gestion de plusieurs devises.
+Trajets récurrents · places numérotées · annulation partielle d'une réservation (une
+réservation s'annule **en entier** ; en revanche le **remboursement** peut être partiel,
+D-28) · paiement réel · notifications · commissions plateforme · gestion de plusieurs
+devises.
 
 Ces absences sont des choix documentés, pas des oublis : voir `DECISIONS.md`.
+Les éléments facultatifs et leur ordre d'abandon sont listés dans `DECISIONS.md` (D-32).
