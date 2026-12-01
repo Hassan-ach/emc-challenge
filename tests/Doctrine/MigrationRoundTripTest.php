@@ -9,7 +9,7 @@ use Symfony\Component\Process\Process;
 
 class MigrationRoundTripTest extends TestCase
 {
-    private const string TEST_DB_SUFFIX = '_test';
+    private const TEST_DB_SUFFIX = '_test';
 
     public static function setUpBeforeClass(): void
     {
