@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Service\Booking;
 
 use App\Entity\Booking;
+use App\Entity\Admin;
 use App\Entity\CancelledBy;
 use App\Entity\City;
 use App\Entity\Payment;
@@ -35,6 +36,8 @@ class CancellationServiceTest extends KernelTestCase
 
     private User $driver;
 
+    private Admin $admin;
+
     protected function setUp(): void
     {
         self::bootKernel();
@@ -44,6 +47,12 @@ class CancellationServiceTest extends KernelTestCase
         $this->seedTrip();
         $this->bookingService = new BookingService($this->em);
         $this->service = new CancellationService($this->em);
+        $this->admin = new Admin();
+        $this->admin->setEmail('admin-cancel@example.com');
+        $this->admin->setDisplayName('Test Admin');
+        $this->admin->setPassword('x');
+        $this->em->persist($this->admin);
+        $this->em->flush();
     }
 
     protected function tearDown(): void
@@ -58,6 +67,7 @@ class CancellationServiceTest extends KernelTestCase
 
         $this->service->cancelByPassenger(
             $booking,
+            $booking->getPassenger(),
             now: new \DateTimeImmutable('2026-12-01 12:00:00', new \DateTimeZone('UTC'))
         );
 
@@ -75,6 +85,7 @@ class CancellationServiceTest extends KernelTestCase
 
         $this->service->cancelByPassenger(
             $booking,
+            $booking->getPassenger(),
             now: new \DateTimeImmutable('2026-12-02 08:00:00', new \DateTimeZone('UTC'))
         );
 
@@ -89,6 +100,7 @@ class CancellationServiceTest extends KernelTestCase
 
         $this->service->cancelByPassenger(
             $booking,
+            $booking->getPassenger(),
             now: new \DateTimeImmutable('2026-12-03 06:00:00', new \DateTimeZone('UTC'))
         );
 
@@ -104,6 +116,7 @@ class CancellationServiceTest extends KernelTestCase
         $booking1 = $this->bookOne();
         $this->service->cancelByPassenger(
             $booking1,
+            $booking1->getPassenger(),
             now: new \DateTimeImmutable('2026-12-03 05:59:59', new \DateTimeZone('UTC'))
         );
         self::assertSame('240.00', $this->paymentOf($booking1)->getRefundAmount());
@@ -111,6 +124,7 @@ class CancellationServiceTest extends KernelTestCase
         $booking2 = $this->bookOne();
         $this->service->cancelByPassenger(
             $booking2,
+            $booking2->getPassenger(),
             now: new \DateTimeImmutable('2026-12-03 06:00:01', new \DateTimeZone('UTC'))
         );
         self::assertSame('0.00', $this->paymentOf($booking2)->getRefundAmount());
@@ -121,6 +135,7 @@ class CancellationServiceTest extends KernelTestCase
         $booking = $this->bookOne();
         $this->service->cancelByPassenger(
             $booking,
+            $booking->getPassenger(),
             now: new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'))
         );
 
@@ -129,6 +144,7 @@ class CancellationServiceTest extends KernelTestCase
 
         $this->service->cancelByPassenger(
             $booking,
+            $booking->getPassenger(),
             now: new \DateTimeImmutable('2026-12-02 13:00:00', new \DateTimeZone('UTC'))
         );
     }
@@ -141,7 +157,7 @@ class CancellationServiceTest extends KernelTestCase
         $booking1 = $this->bookingService->book($rider1, $this->trip, 0, 1, 1, $now);
         $booking2 = $this->bookingService->book($rider2, $this->trip, 1, 2, 2, $now);
 
-        $this->service->cancelTrip($this->trip, CancelledBy::Driver, $now);
+        $this->service->cancelTrip($this->trip, $this->driver, $now);
 
         self::assertSame('cancelled', $this->trip->getStatus()->value);
         self::assertSame('cancelled', $booking1->getStatus()->value);
@@ -157,10 +173,42 @@ class CancellationServiceTest extends KernelTestCase
         $now = new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'));
         $booking = $this->bookingService->book($rider, $this->trip, 0, 2, 1, $now);
 
-        $this->service->cancelTrip($this->trip, CancelledBy::Admin, $now);
+        $this->service->cancelTrip($this->trip, $this->admin, $now);
 
         self::assertSame(CancelledBy::Admin, $booking->getCancelledBy());
         self::assertSame('240.00', $this->paymentOf($booking)->getRefundAmount());
+    }
+
+    public function testACancelledCompletedTripIsRefused(): void
+    {
+        $lifecycle = new \App\Service\Trip\TripLifecycleService($this->em);
+        $lifecycle->complete($this->trip, $this->driver, new \DateTimeImmutable('2026-12-03 15:00:00', new \DateTimeZone('UTC')));
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('completed');
+
+        $this->service->cancelTrip($this->trip, $this->driver);
+    }
+
+    public function testOnlyThePassengerOfTheBookingCanCancelIt(): void
+    {
+        $booking = $this->bookOne();
+        $stranger = $this->passenger('stranger@example.com');
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Only the passenger');
+
+        $this->service->cancelByPassenger($booking, $stranger);
+    }
+
+    public function testOnlyTheTripOwnerOrAnAdminCanCancelTheTrip(): void
+    {
+        $stranger = $this->passenger('stranger-driver@example.com');
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('owner or an administrator');
+
+        $this->service->cancelTrip($this->trip, $stranger);
     }
 
     private function bookOne(): Booking
