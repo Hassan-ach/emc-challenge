@@ -9,7 +9,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -21,7 +21,9 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      APP_ENV: ${APP_ENV:-dev}
+      # No APP_ENV here: the dev server reads it from .env, tests get APP_ENV=test
+      # from phpunit.dist.xml (a process-level APP_ENV would win over the phpunit
+      # <server> directive inside the container).
       APP_SECRET: ${APP_SECRET}
       DATABASE_URL: ${DATABASE_URL}
     volumes:
