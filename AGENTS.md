@@ -39,10 +39,18 @@ doc silently and never let code and docs drift apart.
 8. **OSRM at preview/creation only** (D-29); never at booking time or page render. The map
    reads the stored geometry (D-26).
 9. **Nominatim**: custom `User-Agent`, ≤ 1 request/second, cached.
-10. **Search alias `seats_available`** is identical in `ERD.md` and `MODELE.md` — keep it so.
-11. **`md/` is gitignored on purpose** (challenge material). Don't add it, don't un-ignore it.
+10. **One cancellation path.** Passenger, driver and admin cancellations all go through a
+    single service that computes the refund from the boarding stop's `scheduled_at`, per
+    D-28. The tier boundaries are tested: exactly 24 h, exactly 2 h, and just either side.
+11. **Real concurrency test.** The suite includes a genuine race (two DB connections or two
+    processes, exactly one free seat, exactly one booking succeeds) in addition to the
+    simulated interleaving test (D-31).
+12. **No self-booking.** A driver cannot book their own trip, and an admin account cannot
+    book.
+13. **`md/` is gitignored on purpose** (challenge material). Don't add it, don't un-ignore
+    it.
 
-## Editing `docs/DECISIONS.md`
+## Keeping docs in sync
 
 - Never edit or delete an existing `D-xx` body. Append a new entry and add
   `*Amendé par D-xx (...)*` to the old one.
@@ -52,11 +60,21 @@ doc silently and never let code and docs drift apart.
 - **No priority codes.** `P0/P1/P2` were deliberately removed; D-32 uses
   *Requis / Souhaitable / Optionnel*.
 - Section 9 answers the brief's five questions and must stay consistent with the decisions.
+- The search alias `seats_available` is identical in `ERD.md` and `MODELE.md` — keep it so.
 
 ## Workflow
 
-- Small tasks; write or update tests before or with the code; run the suite before declaring
+- Small tasks. Write or update tests before or with the code. Run the suite before declaring
   a task done.
-- One commit per file or task; **no AI attribution** in commit messages.
-- Docs are written in **French**; commit messages in **English**.
-- No git remote is configured — do not push or add one.
+- One commit per task (a task may touch several files, e.g. entity + migration + test).
+  Messages are small, focused, and in French, imperative (e.g.
+  "docs: précise les bornes d'annulation"). No AI-marking requirement in commit messages.
+- Docs and commit messages are both in French.
+- Never amend, rebase, reset, squash or force-push. Fix mistakes with a new commit.
+- Never write secrets in any file. Only `.env.example` is committed, with placeholder values.
+- Do not push unless asked. The human pushes.
+
+## Priorities
+
+Build the required scope first (levels 1 to 5 of the brief). Items marked *Optionnel* in D-32
+only after the required ones are done and tested.
