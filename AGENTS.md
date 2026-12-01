@@ -79,6 +79,45 @@ doc silently and never let code and docs drift apart.
 - Never write secrets in any file. Only `.env.example` is committed, with placeholder values.
 - Do not push unless asked. The human pushes.
 
+## Tooling — skills and subagents
+
+The repo ships project-local skills in `.opencode/skills/` and global subagents.
+Use the ones below when their situation occurs; don't force the others.
+
+**Skills (per implementation phase, see local plan):**
+
+| When | Skills |
+|---|---|
+| Phase 0 — setup | `docker` (compose: PHP-FPM + MySQL), `phpstan`, `lint` |
+| Phase 1 — data model | `entity-new` (attributes only), `migration` (migrations only, never `schema:update`), `fixture-new` |
+| Phase 2 — booking rules | `service-new`, `test` / `test-new` (TDD: failing test first), `plan` |
+| Phase 3 — concurrency tests | `test`, `test-new` (boundary tests, two-connection race per D-31) |
+| Phase 4 — pages | `controller-new`, `form-new`, `page-new`, `twig`, `component-new` (Stimulus), `voter-new` (driver/admin ownership) |
+| Phase 5 — admin pages | `crud` (EasyAdmin, D-20) |
+
+**Quality gates before each commit:** `review` (staged diff), `security` (OWASP), `phpstan`
+(never `@phpstan-ignore`, never lower the level), `deprecations` before `finish`.
+
+**Debugging:** `debug` on any unexpected failure; `performance` if a page gets slow
+(N+1, Doctrine hydration).
+
+**Do NOT use in this project:** `api-*` (this is a classic web app, not an API),
+`messenger-*`, `event-new` (no async, no cron — D-27 forbids scheduled tasks),
+`ddev-setup` and `deploy` (Docker Compose only, no production), `upgrade` (greenfield,
+pinned stack).
+
+**Subagents:**
+
+| Agent | When |
+|---|---|
+| `php-reviewer` | After any PHP code change (mandatory for this stack) |
+| `code-reviewer` | After each phase's feature commits, before phase merge |
+| `security-reviewer` | Auth setup (D-18), booking/payment paths, admin back-office |
+| `tdd-guide` | During phases 2–4 to enforce red-green-refactor per task |
+| `build-error-resolver` | On any composer/console/test bootstrap failure |
+| `performance-optimizer` | Search query (ERD §5) and map rendering, only if slow |
+| `silent-failure-hunter` | On the OSRM/Nominatim clients (fallbacks must surface, not swallow) |
+
 ## Priorities
 
 Build the required scope first (levels 1 to 5 of the brief). Items marked *Optionnel* in D-32
