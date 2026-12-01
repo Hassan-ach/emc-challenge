@@ -4,7 +4,8 @@
 /public/bundles/
 /config/secrets/prod/prod.decrypt.private.php
 
-# Environment — local overrides only; .env stays tracked as the reference
+# Environment — .env is local only, .env.example is the committed reference
+/.env
 /.env.local
 /.env.local.php
 /.env.*.local
