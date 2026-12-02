@@ -19,7 +19,7 @@
                 <li class="result-card">
                     <div>
                         <p class="result-cities">{{ vehicle.brand }} {{ vehicle.model }}</p>
-                        <p class="muted">{{ vehicle.plate }} · {{ 'vehicle.seats'|trans({ '%count%': vehicle.seats }) }}</p>
+                        <p class="muted">{{ vehicle.plate }}, {{ 'vehicle.seats'|trans({ '%count%': vehicle.seats }) }}</p>
                     </div>
                     <a class="btn" href="{{ path('app_vehicle_edit', { id: vehicle.id }) }}">{{ 'vehicle.edit'|trans }}</a>
                 </li>

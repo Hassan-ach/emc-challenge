@@ -31,7 +31,7 @@ final class I18nWebTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="fr"]');
         self::assertSelectorExists('html[dir="ltr"]');
-        self::assertSelectorTextContains('h1', 'Covoiturage régional');
+        self::assertSelectorTextContains('h1', 'Une place, deux arrêts');
     }
 
     public function testSwitchingToEnglishTranslatesTheHomeHeading(): void
@@ -42,7 +42,7 @@ final class I18nWebTest extends WebTestCase
         $client->followRedirect();
 
         self::assertSelectorExists('html[lang="en"]');
-        self::assertSelectorTextContains('h1', 'Regional carpooling');
+        self::assertSelectorTextContains('h1', 'One seat, two stops');
         self::assertSelectorExists('a[href="/locale/fr"]');
     }
 
@@ -54,7 +54,7 @@ final class I18nWebTest extends WebTestCase
         $client->followRedirect();
 
         self::assertSelectorExists('html[lang="ar"][dir="rtl"]');
-        self::assertSelectorTextContains('h1', 'كوفوراج جهوي');
+        self::assertSelectorTextContains('h1', 'مقعد واحد، محطتان');
     }
 
     public function testUnknownLocaleIsNotRouted(): void

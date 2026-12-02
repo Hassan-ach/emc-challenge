@@ -15,10 +15,10 @@ brand:
     tagline: covoiturage régional
     title: Rihla — covoiturage régional
 topbar:
-    offer: Covoiturage interurbain au Maroc · entre deux villes · paiement simulé
+    offer: Covoiturage interurbain au Maroc. Entre deux villes. Paiement simulé.
     timezone: Horaires affichés en heure de Casablanca
 footer:
-    pitch: La même place peut être revendue d’une ville à l’autre, jamais au-delà de la capacité du véhicule.
+    pitch: Une place par tronçon, jamais au-delà du véhicule.
     travel: Voyager
     search: Rechercher un trajet
     drive: Conduire
@@ -26,62 +26,67 @@ footer:
     vehicles: Gérer les véhicules
     driver_space: Espace conducteur
     platform: Plateforme
-    prices: Prix en MAD, sans commission
-    extras: Annulation et avis intégrés
-    copy: Rihla · démo locale · pas de paiement réel ni de notifications.
+    prices: Prix en MAD
+    extras: Annulation et avis
+    copy: Rihla, démo locale.
 home:
-    title: Covoiturage régional
-    eyebrow: Interurbain · Maroc
-    lede: Publiez un trajet avec des étapes, réservez entre deux villes. La même place peut être revendue d’une étape à l’autre — jamais au-delà de la capacité.
+    title: Une place, deux arrêts
+    eyebrow: Interurbain, Maroc
+    lede: D’Agadir à Marrakech par Ouarzazate. Réservez entre deux villes.
     search: Chercher un trajet
     sketch_title: Exemple de chaîne d’arrêts
-    sketch_note: Occupation calculée entre chaque ville. Une place peut être vendue plusieurs fois sur des étapes successives.
+    sketch_note: Occupation calculée entre chaque arrêt.
     stat_seats: places par réservation
     stat_stops: arrêts intermédiaires max.
     stat_price: prix figé à la réservation
     stat_refund: paliers d’annulation
-    how_title: Comment ça marche
-    how_lead: Un seul parcours de réservation, un seul service d’annulation, une carte lue depuis l’itinéraire enregistré.
+    how_title: Une place par tronçon
+    how_lead: Un seul parcours, une seule règle d’annulation.
     step1_title: Cherchez un trajet
-    step1_body: Ville de départ, ville d’arrivée et date. Seuls les trajets avec au moins une place sur cet itinéraire apparaissent.
+    step1_body: Deux villes, une date, les places disponibles.
     step2_title: Réservez 1 à 4 places
-    step2_body: Le paiement est simulé. La réservation naît confirmée, le prix est copié et ne change plus.
+    step2_body: Une à quatre places, prix copié sur la réservation.
     step3_title: Voyagez, puis notez
-    step3_body: Après le trajet, passager et conducteur s’évaluent mutuellement. L’annulation suit les paliers 100 % / 50 % / 0 %.
-    corridors_title: Corridors fréquents
+    step3_body: Après le trajet, le passager et le conducteur se notent.
+    corridors_title: Trois corridors à essayer
     corridors_lead: Des liaisons du jeu de démo, prêtes à chercher.
+    log_corridor: Corridor
+    log_via: Via
+    log_date: Date
+    log_sample: Trajet de démo
     via_essaouira: Via Essaouira
     short_trip: Trajet court
-    editable: Sans réservation · modifiable par le conducteur
-    guarantees_title: Ce que la plateforme garantit
-    guarantees_lead: Les mêmes règles côté passager, conducteur et back-office.
+    editable: Aucune réservation. Le conducteur peut modifier ce trajet.
+    guarantees_title: Prix figé, place comptée
+    guarantees_lead: Les mêmes règles pour tous les comptes.
+    refund_scale: Remboursement avant 24 h, entre 24 h et 2 h, après
     g1_title: Occupation entre les villes
-    g1_body: Une place vendue Marrakech–Essaouira peut être revendue Essaouira–Agadir. Jamais plus que les sièges du véhicule.
+    g1_body: Une place revendue sur le tronçon suivant.
     g2_title: Prix figé
-    g2_body: Le tarif entre vos villes est copié sur la réservation. Plus de surprise si le conducteur change le prix du trajet.
+    g2_body: Le prix est copié sur la réservation.
     g3_title: Annulation unique
-    g3_body: 100 % avant 24 h, 50 % entre 24 h et 2 h, 0 % ensuite — calculé sur l’heure d’embarquement de l’arrêt.
+    g3_body: Remboursement calculé à l’embarquement.
     g4_title: Carte enregistrée
-    g4_body: L’itinéraire est figé à la publication. La fiche trajet affiche la géométrie stockée, pas un nouvel appel réseau.
-    faq_title: Questions fréquentes
-    faq1_q: Puis-je réserver seulement entre deux villes du trajet ?
-    faq1_a: Oui. Vous choisissez la ville d’embarquement et la ville de descente. La recherche n’affiche que les trajets avec au moins une place sur cet itinéraire.
+    g4_body: La géométrie est stockée à la publication.
+    faq_title: Avant de réserver
+    faq1_q: Réserver entre deux villes ?
+    faq1_a: Choisissez les deux villes, puis cherchez.
     faq2_q: Le paiement est-il réel ?
-    faq2_a: "Non. C’est une simulation : la réservation naît confirmée et « payée ». Les remboursements suivent les paliers sans mouvement bancaire."
-    faq3_q: Un conducteur peut-il réserver son propre trajet ?
-    faq3_a: Non. Un compte administrateur ne peut pas réserver non plus. Un même compte utilisateur peut en revanche conduire et réserver d’autres trajets.
+    faq2_a: "Non, le paiement est simulé."
+    faq3_q: Un conducteur réserve-t-il son trajet ?
+    faq3_a: Non, pas sur son propre trajet.
     cta_title: Vous avez une voiture ?
-    cta_body: Enregistrez un véhicule, prévisualisez l’itinéraire, publiez un prix dans la bande plateforme.
+    cta_body: Enregistrez un véhicule, publiez un prix.
     open_admin: Ouvrir le back-office
 demo:
     title: Comptes de démo
-    passwords: "Mot de passe utilisateurs : userpass · admin : adminpass"
+    passwords: "Mot de passe utilisateurs : userpass. Admin : adminpass."
     admin: Admin
     driver_amine: Conducteur Amine
     driver_salma: Conductrice Salma
     passenger_sofia: Passagère Sofia
     passenger_yassine: Passager Yassine
-    search_hint: "Recherche : Marrakech → Agadir le %agadir% · Casablanca → Rabat le %rabat%."
+    search_hint: "Recherche : Marrakech vers Agadir le %agadir%, ou Casablanca vers Rabat le %rabat%."
 search:
     title: Rechercher un trajet
     page_title: Recherche de trajets
@@ -324,6 +329,8 @@ js:
     preview_estimated: "Distance estimée : %km% km"
     preview_road: "Distance routière : %km% km"
     preview_pick: Choisissez au moins deux villes pour l’aperçu.
+    scan_pause: Mettre en pause
+    scan_resume: Reprendre le balayage
 error_page:
     back_home: Retour à l’accueil
     back_admin: Retour au back-office

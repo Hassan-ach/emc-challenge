@@ -21,9 +21,9 @@
                         <p class="result-cities">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
                         <p class="muted">
                             {{ trip.departureAt|casablanca }}
-                            · {{ ('status.' ~ trip.status.value)|trans }}
-                            {% if lifecycle.isCompleted(trip) %}· {{ 'driver.completed'|trans }}{% endif %}
-                            · {{ trip.pricePerSeat|mad }}
+                            , {{ ('status.' ~ trip.status.value)|trans }}
+                            {% if lifecycle.isCompleted(trip) %}, {{ 'driver.completed'|trans }}{% endif %}
+                            , {{ trip.pricePerSeat|mad }}
                         </p>
                     </div>
                     <div class="actions">

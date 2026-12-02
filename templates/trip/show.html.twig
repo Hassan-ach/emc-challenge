@@ -5,22 +5,22 @@
 {% block body %}
 <div class="wrap trip-layout">
     <section>
-        <p class="eyebrow">{{ 'trip.number'|trans({ '%id%': trip.id }) }} · {{ ('status.' ~ trip.status.value)|trans }}</p>
+        <p class="eyebrow">{{ 'trip.number'|trans({ '%id%': trip.id }) }}, {{ ('status.' ~ trip.status.value)|trans }}</p>
         <h1>{{ trip.departureCity.name }} <span aria-hidden="true">→</span> {{ trip.arrivalCity.name }}</h1>
         <p class="lede">
             {{ trip.departureAt|casablanca }} — {{ trip.arrivalAt|casablanca('H:i') }}
-            · {{ trip.totalKm }} km
-            · {{ trip.pricePerSeat|mad }} {{ 'trip.per_seat'|trans }}
+            , {{ trip.totalKm }} km
+            , {{ trip.pricePerSeat|mad }} {{ 'trip.per_seat'|trans }}
             {% if trip.distanceEstimated %}<span class="pill">{{ 'trip.estimated'|trans }}</span>{% endif %}
         </p>
         <p>
             {{ 'search.driver'|trans }}
             <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>
             {% if driverRating %}
-                · {{ driverRating.average }}/5 ({{ 'trip.reviews'|trans({ '%count%': driverRating.count }) }})
+                , {{ driverRating.average }}/5 ({{ 'trip.reviews'|trans({ '%count%': driverRating.count }) }})
             {% endif %}
         </p>
-        <p class="muted">{{ trip.vehicle }} · {{ 'trip.seats_offered'|trans({ '%count%': trip.seatsOffered }) }}</p>
+        <p class="muted">{{ trip.vehicle }}, {{ 'trip.seats_offered'|trans({ '%count%': trip.seatsOffered }) }}</p>
 
         <ol class="stop-chain">
             {% for stop in stops %}
@@ -29,7 +29,7 @@
                     <strong>{{ stop.city.name }}</strong>
                     <span>{{ stop_time(stop.scheduledAt, exact, marginMinutes) }}</span>
                     {% if stop.legToNextKm %}
-                        <small>{{ stop.legToNextKm }} km · {{ stop.legToNextPrice|mad }}</small>
+                        <small>{{ stop.legToNextKm }} km, {{ stop.legToNextPrice|mad }}</small>
                     {% endif %}
                 </li>
             {% endfor %}

@@ -11,7 +11,7 @@
         </div>
         <a class="btn" href="{{ path('app_driver_trips') }}">{{ 'driver.back'|trans }}</a>
     </div>
-    <p class="muted">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }} · {{ trip.departureAt|casablanca }}</p>
+    <p class="muted">{{ trip.departureCity.name }} to {{ trip.arrivalCity.name }}, {{ trip.departureAt|casablanca }}</p>
     {% if bookings is empty %}
         <p>{{ 'driver.no_bookings'|trans }}</p>
     {% else %}

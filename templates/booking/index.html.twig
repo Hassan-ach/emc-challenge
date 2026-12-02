@@ -22,9 +22,9 @@
                         <p class="result-cities">{{ booking_route(booking) }}</p>
                         <p class="muted">
                             {{ 'booking.trip_full'|trans }} {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}
-                            · {{ booking.seats }} {{ 'form.seats'|trans|lower }}
-                            · {{ 'booking.unit_price'|trans({ '%amount%': booking_unit_price(booking)|mad }) }}
-                            · {{ 'booking.total_paid'|trans({ '%amount%': booking_total_paid(booking)|mad }) }}
+                            , {{ booking.seats }} {{ 'form.seats'|trans|lower }}
+                            , {{ 'booking.unit_price'|trans({ '%amount%': booking_unit_price(booking)|mad }) }}
+                            , {{ 'booking.total_paid'|trans({ '%amount%': booking_total_paid(booking)|mad }) }}
                         </p>
                         <p class="muted">{{ preview.label|trans }} — {{ 'booking.refund_estimated'|trans }} {{ preview.amount|mad }} ({{ preview.percent }} %)</p>
                         {% if lifecycle.isCompleted(trip) and booking.id not in reviewedIds %}

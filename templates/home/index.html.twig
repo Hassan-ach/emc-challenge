@@ -6,7 +6,6 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div>
-            <p class="eyebrow">{{ 'home.eyebrow'|trans }}</p>
             <h1>{{ 'home.title'|trans }}</h1>
             <p class="lede">{{ 'home.lede'|trans }}</p>
             {{ form_start(form, { attr: { class: 'search-panel' } }) }}
@@ -18,15 +17,22 @@
                 <button class="btn btn-primary" type="submit">{{ 'home.search'|trans }}</button>
             {{ form_end(form) }}
         </div>
-        <aside class="hero-card">
-            <h2>{{ 'home.sketch_title'|trans }}</h2>
-            <ol class="route-sketch">
-                <li><span>Agadir</span><small>08:00</small></li>
-                <li><span>Ouarzazate</span><small>≈ 11:20</small></li>
-                <li><span>Marrakech</span><small>15:00</small></li>
-            </ol>
-            <p class="muted">{{ 'home.sketch_note'|trans }}</p>
-        </aside>
+        <figure
+            class="hero-card"
+            data-scan
+            data-scan-pause="{{ 'js.scan_pause'|trans }}"
+            data-scan-resume="{{ 'js.scan_resume'|trans }}"
+        >
+            <div class="scan">
+                <canvas aria-hidden="true"></canvas>
+                <span class="scan-callout scan-callout--a">Agadir<small>08:00</small></span>
+                <span class="scan-callout scan-callout--b">Marrakech<small>15:00</small></span>
+            </div>
+            <figcaption class="scan-foot">
+                <span>{{ 'home.sketch_note'|trans }}</span>
+                <button class="btn btn-small scan-toggle" type="button" data-scan-toggle aria-pressed="false">{{ 'js.scan_pause'|trans }}</button>
+            </figcaption>
+        </figure>
     </div>
 </section>
 
@@ -67,26 +73,39 @@
     <div class="wrap">
         <h2 class="section-title">{{ 'home.corridors_title'|trans }}</h2>
         <p class="section-lead">{{ 'home.corridors_lead'|trans }}</p>
-        <div class="corridor-grid">
-            {% if cities['Marrakech'] is defined and cities['Agadir'] is defined %}
-                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Marrakech'].id, arrival: cities['Agadir'].id, date: date('+5 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
-                    <p class="result-cities">Marrakech → Agadir</p>
-                    <p class="muted">{{ 'home.via_essaouira'|trans }} · {{ date('+5 days')|date('d/m/Y', 'Africa/Casablanca') }}</p>
-                </a>
-            {% endif %}
-            {% if cities['Casablanca'] is defined and cities['Rabat'] is defined %}
-                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Casablanca'].id, arrival: cities['Rabat'].id, date: date('+2 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
-                    <p class="result-cities">Casablanca → Rabat</p>
-                    <p class="muted">{{ 'home.short_trip'|trans }} · {{ date('+2 days')|date('d/m/Y', 'Africa/Casablanca') }}</p>
-                </a>
-            {% endif %}
-            {% if cities['Fès'] is defined and cities['Tanger'] is defined %}
-                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Fès'].id, arrival: cities['Tanger'].id, date: date('+7 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
-                    <p class="result-cities">Fès → Tanger</p>
-                    <p class="muted">{{ 'home.editable'|trans }}</p>
-                </a>
-            {% endif %}
-        </div>
+        <table class="table corridor-log">
+            <caption class="visually-hidden">{{ 'home.corridors_title'|trans }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'home.log_corridor'|trans }}</th>
+                    <th scope="col">{{ 'home.log_via'|trans }}</th>
+                    <th scope="col">{{ 'home.log_date'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if cities['Marrakech'] is defined and cities['Agadir'] is defined %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('app_search', { departure: cities['Marrakech'].id, arrival: cities['Agadir'].id, date: date('+5 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">Marrakech → Agadir</a></th>
+                        <td>{{ 'home.via_essaouira'|trans }}</td>
+                        <td class="num"><time datetime="{{ date('+5 days')|date('Y-m-d', 'Africa/Casablanca') }}">{{ date('+5 days')|date('d/m/Y', 'Africa/Casablanca') }}</time></td>
+                    </tr>
+                {% endif %}
+                {% if cities['Casablanca'] is defined and cities['Rabat'] is defined %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('app_search', { departure: cities['Casablanca'].id, arrival: cities['Rabat'].id, date: date('+2 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">Casablanca → Rabat</a></th>
+                        <td>{{ 'home.short_trip'|trans }}</td>
+                        <td class="num"><time datetime="{{ date('+2 days')|date('Y-m-d', 'Africa/Casablanca') }}">{{ date('+2 days')|date('d/m/Y', 'Africa/Casablanca') }}</time></td>
+                    </tr>
+                {% endif %}
+                {% if cities['Fès'] is defined and cities['Tanger'] is defined %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('app_search', { departure: cities['Fès'].id, arrival: cities['Tanger'].id, date: date('+7 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">Fès → Tanger</a></th>
+                        <td>{{ 'home.log_sample'|trans }}</td>
+                        <td class="num"><time datetime="{{ date('+7 days')|date('Y-m-d', 'Africa/Casablanca') }}">{{ date('+7 days')|date('d/m/Y', 'Africa/Casablanca') }}</time></td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
         {% include '_demo.html.twig' %}
     </div>
 </section>
@@ -95,6 +114,10 @@
     <div class="wrap">
         <h2 class="section-title">{{ 'home.guarantees_title'|trans }}</h2>
         <p class="section-lead">{{ 'home.guarantees_lead'|trans }}</p>
+        <figure class="measured">
+            <span class="num">100 / 50 / 0 <span class="u">%</span></span>
+            <figcaption>{{ 'home.refund_scale'|trans }}</figcaption>
+        </figure>
         <div class="feature-grid">
             <article class="step-card">
                 <h3>{{ 'home.g1_title'|trans }}</h3>

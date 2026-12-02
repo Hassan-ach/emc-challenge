@@ -11,15 +11,17 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'brand.title'|trans }}{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.05em%22 font-size=%2296%22>🚐</text></svg>">
+        <meta name="description" content="{{ 'home.lede'|trans }}">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%230e141c%22/><path d=%22M8 5v22M16 9v18M24 3v22%22 stroke=%22%23c8f04a%22 stroke-width=%223%22/></svg>">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&family=Noto+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         {% block stylesheets %}{% endblock %}
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
+        <script src="{{ asset('js/point-cloud.js') }}" defer></script>
         {% block javascripts %}{% endblock %}
     </head>
     <body>
@@ -74,7 +76,7 @@
                                 hreflang="{{ locale }}"
                                 lang="{{ locale }}"
                                 class="{{ app.request.locale == locale ? 'is-active' : '' }}"
-                            >{{ locale|upper }}</a>
+                            >{{ locale }}</a>
                         {% endfor %}
                     </span>
                 </nav>

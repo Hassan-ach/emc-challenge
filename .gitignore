@@ -34,3 +34,6 @@ md/
 
 # Local working notes, never pushed
 IMPL-PLAN.md
+
+# Local Hallmark build log and screenshots
+/.hallmark/

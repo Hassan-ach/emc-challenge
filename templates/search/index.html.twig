@@ -36,7 +36,7 @@
                             </p>
                             <p class="muted">
                                 {{ 'search.departure'|trans }} {{ trip.departureAt|casablanca }}
-                                · {{ 'search.seats_on_route'|trans({ '%count%': result.seatsAvailable }) }}
+                                , {{ 'search.seats_on_route'|trans({ '%count%': result.seatsAvailable }) }}
                             </p>
                             {% if trip.departureCity.name != result.fromCity or trip.arrivalCity.name != result.toCity %}
                                 <p class="muted">{{ 'search.via_trip'|trans }} {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>

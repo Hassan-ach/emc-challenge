@@ -12,7 +12,7 @@ class HomeControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Covoiturage régional');
+        self::assertSelectorTextContains('h1', 'Une place, deux arrêts');
         self::assertSelectorExists('a[href="/login"]');
     }
 }

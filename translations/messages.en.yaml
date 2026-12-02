@@ -15,10 +15,10 @@ brand:
     tagline: regional carpooling
     title: Rihla — regional carpooling
 topbar:
-    offer: Intercity carpooling in Morocco · between two cities · simulated payment
+    offer: Intercity carpooling in Morocco. Between two cities. Simulated payment.
     timezone: Times shown in Casablanca time
 footer:
-    pitch: The same seat can be resold from one segment to the next, never beyond the vehicle’s capacity.
+    pitch: One seat per leg, never beyond the vehicle.
     travel: Travel
     search: Search for a trip
     drive: Drive
@@ -26,62 +26,67 @@ footer:
     vehicles: Manage vehicles
     driver_space: Driver space
     platform: Platform
-    prices: Prices in MAD, no commission
-    extras: Cancellation and reviews included
-    copy: Rihla · local demo · no real payments or notifications.
+    prices: Prices in MAD
+    extras: Cancellation and reviews
+    copy: Rihla, a local demo.
 home:
-    title: Regional carpooling
-    eyebrow: Intercity · Morocco
-    lede: Publish a trip with stops, book between two cities. The same seat can be resold from one stop to the next — never beyond capacity.
+    title: One seat, two stops
+    eyebrow: Intercity, Morocco
+    lede: Agadir to Marrakech via Ouarzazate. Book between two cities.
     search: Search for a trip
     sketch_title: Sample stop chain
-    sketch_note: Occupancy is computed between each city. A seat can be sold several times on successive legs.
+    sketch_note: Occupancy is computed between each stop.
     stat_seats: seats per booking
     stat_stops: intermediate stops max.
     stat_price: price frozen at booking
     stat_refund: cancellation tiers
-    how_title: How it works
-    how_lead: One booking path, one cancellation service, a map read from the stored route.
+    how_title: One seat per segment
+    how_lead: One booking path, one cancellation rule.
     step1_title: Search for a trip
-    step1_body: Departure city, arrival city and date. Only trips with at least one seat on that route appear.
+    step1_body: Two cities, a date, the seats available.
     step2_title: Book 1 to 4 seats
-    step2_body: Payment is simulated. The booking is born confirmed, and the price is copied and never changes.
+    step2_body: One to four seats, fare copied on booking.
     step3_title: Ride, then review
-    step3_body: After the trip, passenger and driver rate each other. Cancellation follows the 100% / 50% / 0% tiers.
-    corridors_title: Popular corridors
+    step3_body: After the trip, passenger and driver rate each other.
+    corridors_title: Three corridors to try
     corridors_lead: Demo links ready to search.
+    log_corridor: Corridor
+    log_via: Via
+    log_date: Date
+    log_sample: Demo trip
     via_essaouira: Via Essaouira
     short_trip: Short trip
-    editable: No bookings · editable by the driver
-    guarantees_title: What the platform guarantees
-    guarantees_lead: The same rules for passenger, driver and back office.
+    editable: No bookings yet. The driver can edit this trip.
+    guarantees_title: Fare fixed, seat counted
+    guarantees_lead: The same rules for every account.
+    refund_scale: Refund before 24 h, between 24 h and 2 h, after
     g1_title: Occupancy per segment
-    g1_body: A seat sold Marrakech–Essaouira can be resold Essaouira–Agadir. Never more than the vehicle’s seats.
+    g1_body: A seat is resold on the next leg.
     g2_title: Frozen price
-    g2_body: The fare between your cities is copied onto the booking. No surprise if the driver later changes the trip price.
+    g2_body: The fare is copied onto the booking.
     g3_title: One cancellation path
-    g3_body: 100% before 24 h, 50% between 24 h and 2 h, 0% after — based on the boarding stop time.
+    g3_body: Refunds follow the boarding time.
     g4_title: Stored map
-    g4_body: The route is frozen at publication. The trip page reads stored geometry, not a new network call.
-    faq_title: Frequently asked questions
-    faq1_q: Can I book only between two cities on the trip?
-    faq1_a: Yes. You choose the boarding city and the drop-off city. Search only shows trips with at least one seat on that route.
+    g4_body: The route is stored at publication.
+    faq_title: Before you book
+    faq1_q: Book between two cities?
+    faq1_a: Choose the two cities, then search.
     faq2_q: Is payment real?
-    faq2_a: "No. It is a simulation: the booking is born confirmed and “paid”. Refunds follow the tiers with no bank movement."
-    faq3_q: Can a driver book their own trip?
-    faq3_a: No. An admin account cannot book either. The same user account can drive and book other trips.
+    faq2_a: "No, payment is simulated."
+    faq3_q: Drivers booking their own trip?
+    faq3_a: No, not your own trip.
     cta_title: Got a car?
-    cta_body: Register a vehicle, preview the route, publish a price inside the platform band.
+    cta_body: Register a vehicle, publish a price.
     open_admin: Open the back office
 demo:
     title: Demo accounts
-    passwords: "User password: userpass · admin: adminpass"
+    passwords: "User password: userpass. Admin password: adminpass."
     admin: Admin
     driver_amine: Driver Amine
     driver_salma: Driver Salma
     passenger_sofia: Passenger Sofia
     passenger_yassine: Passenger Yassine
-    search_hint: "Search: Marrakech → Agadir on %agadir% · Casablanca → Rabat on %rabat%."
+    search_hint: "Search: Marrakech to Agadir on %agadir%, or Casablanca to Rabat on %rabat%."
 search:
     title: Search for a trip
     page_title: Trip search
@@ -324,6 +329,8 @@ js:
     preview_estimated: "Estimated distance: %km% km"
     preview_road: "Road distance: %km% km"
     preview_pick: Choose at least two cities for the preview.
+    scan_pause: Pause scan
+    scan_resume: Resume scan
 error_page:
     back_home: Back to home
     back_admin: Back to back office
