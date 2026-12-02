@@ -4,7 +4,13 @@
 
 {% block body %}
 <div class="wrap">
-    <h1>Manifeste</h1>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Conducteur</p>
+            <h1>Manifeste</h1>
+        </div>
+        <a class="btn" href="{{ path('app_driver_trips') }}">Retour aux trajets</a>
+    </div>
     <p class="muted">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }} · {{ trip.departureAt|casablanca }}</p>
     {% if bookings is empty %}
         <p>Aucune réservation confirmée.</p>

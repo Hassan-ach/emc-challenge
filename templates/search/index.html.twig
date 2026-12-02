@@ -4,7 +4,12 @@
 
 {% block body %}
 <div class="wrap">
-    <h1>Rechercher un trajet</h1>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Passagers</p>
+            <h1>Rechercher un trajet</h1>
+        </div>
+    </div>
     {{ form_start(form, { attr: { class: 'search-panel' } }) }}
         <div class="search-fields">
             {{ form_row(form.departure) }}

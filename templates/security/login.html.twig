@@ -3,8 +3,9 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-<div class="wrap narrow">
+<div class="wrap auth-layout">
     <section class="panel">
+        <p class="eyebrow">Espace membre</p>
         <h1>Connexion</h1>
         <p class="muted">Compte passager, conducteur ou administration — une seule page.</p>
 
@@ -30,5 +31,6 @@
 
         <p class="muted">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
     </section>
+    {% include '_demo.html.twig' %}
 </div>
 {% endblock %}

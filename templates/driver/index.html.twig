@@ -5,7 +5,10 @@
 {% block body %}
 <div class="wrap">
     <div class="page-head">
-        <h1>Mes trajets</h1>
+        <div>
+            <p class="eyebrow">Conducteur</p>
+            <h1>Mes trajets</h1>
+        </div>
         <a class="btn btn-primary" href="{{ path('app_driver_trip_new') }}">Publier un trajet</a>
     </div>
     {% if trips is empty %}

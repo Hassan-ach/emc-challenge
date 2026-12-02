@@ -8,7 +8,7 @@
         <div>
             <p class="eyebrow">Interurbain · Maroc</p>
             <h1>Covoiturage régional</h1>
-            <p class="lede">Publiez un trajet avec des étapes, réservez une portion — la même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité.</p>
+            <p class="lede">Publiez un trajet avec des étapes, réservez une portion. La même place se revend d’un tronçon à l’autre — jamais au-delà de la capacité.</p>
             {{ form_start(form, { attr: { class: 'search-panel' } }) }}
                 <div class="search-fields">
                     {{ form_row(form.departure) }}
@@ -18,14 +18,133 @@
                 <button class="btn btn-primary" type="submit">Chercher un trajet</button>
             {{ form_end(form) }}
         </div>
-        <aside class="hero-card" aria-hidden="true">
+        <aside class="hero-card">
+            <h2>Exemple de chaîne d’arrêts</h2>
             <ol class="route-sketch">
                 <li><span>Agadir</span><small>08:00</small></li>
                 <li><span>Ouarzazate</span><small>≈ 11:20</small></li>
                 <li><span>Marrakech</span><small>15:00</small></li>
             </ol>
-            <p>Une place, trois portions. Occupation calculée par tronçon.</p>
+            <p class="muted">Occupation calculée par tronçon. Une place peut être vendue plusieurs fois sur des portions successives.</p>
         </aside>
+    </div>
+</section>
+
+<section class="stats-bar">
+    <div class="wrap stats-grid">
+        <div class="stat-card"><strong>1–4</strong><span>places par réservation</span></div>
+        <div class="stat-card"><strong>3</strong><span>arrêts intermédiaires max.</span></div>
+        <div class="stat-card"><strong>MAD</strong><span>prix figé à la réservation</span></div>
+        <div class="stat-card"><strong>24 h / 2 h</strong><span>paliers d’annulation</span></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <h2 class="section-title">Comment ça marche</h2>
+        <p class="section-lead">Un seul parcours de réservation, un seul service d’annulation, une carte lue depuis l’itinéraire enregistré.</p>
+        <div class="steps">
+            <article class="step-card">
+                <div class="step-index">1</div>
+                <h3>Cherchez une portion</h3>
+                <p class="muted">Ville de départ, d’arrivée et date. Seuls les trajets avec au moins une place sur <em>votre</em> portion apparaissent.</p>
+            </article>
+            <article class="step-card">
+                <div class="step-index">2</div>
+                <h3>Réservez 1 à 4 places</h3>
+                <p class="muted">Le paiement est simulé. La réservation naît confirmée, le prix de la portion est copié et ne change plus.</p>
+            </article>
+            <article class="step-card">
+                <div class="step-index">3</div>
+                <h3>Voyagez, puis notez</h3>
+                <p class="muted">Après le trajet, passager et conducteur s’évaluent mutuellement. L’annulation suit les paliers 100 % / 50 % / 0 %.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="wrap">
+        <h2 class="section-title">Corridors fréquents</h2>
+        <p class="section-lead">Des liaisons du jeu de démo, prêtes à chercher.</p>
+        <div class="corridor-grid">
+            {% if cities['Marrakech'] is defined and cities['Agadir'] is defined %}
+                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Marrakech'].id, arrival: cities['Agadir'].id, date: date('+5 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
+                    <p class="result-cities">Marrakech → Agadir</p>
+                    <p class="muted">Via Essaouira · {{ date('+5 days')|date('d/m/Y', 'Africa/Casablanca') }}</p>
+                </a>
+            {% endif %}
+            {% if cities['Casablanca'] is defined and cities['Rabat'] is defined %}
+                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Casablanca'].id, arrival: cities['Rabat'].id, date: date('+2 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
+                    <p class="result-cities">Casablanca → Rabat</p>
+                    <p class="muted">Trajet court · {{ date('+2 days')|date('d/m/Y', 'Africa/Casablanca') }}</p>
+                </a>
+            {% endif %}
+            {% if cities['Fès'] is defined and cities['Tanger'] is defined %}
+                <a class="corridor-card" href="{{ path('app_search', { departure: cities['Fès'].id, arrival: cities['Tanger'].id, date: date('+7 days')|date('Y-m-d', 'Africa/Casablanca') }) }}">
+                    <p class="result-cities">Fès → Tanger</p>
+                    <p class="muted">Sans réservation · modifiable par le conducteur</p>
+                </a>
+            {% endif %}
+        </div>
+        {% include '_demo.html.twig' %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <h2 class="section-title">Ce que la plateforme garantit</h2>
+        <p class="section-lead">Les mêmes règles côté passager, conducteur et back-office.</p>
+        <div class="feature-grid">
+            <article class="step-card">
+                <h3>Occupation par tronçon</h3>
+                <p class="muted">Une place vendue Marrakech–Essaouira peut être revendue Essaouira–Agadir. Jamais plus que les sièges du véhicule.</p>
+            </article>
+            <article class="step-card">
+                <h3>Prix figé</h3>
+                <p class="muted">Le tarif de la portion est copié sur la réservation. Plus de surprise si le conducteur change le prix du trajet.</p>
+            </article>
+            <article class="step-card">
+                <h3>Annulation unique</h3>
+                <p class="muted">100 % avant 24 h, 50 % entre 24 h et 2 h, 0 % ensuite — calculé sur l’heure d’embarquement de l’arrêt.</p>
+            </article>
+            <article class="step-card">
+                <h3>Carte enregistrée</h3>
+                <p class="muted">L’itinéraire est figé à la publication. La fiche trajet affiche la géométrie stockée, pas un nouvel appel réseau.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="wrap faq">
+        <h2 class="section-title">Questions fréquentes</h2>
+        <details open>
+            <summary>Puis-je réserver seulement une portion du trajet ?</summary>
+            <p class="muted">Oui. Vous choisissez l’arrêt d’embarquement et l’arrêt d’arrivée. La recherche n’affiche que les trajets avec au moins une place sur cette portion.</p>
+        </details>
+        <details>
+            <summary>Le paiement est-il réel ?</summary>
+            <p class="muted">Non. C’est une simulation : la réservation naît confirmée et « payée ». Les remboursements suivent les paliers sans mouvement bancaire.</p>
+        </details>
+        <details>
+            <summary>Un conducteur peut-il réserver son propre trajet ?</summary>
+            <p class="muted">Non. Un compte administrateur ne peut pas réserver non plus. Un même compte utilisateur peut en revanche conduire et réserver d’autres trajets.</p>
+        </details>
+    </div>
+</section>
+
+<section class="cta-band">
+    <div class="wrap">
+        <div>
+            <h2>Vous avez une voiture ?</h2>
+            <p>Enregistrez un véhicule, prévisualisez l’itinéraire, publiez un prix dans la bande plateforme.</p>
+        </div>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="btn btn-ghost" href="{{ path('admin') }}">Ouvrir le back-office</a>
+        {% else %}
+            <a class="btn btn-ghost" href="{{ path('app_driver_trip_new') }}">Publier un trajet</a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

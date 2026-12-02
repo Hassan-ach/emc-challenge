@@ -5,7 +5,10 @@
 {% block body %}
 <div class="wrap">
     <div class="page-head">
-        <h1>Mes véhicules</h1>
+        <div>
+            <p class="eyebrow">Conducteur</p>
+            <h1>Mes véhicules</h1>
+        </div>
         <a class="btn btn-primary" href="{{ path('app_vehicle_new') }}">Ajouter</a>
     </div>
     {% if vehicles is empty %}

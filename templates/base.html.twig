@@ -4,15 +4,25 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Rihla — covoiturage régional{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.05em%22 font-size=%2296%22>🌿</text></svg>">
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.05em%22 font-size=%2296%22>🚐</text></svg>">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         {% block stylesheets %}{% endblock %}
-        <script type="module" src="{{ asset('js/app.js') }}"></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+        <script src="{{ asset('js/app.js') }}" defer></script>
         {% block javascripts %}{% endblock %}
     </head>
     <body>
         <a class="skip-link" href="#main">Aller au contenu</a>
+        <div class="topbar">
+            <div class="wrap">
+                <span>Covoiturage interurbain au Maroc · places par tronçon · paiement simulé</span>
+                <span>Horaires affichés en heure de Casablanca</span>
+            </div>
+        </div>
         <header class="site-header">
             <div class="wrap header-inner">
                 <a class="brand" href="{{ path('app_home') }}">
@@ -28,15 +38,15 @@
                         {% if is_granted('ROLE_ADMIN') %}
                             <a href="{{ path('admin') }}">Back-office</a>
                         {% else %}
-                            <a href="{{ path('app_my_bookings') }}">Mes réservations</a>
-                            <a href="{{ path('app_driver_trips') }}">Mes trajets</a>
+                            <a href="{{ path('app_driver_trips') }}">Publier</a>
+                            <a href="{{ path('app_my_bookings') }}">Réservations</a>
                             <a href="{{ path('app_vehicle_index') }}">Véhicules</a>
                         {% endif %}
                         <span class="nav-user">{{ app.user.userIdentifier }}</span>
                         <a href="{{ path('app_logout') }}">Déconnexion</a>
                     {% else %}
                         <a href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn btn-small" href="{{ path('app_register') }}">Créer un compte</a>
+                        <a class="btn btn-small btn-primary" href="{{ path('app_register') }}">Créer un compte</a>
                     {% endif %}
                 </nav>
             </div>
@@ -44,10 +54,10 @@
 
         <div class="wrap flashes" role="status">
             {% for message in app.flashes('success') %}
-                <p class="flash flash-ok" data-controller="flash">{{ message }}</p>
+                <p class="flash flash-ok" data-flash>{{ message }}</p>
             {% endfor %}
             {% for message in app.flashes('error') %}
-                <p class="flash flash-bad" data-controller="flash">{{ message }}</p>
+                <p class="flash flash-bad" data-flash>{{ message }}</p>
             {% endfor %}
         </div>
 
@@ -56,8 +66,47 @@
         </main>
 
         <footer class="site-footer">
-            <div class="wrap">
-                <p>Rihla — places revendues par tronçon, jamais de surréservation. Prix en MAD, horaires en heure du Maroc.</p>
+            <div class="wrap footer-grid">
+                <div>
+                    <a class="brand" href="{{ path('app_home') }}">
+                        <span class="brand-mark" aria-hidden="true"></span>
+                        <strong>Rihla</strong>
+                    </a>
+                    <p>La même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité du véhicule.</p>
+                </div>
+                <div>
+                    <h3>Voyager</h3>
+                    <ul>
+                        <li><a href="{{ path('app_search') }}">Rechercher un trajet</a></li>
+                        <li><a href="{{ path('app_register') }}">Créer un compte</a></li>
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Conduire</h3>
+                    <ul>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li><a href="{{ path('admin') }}">Back-office</a></li>
+                        {% else %}
+                            <li><a href="{{ path('app_driver_trip_new') }}">Publier un trajet</a></li>
+                            <li><a href="{{ path('app_vehicle_index') }}">Gérer les véhicules</a></li>
+                            <li><a href="{{ path('app_driver_trips') }}">Espace conducteur</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div>
+                    <h3>Plateforme</h3>
+                    <ul>
+                        {% if not is_granted('ROLE_USER') %}
+                            <li><a href="{{ path('admin') }}">Back-office</a></li>
+                        {% endif %}
+                        <li>Prix en MAD, sans commission</li>
+                        <li>Annulation et avis intégrés</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="wrap footer-copy">
+                <p>Rihla · démo locale · pas de paiement réel ni de notifications.</p>
             </div>
         </footer>
     </body>
