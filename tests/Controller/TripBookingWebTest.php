@@ -72,6 +72,50 @@ final class TripBookingWebTest extends WebTestCase
         self::assertSame(BookingStatus::Confirmed, $booking->getStatus());
     }
 
+    public function testBoardingDropoffSelectsExcludeInvalidStops(): void
+    {
+        $client = static::createClient();
+        $fx = new UiFixtures(static::getContainer()->get(EntityManagerInterface::class));
+        $trip = $this->seedTrip($fx);
+        $client->loginUser($fx->user('rider.choices@example.com'));
+
+        $crawler = $client->request('GET', '/trips/'.$trip->getId());
+        self::assertResponseIsSuccessful();
+
+        $fromOptions = $crawler->filter('select[name="booking[fromPosition]"] option')->extract(['value']);
+        $toOptions = $crawler->filter('select[name="booking[toPosition]"] option')->extract(['value']);
+        self::assertContains('0', $fromOptions);
+        self::assertNotContains('2', $fromOptions);
+        self::assertContains('2', $toOptions);
+        self::assertNotContains('0', $toOptions);
+    }
+
+    public function testInvertedPortionSubmitIsRejected(): void
+    {
+        $client = static::createClient();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $fx = new UiFixtures($em);
+        $trip = $this->seedTrip($fx);
+        $passenger = $fx->user('rider.invert@example.com');
+        $client->loginUser($passenger);
+
+        $crawler = $client->request('GET', '/trips/'.$trip->getId());
+        $token = (string) $crawler->filter('input[name="booking[_token]"]')->attr('value');
+        $client->request('POST', '/trips/'.$trip->getId().'/book', [
+            'booking' => [
+                '_token' => $token,
+                'fromPosition' => '1',
+                'toPosition' => '0',
+                'seats' => '1',
+            ],
+        ]);
+
+        $client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.flash-bad', 'embarquement');
+        self::assertNull($em->getRepository(Booking::class)->findOneBy(['passenger' => $passenger]));
+    }
+
     public function testPassengerWithAnOverlappingBookingSeesATranslatedRefusal(): void
     {
         $client = static::createClient();

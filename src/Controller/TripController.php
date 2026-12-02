@@ -50,7 +50,8 @@ final class TripController extends AbstractController
         $bookingTotalPrice = Cents::toDecimal(Cents::fromDecimal($portionPrice) * max(1, $bookingData->seats));
         $bookingForm = $this->createForm(BookingType::class, $bookingData, [
             'action' => $this->generateUrl('app_trip_book', ['id' => $trip->getId()]),
-            'stop_choices' => $this->stopChoices($stops),
+            'boarding_choices' => $this->boardingChoices($stops, $to),
+            'dropoff_choices' => $this->dropoffChoices($stops, $from),
             'max_seats' => min(4, max(1, $seatsAvailable)),
         ]);
 
@@ -79,6 +80,7 @@ final class TripController extends AbstractController
             'portionPrice' => $portionPrice,
             'bookingTotalPrice' => $bookingTotalPrice,
             'bookingPanel' => $reads->bookingPanelData($trip),
+            'stopCatalog' => $this->stopCatalog($stops),
             'fromPosition' => $from,
             'toPosition' => $to,
             'driverRating' => $trip->getDriver() !== null ? $reviews->ratingFor($trip->getDriver()) : null,
@@ -104,8 +106,10 @@ final class TripController extends AbstractController
         usort($stops, static fn ($a, $b): int => (int) $a->getPosition() <=> (int) $b->getPosition());
 
         $data = new BookingData();
+        $lastStop = $this->lastStopPosition($stops);
         $form = $this->createForm(BookingType::class, $data, [
-            'stop_choices' => $this->stopChoices($stops),
+            'boarding_choices' => $this->boardingChoices($stops, $lastStop),
+            'dropoff_choices' => $this->dropoffChoices($stops, -1),
             'max_seats' => 4,
         ]);
         $form->handleRequest($request);
@@ -135,19 +139,81 @@ final class TripController extends AbstractController
     /**
      * @param list<TripStop> $stops
      *
-     * @return array<string, int>
+     * @return list<array{name: string, position: int}>
      */
-    private function stopChoices(array $stops): array
+    private function stopCatalog(array $stops): array
     {
-        $choices = [];
+        $catalog = [];
         foreach ($stops as $stop) {
             $name = $stop->getCity()?->getName();
             if ($name === null || $name === '') {
                 continue;
             }
-            $choices[$name] = (int) $stop->getPosition();
+            $catalog[] = [
+                'name' => $name,
+                'position' => (int) $stop->getPosition(),
+            ];
+        }
+
+        return $catalog;
+    }
+
+    /**
+     * @param list<TripStop> $stops
+     *
+     * @return array<string, int>
+     */
+    private function boardingChoices(array $stops, int $beforePosition): array
+    {
+        $choices = [];
+        foreach ($stops as $stop) {
+            $position = (int) $stop->getPosition();
+            if ($position >= $beforePosition) {
+                continue;
+            }
+            $name = $stop->getCity()?->getName();
+            if ($name === null || $name === '') {
+                continue;
+            }
+            $choices[$name] = $position;
         }
 
         return $choices;
+    }
+
+    /**
+     * @param list<TripStop> $stops
+     *
+     * @return array<string, int>
+     */
+    private function dropoffChoices(array $stops, int $afterPosition): array
+    {
+        $choices = [];
+        foreach ($stops as $stop) {
+            $position = (int) $stop->getPosition();
+            if ($position <= $afterPosition) {
+                continue;
+            }
+            $name = $stop->getCity()?->getName();
+            if ($name === null || $name === '') {
+                continue;
+            }
+            $choices[$name] = $position;
+        }
+
+        return $choices;
+    }
+
+    /**
+     * @param list<TripStop> $stops
+     */
+    private function lastStopPosition(array $stops): int
+    {
+        $last = 0;
+        foreach ($stops as $stop) {
+            $last = max($last, (int) $stop->getPosition());
+        }
+
+        return $last;
     }
 }

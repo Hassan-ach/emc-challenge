@@ -17,12 +17,12 @@ final class BookingType extends AbstractType
         $builder
             ->add('fromPosition', ChoiceType::class, [
                 'label' => 'form.boarding',
-                'choices' => $options['stop_choices'],
+                'choices' => $options['boarding_choices'],
                 'choice_translation_domain' => false,
             ])
             ->add('toPosition', ChoiceType::class, [
                 'label' => 'form.dropoff',
-                'choices' => $options['stop_choices'],
+                'choices' => $options['dropoff_choices'],
                 'choice_translation_domain' => false,
             ])
             ->add('seats', SeatsStepperType::class, [
@@ -38,8 +38,9 @@ final class BookingType extends AbstractType
             'data_class' => BookingData::class,
             'max_seats' => 4,
         ]);
-        $resolver->setRequired('stop_choices');
-        $resolver->setAllowedTypes('stop_choices', 'array');
+        $resolver->setRequired(['boarding_choices', 'dropoff_choices']);
+        $resolver->setAllowedTypes('boarding_choices', 'array');
+        $resolver->setAllowedTypes('dropoff_choices', 'array');
         $resolver->setAllowedTypes('max_seats', 'int');
     }
 }

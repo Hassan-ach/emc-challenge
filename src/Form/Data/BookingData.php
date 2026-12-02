@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Form\Data;
 
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class BookingData
 {
@@ -18,4 +19,14 @@ final class BookingData
 
     #[Assert\Range(min: 1, max: 4)]
     public int $seats = 1;
+
+    #[Assert\Callback]
+    public function validatePortion(ExecutionContextInterface $context): void
+    {
+        if ($this->fromPosition >= $this->toPosition) {
+            $context->buildViolation('error.booking.order')
+                ->atPath('toPosition')
+                ->addViolation();
+        }
+    }
 }

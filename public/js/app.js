@@ -252,9 +252,56 @@
         return Math.max(0, panel.seatsOffered - peak);
     }
 
+    function replaceSelectOptions(select, entries, preferred) {
+        const previous = Number(select.value);
+        select.replaceChildren();
+        entries.forEach((entry) => {
+            const option = document.createElement('option');
+            option.value = String(entry.position);
+            option.textContent = entry.name;
+            select.appendChild(option);
+        });
+        const chosen = entries.some((entry) => entry.position === preferred)
+            ? preferred
+            : entries.some((entry) => entry.position === previous)
+              ? previous
+              : entries[0]?.position;
+        if (chosen !== undefined) {
+            select.value = String(chosen);
+        }
+    }
+
+    function syncBookingStops(catalog, fromSelect, toSelect) {
+        let from = Number(fromSelect.value);
+        let to = Number(toSelect.value);
+        if (Number.isNaN(from) || Number.isNaN(to)) {
+            return;
+        }
+        if (from >= to) {
+            if (fromSelect === document.activeElement) {
+                const dropoff = catalog.filter((stop) => stop.position > from);
+                if (dropoff.length > 0) {
+                    to = dropoff[0].position;
+                    toSelect.value = String(to);
+                }
+            } else {
+                const boarding = catalog.filter((stop) => stop.position < to);
+                if (boarding.length > 0) {
+                    from = boarding[boarding.length - 1].position;
+                    fromSelect.value = String(from);
+                }
+            }
+        }
+        const boarding = catalog.filter((stop) => stop.position < to);
+        const dropoff = catalog.filter((stop) => stop.position > from);
+        replaceSelectOptions(fromSelect, boarding, from);
+        replaceSelectOptions(toSelect, dropoff, to);
+    }
+
     function initBookingQuotes() {
         document.querySelectorAll('[data-booking-panel]').forEach((form) => {
             const panel = parseJson(form.getAttribute('data-booking-panel'));
+            const catalog = parseJson(form.getAttribute('data-stop-catalog')) || [];
             if (!panel) {
                 return;
             }
@@ -264,7 +311,6 @@
             const seatsLeftEl = form.querySelector('[data-booking-seats-left]');
             const unitPriceEl = form.querySelector('[data-booking-unit-price]');
             const totalPriceEl = form.querySelector('[data-booking-total-price]');
-            const portionErrorEl = form.querySelector('[data-booking-portion-error]');
             const submitButton = form.querySelector('[data-booking-submit]');
             const stepper = form.querySelector('[data-qty-stepper]');
             if (!fromSelect || !toSelect || !seatsInput) {
@@ -272,6 +318,9 @@
             }
 
             const refresh = () => {
+                if (catalog.length > 0) {
+                    syncBookingStops(catalog, fromSelect, toSelect);
+                }
                 const from = Number(fromSelect.value);
                 const to = Number(toSelect.value);
                 const portionValid = from < to;
@@ -297,9 +346,6 @@
                 }
                 if (totalPriceEl) {
                     totalPriceEl.textContent = portionValid && available > 0 ? formatMad(unitCents * seats) : '—';
-                }
-                if (portionErrorEl) {
-                    portionErrorEl.hidden = portionValid;
                 }
                 if (submitButton) {
                     submitButton.disabled = !portionValid || available < 1;
