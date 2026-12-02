@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Admin;
 use App\Entity\Trip;
+use App\Entity\TripStop;
 use App\Entity\User;
 use App\Form\BookingType;
 use App\Form\Data\BookingData;
@@ -43,8 +44,11 @@ final class TripController extends AbstractController
         $bookingData = new BookingData();
         $bookingData->fromPosition = $from;
         $bookingData->toPosition = $to;
+        $seatsAvailable = $reads->seatsAvailable($trip, $from, $to);
         $bookingForm = $this->createForm(BookingType::class, $bookingData, [
             'action' => $this->generateUrl('app_trip_book', ['id' => $trip->getId()]),
+            'stop_choices' => $this->stopChoices($stops),
+            'max_seats' => min(4, max(1, $seatsAvailable)),
         ]);
 
         $user = $this->getUser();
@@ -68,7 +72,7 @@ final class TripController extends AbstractController
             'stops' => $stops,
             'mapStops' => $mapStops,
             'bookingForm' => $bookingForm,
-            'seatsAvailable' => $reads->seatsAvailable($trip, $from, $to),
+            'seatsAvailable' => $seatsAvailable,
             'portionPrice' => $reads->portionPrice($trip, $from, $to),
             'fromPosition' => $from,
             'toPosition' => $to,
@@ -91,8 +95,14 @@ final class TripController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        $stops = $trip->getStops()->toArray();
+        usort($stops, static fn ($a, $b): int => (int) $a->getPosition() <=> (int) $b->getPosition());
+
         $data = new BookingData();
-        $form = $this->createForm(BookingType::class, $data);
+        $form = $this->createForm(BookingType::class, $data, [
+            'stop_choices' => $this->stopChoices($stops),
+            'max_seats' => 4,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -115,5 +125,24 @@ final class TripController extends AbstractController
             'from' => $data->fromPosition,
             'to' => $data->toPosition,
         ]);
+    }
+
+    /**
+     * @param list<TripStop> $stops
+     *
+     * @return array<string, int>
+     */
+    private function stopChoices(array $stops): array
+    {
+        $choices = [];
+        foreach ($stops as $stop) {
+            $name = $stop->getCity()?->getName();
+            if ($name === null || $name === '') {
+                continue;
+            }
+            $choices[$name] = (int) $stop->getPosition();
+        }
+
+        return $choices;
     }
 }

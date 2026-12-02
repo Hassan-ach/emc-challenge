@@ -196,10 +196,29 @@
         });
     }
 
+    function initQtySteppers() {
+        document.querySelectorAll('[data-qty-stepper]').forEach((root) => {
+            const input = root.querySelector('input');
+            if (!input) {
+                return;
+            }
+            const min = Number(root.dataset.qtyMin || 1);
+            const max = Number(root.dataset.qtyMax || 4);
+            const apply = (delta) => {
+                const current = Number(input.value || min);
+                const next = Math.min(max, Math.max(min, current + delta));
+                input.value = String(next);
+            };
+            root.querySelector('[data-qty-minus]')?.addEventListener('click', () => apply(-1));
+            root.querySelector('[data-qty-plus]')?.addEventListener('click', () => apply(1));
+        });
+    }
+
     function boot() {
         initMaps();
         initPreview();
         initFlashes();
+        initQtySteppers();
     }
 
     if (document.readyState === 'loading') {

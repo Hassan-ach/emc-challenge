@@ -60,12 +60,7 @@
         {% endif %}
 
         {% if canBook and not hasOverlappingBooking %}
-            <ol class="compact-stops">
-                {% for stop in stops %}
-                    <li>{{ 'trip.position'|trans }} {{ stop.position }} — {{ stop.city.name }}</li>
-                {% endfor %}
-            </ol>
-            {{ form_start(bookingForm, { attr: { class: 'stack' } }) }}
+            {{ form_start(bookingForm, { attr: { class: 'stack booking-form' } }) }}
                 {{ form_row(bookingForm.fromPosition) }}
                 {{ form_row(bookingForm.toPosition) }}
                 {{ form_row(bookingForm.seats) }}

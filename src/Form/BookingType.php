@@ -6,7 +6,7 @@ namespace App\Form;
 
 use App\Form\Data\BookingData;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,15 +15,20 @@ final class BookingType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('fromPosition', IntegerType::class, [
+            ->add('fromPosition', ChoiceType::class, [
                 'label' => 'form.boarding',
+                'choices' => $options['stop_choices'],
+                'choice_translation_domain' => false,
             ])
-            ->add('toPosition', IntegerType::class, [
+            ->add('toPosition', ChoiceType::class, [
                 'label' => 'form.dropoff',
+                'choices' => $options['stop_choices'],
+                'choice_translation_domain' => false,
             ])
-            ->add('seats', IntegerType::class, [
+            ->add('seats', SeatsStepperType::class, [
                 'label' => 'form.seats',
-                'attr' => ['min' => 1, 'max' => 4],
+                'min' => 1,
+                'max' => $options['max_seats'],
             ]);
     }
 
@@ -31,6 +36,10 @@ final class BookingType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => BookingData::class,
+            'max_seats' => 4,
         ]);
+        $resolver->setRequired('stop_choices');
+        $resolver->setAllowedTypes('stop_choices', 'array');
+        $resolver->setAllowedTypes('max_seats', 'int');
     }
 }

@@ -111,9 +111,11 @@ form:
     intermediate_placeholder: Intermediate stop (optional)
     seats_offered: Seats offered
     price_per_seat: Price per seat (full trip, MAD)
-    boarding: Boarding (position)
-    dropoff: Drop-off (position)
+    boarding: Boarding city
+    dropoff: Drop-off city
     seats: Seats
+    seats_decrease: Remove a seat
+    seats_increase: Add a seat
     brand: Brand
     model: Model
     plate: Plate

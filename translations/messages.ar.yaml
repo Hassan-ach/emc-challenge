@@ -111,9 +111,11 @@ form:
     intermediate_placeholder: محطة وسيطة (اختياري)
     seats_offered: المقاعد المعروضة
     price_per_seat: السعر لكل مقعد (الرحلة كاملة، درهم)
-    boarding: الركوب (الموضع)
-    dropoff: النزول (الموضع)
+    boarding: مدينة الركوب
+    dropoff: مدينة النزول
     seats: المقاعد
+    seats_decrease: إنقاص مقعد
+    seats_increase: إضافة مقعد
     brand: العلامة
     model: الطراز
     plate: اللوحة

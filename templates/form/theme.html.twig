@@ -9,6 +9,25 @@
     </div>
 {%- endblock form_row -%}
 
+{%- block seats_stepper_widget -%}
+    {%- set type = type|default('number') -%}
+    <div
+        class="qty-stepper"
+        data-qty-stepper
+        data-qty-min="{{ attr.min|default(1) }}"
+        data-qty-max="{{ attr.max|default(4) }}"
+    >
+        <button type="button" class="btn btn-small qty-stepper-btn" data-qty-minus aria-label="{{ 'form.seats_decrease'|trans }}">−</button>
+        <input
+            type="{{ type }}"
+            {{ block('widget_attributes') }}
+            {% if value is not empty %}value="{{ value }}" {% endif %}
+            inputmode="numeric"
+        />
+        <button type="button" class="btn btn-small qty-stepper-btn" data-qty-plus aria-label="{{ 'form.seats_increase'|trans }}">+</button>
+    </div>
+{%- endblock seats_stepper_widget -%}
+
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}
         <ul class="field-errors">

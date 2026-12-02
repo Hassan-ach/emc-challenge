@@ -111,9 +111,11 @@ form:
     intermediate_placeholder: Arrêt intermédiaire (optionnel)
     seats_offered: Places proposées
     price_per_seat: Prix par place (trajet complet, MAD)
-    boarding: Embarquement (position)
-    dropoff: Descente (position)
+    boarding: Ville d’embarquement
+    dropoff: Ville de descente
     seats: Places
+    seats_decrease: Retirer une place
+    seats_increase: Ajouter une place
     brand: Marque
     model: Modèle
     plate: Immatriculation

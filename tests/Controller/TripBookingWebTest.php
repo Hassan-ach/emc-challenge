@@ -26,6 +26,26 @@ final class TripBookingWebTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Essaouira-T');
     }
 
+    public function testBookingFormListsStopsByCityNameWithSeatStepper(): void
+    {
+        $client = static::createClient();
+        $fx = new UiFixtures(static::getContainer()->get(EntityManagerInterface::class));
+        $trip = $this->seedTrip($fx);
+        $client->loginUser($fx->user('rider.form@example.com'));
+
+        $crawler = $client->request('GET', '/trips/'.$trip->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('select[name="booking[fromPosition]"]');
+        self::assertSelectorExists('select[name="booking[toPosition]"]');
+        self::assertSelectorTextContains('select[name="booking[fromPosition]"]', 'Marrakech-T');
+        self::assertSelectorTextContains('select[name="booking[toPosition]"]', 'Agadir-T');
+        self::assertSelectorExists('[data-qty-stepper]');
+        self::assertSelectorExists('[data-qty-minus]');
+        self::assertSelectorExists('[data-qty-plus]');
+        self::assertSelectorNotExists('.compact-stops');
+    }
+
     public function testPassengerCanBookThroughTheBookingService(): void
     {
         $client = static::createClient();
