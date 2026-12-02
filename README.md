@@ -59,10 +59,12 @@ Le script crée `.env`, démarre Docker, applique les migrations et charge les d
 démonstration sur une base vierge. Les instructions pour Windows PowerShell et Windows
 Git Bash/WSL, les comptes de démonstration et le dépannage sont dans [`INSTALL.md`](INSTALL.md).
 
-## Ce qui reste
+## Livrables d'envoi
 
-La note conceptuelle d'une page (PDF) et l'archive des traces d'IA sont à joindre à l'envoi
-par email. Le dernier commit reste à pousser avant la date limite.
+La note conceptuelle d'une page est dans
+[`docs/note-conceptuelle.pdf`](docs/note-conceptuelle.pdf). Les traces d'usage de l'IA sont
+dans [`docs/ai-logs/`](docs/ai-logs/), avec l'archive prête à joindre
+[`ai-traces.zip`](docs/ai-logs/ai-traces.zip). Ces deux fichiers accompagnent l'email d'envoi.
 
 ## Documentation
 
