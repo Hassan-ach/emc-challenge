@@ -12,4 +12,8 @@ interface NominatimClientInterface
      * @return list<CitySuggestion>
      */
     public function search(string $query, int $limit = 8): array;
+
+    public function reverse(float $latitude, float $longitude): ?CitySuggestion;
+
+    public function lookupPlace(string $osmKey): ?CitySuggestion;
 }

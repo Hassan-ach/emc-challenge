@@ -1,0 +1,56 @@
+{% trans_default_domain 'messages' %}
+<style>
+    .ea-new-City .city-coordinates-field,
+    .ea-edit-City .city-coordinates-field {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .city-map-panel { margin-bottom: 1.5rem; max-width: 42rem; }
+    .city-map-search { width: 100%; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+    .city-map-canvas {
+        width: 100%;
+        height: 280px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color, #d4d4d4);
+        background: #e8eef4;
+    }
+    .city-map-results { list-style: none; padding: 0; margin: 0.5rem 0 0; border: 1px solid var(--border-color, #ddd); border-radius: 6px; max-height: 12rem; overflow-y: auto; }
+    .city-map-result { display: block; width: 100%; text-align: left; padding: 0.5rem 0.75rem; border: 0; background: transparent; cursor: pointer; font: inherit; }
+    .city-map-result:hover { background: var(--form-input-hover-bg, #f4f4f4); }
+    .city-map-status { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--text-muted, #64748b); }
+</style>
+<div
+    class="city-map-panel"
+    data-city-map
+    data-city-map-search-url="{{ city_search_url }}"
+    data-city-map-reverse-url="{{ city_reverse_url }}"
+    data-city-map-resolve-url="{{ city_resolve_url }}"
+    data-city-map-min="{{ 3 }}"
+    data-city-map-initial-lat="{{ city_map_lat|default('')|e('html_attr') }}"
+    data-city-map-initial-lng="{{ city_map_lng|default('')|e('html_attr') }}"
+    data-city-map-default-lat="30.427753"
+    data-city-map-default-lng="-9.598107"
+    data-city-map-default-zoom="11"
+    data-city-map-msg-searching="{{ 'admin.city.map_searching'|trans }}"
+    data-city-map-msg-empty="{{ 'admin.city.map_empty'|trans }}"
+    data-city-map-msg-pin="{{ 'admin.city.map_pin_help'|trans }}"
+>
+    <label class="city-map-label" for="city-map-search">{{ 'admin.city.map_search_label'|trans }}</label>
+    <input
+        id="city-map-search"
+        type="search"
+        class="city-map-search"
+        autocomplete="off"
+        placeholder="{{ 'admin.city.map_search_placeholder'|trans }}"
+    >
+    <div class="city-map-canvas" data-city-map-canvas role="img" aria-label="{{ 'admin.city.map_aria'|trans }}"></div>
+    <p class="city-map-status" data-city-map-status>{{ 'admin.city.map_pin_help'|trans }}</p>
+    <ul class="city-map-results" data-city-map-results hidden></ul>
+</div>

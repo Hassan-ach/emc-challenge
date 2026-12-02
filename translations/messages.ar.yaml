@@ -281,10 +281,12 @@ admin:
         finished: منتهٍ
         cancelled: ملغى
     city:
-        search_label: البحث عن مدينة
-        search_placeholder: مثال: مراكش، أكادير، فاس…
-        search_help: اختر نتيجة من OpenStreetMap (المغرب). يُملأ الاسم والجهة والإحداثيات تلقائيًا.
-        coordinates_hidden_help: يُملأ تلقائيًا عبر البحث أعلاه.
+        map_search_label: البحث على الخريطة
+        map_search_placeholder: 'مثال: مراكش، فاس، أكادير…'
+        map_searching: جارٍ البحث…
+        map_empty: لا نتائج. جرّب اسماً آخر أو انقر على الخريطة.
+        map_pin_help: اختر نتيجة أو انقر على الخريطة لوضع المؤشر (قابل للسحب).
+        map_aria: خريطة تحديد موقع المدينة
 flash:
     booking_confirmed: تم تأكيد الحجز. سُجّل الأداء المحاكى.
     booking_cancelled: أُلغي الحجز.

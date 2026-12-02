@@ -280,10 +280,12 @@ admin:
         finished: Terminé
         cancelled: Annulé
     city:
-        search_label: Rechercher une ville
-        search_placeholder: Ex. Marrakech, Agadir, Fès…
-        search_help: Choisissez un résultat OpenStreetMap (Maroc). Le nom, la région et les coordonnées seront remplis automatiquement.
-        coordinates_hidden_help: Renseigné automatiquement par la recherche ci-dessus.
+        map_search_label: Rechercher sur la carte
+        map_search_placeholder: 'Ex. Marrakech, Fès, Agadir…'
+        map_searching: Recherche en cours…
+        map_empty: Aucun résultat. Essayez un autre libellé ou cliquez sur la carte.
+        map_pin_help: Choisissez un résultat ou cliquez sur la carte pour placer le repère (glissable).
+        map_aria: Carte de placement de la ville
 flash:
     booking_confirmed: Réservation confirmée. Le paiement simulé a été enregistré.
     booking_cancelled: Réservation annulée.

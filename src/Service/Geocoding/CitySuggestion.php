@@ -12,6 +12,7 @@ final class CitySuggestion
         public readonly ?string $region,
         public readonly string $latitude,
         public readonly string $longitude,
+        public readonly ?string $osmKey = null,
     ) {
     }
 }

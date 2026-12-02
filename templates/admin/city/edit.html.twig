@@ -1,11 +1,17 @@
 {% extends '@EasyAdmin/crud/edit.html.twig' %}
 
 {% block edit_form %}
-    {% include 'admin/city/_city_search_panel.html.twig' %}
+    {% include 'admin/city/_city_map_panel.html.twig' %}
     {{ parent() }}
+{% endblock %}
+
+{% block configured_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 {% endblock %}
 
 {% block body_javascript %}
     {{ parent() }}
-    <script src="{{ asset('js/admin-city-search.js') }}"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="{{ asset('js/admin-city-map.js') }}"></script>
 {% endblock %}

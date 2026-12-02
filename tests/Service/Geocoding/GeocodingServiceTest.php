@@ -34,6 +34,16 @@ final class GeocodingServiceTest extends KernelTestCase
             {
                 return [];
             }
+
+            public function reverse(float $latitude, float $longitude): ?CitySuggestion
+            {
+                return null;
+            }
+
+            public function lookupPlace(string $osmKey): ?CitySuggestion
+            {
+                return null;
+            }
         };
 
         $service = new GeocodingService($fake, $container->get('cache.app'));
@@ -67,6 +77,16 @@ final class GeocodingServiceTest extends KernelTestCase
             public function search(string $query, int $limit = 8): array
             {
                 return [];
+            }
+
+            public function reverse(float $latitude, float $longitude): ?CitySuggestion
+            {
+                return null;
+            }
+
+            public function lookupPlace(string $osmKey): ?CitySuggestion
+            {
+                return null;
             }
         };
 
@@ -104,6 +124,16 @@ final class GeocodingServiceTest extends KernelTestCase
                     new CitySuggestion('Marrakech, Maroc', 'Marrakech', 'Marrakech-Safi', '31.629472', '-7.981084'),
                 ];
             }
+
+            public function reverse(float $latitude, float $longitude): ?CitySuggestion
+            {
+                return null;
+            }
+
+            public function lookupPlace(string $osmKey): ?CitySuggestion
+            {
+                return null;
+            }
         };
 
         $service = new GeocodingService($fake, $container->get('cache.app'));
@@ -112,5 +142,37 @@ final class GeocodingServiceTest extends KernelTestCase
         self::assertCount(1, $service->searchCities('marr'));
         self::assertCount(1, $service->searchCities('marr'));
         self::assertSame(1, $counter->calls);
+    }
+
+    public function testReverseAtRejectsInvalidCoordinates(): void
+    {
+        $container = static::getContainer();
+        $fake = new class implements NominatimClientInterface {
+            public function geocode(string $query): ?GeocodedCity
+            {
+                return null;
+            }
+
+            public function search(string $query, int $limit = 8): array
+            {
+                return [];
+            }
+
+            public function reverse(float $latitude, float $longitude): ?CitySuggestion
+            {
+                self::fail('Nominatim must not be called for invalid coordinates');
+
+                return null;
+            }
+
+            public function lookupPlace(string $osmKey): ?CitySuggestion
+            {
+                return null;
+            }
+        };
+
+        $service = new GeocodingService($fake, $container->get('cache.app'));
+
+        self::assertNull($service->reverseAt(120.0, 0.0));
     }
 }
