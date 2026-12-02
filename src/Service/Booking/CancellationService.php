@@ -71,14 +71,17 @@ final class CancellationService
             $tripId = (int) $trip->getId();
             $this->lockTripRow($connection, $tripId);
 
-            $status = $connection->fetchOne(
-                'SELECT status FROM trip WHERE id = ?',
+            $row = $connection->fetchAssociative(
+                'SELECT status, completed_at FROM trip WHERE id = ?',
                 [$tripId]
             );
-            if ($status === TripStatus::Cancelled->value) {
+            if ($row === false) {
+                throw new \DomainException('Trip not found');
+            }
+            if ($row['status'] === TripStatus::Cancelled->value) {
                 throw new \DomainException('This trip is already cancelled');
             }
-            if ($trip->getCompletedAt() !== null) {
+            if ($row['completed_at'] !== null) {
                 throw new \DomainException('A completed trip cannot be cancelled');
             }
             $trip->setStatus(TripStatus::Cancelled);

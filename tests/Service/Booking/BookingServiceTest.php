@@ -229,6 +229,16 @@ class BookingServiceTest extends KernelTestCase
         $this->service->book($rider, $this->trip, 2, 0, 1, $now);
     }
 
+    public function testPositionsBeyondTheStopChainAreRefused(): void
+    {
+        $rider = $this->passenger('rider11@example.com');
+        $now = new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Positions outside the stop chain of this trip');
+        $this->service->book($rider, $this->trip, 0, 3, 1, $now);
+    }
+
     private function ensureSettings(): void
     {
         if ($this->em->find(PlatformSetting::class, 1) === null) {
