@@ -76,7 +76,13 @@ final class TripPreviewService
         return new RoutePlan(
             totalKmMeters: array_sum($legKm),
             legKmMeters: $legKm,
-            geometry: null,
+            geometry: [
+                'type' => 'LineString',
+                'coordinates' => array_map(
+                    static fn (array $point): array => [$point[1], $point[0]],
+                    $coords
+                ),
+            ],
             estimated: true,
         );
     }

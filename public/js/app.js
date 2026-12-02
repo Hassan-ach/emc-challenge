@@ -1,132 +1,206 @@
-import { Application, Controller } from 'https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.js';
-
-class MapController extends Controller {
-    static values = { geometry: Object, stops: Array };
-
-    connect() {
-        if (!window.L) {
-            const script = document.createElement('script');
-            script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-            script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
-            script.crossOrigin = '';
-            script.onload = () => this.draw();
-            document.head.appendChild(script);
-            return;
+(function () {
+    function parseJson(value) {
+        if (value === null || value === undefined || value === '' || value === 'null') {
+            return null;
         }
-        this.draw();
+        try {
+            return JSON.parse(value);
+        } catch (error) {
+            return null;
+        }
     }
 
-    draw(geometry = this.hasGeometryValue ? this.geometryValue : null, stops = this.hasStopsValue ? this.stopsValue : []) {
-        if (!window.L || this.map) {
-            if (this.map) {
-                this.map.remove();
-                this.map = null;
-            }
+    function latLngsFromGeometry(geometry) {
+        if (!geometry || !geometry.coordinates) {
+            return [];
         }
-        if (!window.L) {
+        let pairs = geometry.coordinates;
+        if (geometry.type === 'MultiLineString' || geometry.type === 'Polygon') {
+            pairs = pairs[0] || [];
+        }
+        if (geometry.type === 'Feature' && geometry.geometry) {
+            return latLngsFromGeometry(geometry.geometry);
+        }
+        return pairs
+            .filter((pair) => Array.isArray(pair) && pair.length >= 2)
+            .map((pair) => [Number(pair[1]), Number(pair[0])]);
+    }
+
+    function drawMap(element) {
+        if (!window.L || element.dataset.mapReady === '1') {
             return;
         }
+        if (element.offsetHeight < 80) {
+            element.style.height = '320px';
+        }
 
-        this.map = window.L.map(this.element);
+        const geometry = parseJson(element.getAttribute('data-map-geometry-value'));
+        const stops = parseJson(element.getAttribute('data-map-stops-value')) || [];
+        const map = window.L.map(element, { scrollWheelZoom: false });
         window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
             attribution: '&copy; OpenStreetMap',
-        }).addTo(this.map);
+        }).addTo(map);
 
         const bounds = [];
-        if (geometry && geometry.coordinates) {
-            const latlngs = geometry.coordinates.map((pair) => [pair[1], pair[0]]);
-            window.L.polyline(latlngs, { color: '#0d6e68', weight: 4 }).addTo(this.map);
-            latlngs.forEach((point) => bounds.push(point));
+        const line = latLngsFromGeometry(geometry);
+        if (line.length > 0) {
+            window.L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(map);
+            line.forEach((point) => bounds.push(point));
         }
         stops.forEach((stop) => {
-            if (!stop.lat || !stop.lng) {
+            const lat = Number(stop.lat);
+            const lng = Number(stop.lng);
+            if (Number.isNaN(lat) || Number.isNaN(lng)) {
                 return;
             }
-            const point = [Number(stop.lat), Number(stop.lng)];
-            window.L.marker(point).addTo(this.map).bindPopup(stop.name ?? '');
+            const point = [lat, lng];
+            window.L.circleMarker(point, {
+                radius: 8,
+                color: '#0f172a',
+                weight: 2,
+                fillColor: '#38bdf8',
+                fillOpacity: 1,
+            }).addTo(map).bindPopup(stop.name || '');
             bounds.push(point);
         });
+
         if (bounds.length > 0) {
-            this.map.fitBounds(bounds, { padding: [24, 24] });
+            map.fitBounds(bounds, { padding: [28, 28] });
         } else {
-            this.map.setView([31.8, -7.1], 6);
+            map.setView([31.8, -7.1], 6);
+        }
+
+        element._leafletMap = map;
+        element.dataset.mapReady = '1';
+        window.setTimeout(() => map.invalidateSize(), 80);
+        window.setTimeout(() => map.invalidateSize(), 400);
+    }
+
+    function redrawMap(element, geometry, stops) {
+        if (element._leafletMap) {
+            element._leafletMap.remove();
+            element._leafletMap = null;
+            element.dataset.mapReady = '0';
+        }
+        if (geometry) {
+            element.setAttribute('data-map-geometry-value', JSON.stringify(geometry));
+        }
+        if (stops) {
+            element.setAttribute('data-map-stops-value', JSON.stringify(stops));
+        }
+        drawMap(element);
+    }
+
+    function initMaps() {
+        document.querySelectorAll('[data-controller="map"]').forEach(drawMap);
+    }
+
+    function cityIdsFromPreview(form) {
+        const departure = form.querySelector('[data-preview-target="departure"]');
+        const arrival = form.querySelector('[data-preview-target="arrival"]');
+        const intermediate = form.querySelector('[data-preview-target="intermediates"]');
+        const values = [
+            departure ? departure.value : '',
+            ...Array.from(intermediate ? intermediate.querySelectorAll('select') : []).map((el) => el.value),
+            arrival ? arrival.value : '',
+        ];
+
+        return values.filter((value) => value !== '');
+    }
+
+    async function refreshPreview(form) {
+        const ids = cityIdsFromPreview(form);
+        const status = form.parentElement.parentElement.querySelector('[data-preview-target="status"]')
+            || document.querySelector('[data-preview-target="status"]');
+        const suggestion = form.querySelector('[data-preview-target="suggestion"]')
+            || document.querySelector('[data-preview-target="suggestion"]');
+        const price = form.querySelector('[data-preview-target="price"]');
+        const map = document.querySelector('[data-preview-target="map"]');
+        if (ids.length < 2) {
+            return;
+        }
+        if (status) {
+            status.textContent = 'Calcul de l’itinéraire…';
+        }
+        const response = await fetch(form.getAttribute('data-preview-url-value'), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': form.getAttribute('data-preview-csrf-value') || '',
+            },
+            body: JSON.stringify({ cityIds: ids }),
+        });
+        if (!response.ok) {
+            if (status) {
+                status.textContent = 'Aperçu indisponible pour cette chaîne.';
+            }
+            return;
+        }
+        const payload = await response.json();
+        if (suggestion) {
+            suggestion.textContent = payload.suggestedPrice + ' MAD';
+        }
+        if (price && price.value === '') {
+            price.value = String(payload.suggestedPrice);
+        }
+        if (status) {
+            status.textContent = payload.estimated
+                ? 'Distance estimée : ' + payload.totalKm + ' km'
+                : 'Distance routière : ' + payload.totalKm + ' km';
+        }
+        if (map) {
+            redrawMap(map, payload.geometry, []);
         }
     }
-}
 
-class PreviewController extends Controller {
-    static targets = ['departure', 'arrival', 'intermediates', 'price', 'suggestion', 'status', 'map'];
-    static values = { url: String, csrf: String };
-
-    connect() {
-        this.element.addEventListener('change', () => this.refresh());
-        this.refresh();
-    }
-
-    addStop(event) {
-        event.preventDefault();
-        const prototype = this.element.querySelector('[data-prototype]')?.getAttribute('data-prototype');
+    function addStop(form) {
+        const holder = form.querySelector('[data-prototype]');
+        const list = form.querySelector('[data-preview-target="intermediates"]');
+        if (!holder || !list) {
+            return;
+        }
+        const prototype = holder.getAttribute('data-prototype');
         if (!prototype) {
             return;
         }
         const wrap = document.createElement('div');
         wrap.innerHTML = prototype.replace(/__name__/g, String(Date.now()));
-        this.intermediatesTarget.append(wrap);
+        list.append(wrap);
     }
 
-    async refresh() {
-        const ids = this.cityIds();
-        if (ids.length < 2) {
+    function initPreview() {
+        const form = document.querySelector('[data-controller="preview"]');
+        if (!form) {
             return;
         }
-        this.statusTarget.textContent = 'Calcul de l’itinéraire…';
-        const response = await fetch(this.urlValue, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': this.csrfValue,
-            },
-            body: JSON.stringify({ cityIds: ids }),
-        });
-        if (!response.ok) {
-            this.statusTarget.textContent = 'Aperçu indisponible pour cette chaîne.';
-            return;
-        }
-        const payload = await response.json();
-        this.suggestionTarget.textContent = `${payload.suggestedPrice} MAD`;
-        if (this.priceTarget.value === '') {
-            this.priceTarget.value = String(payload.suggestedPrice);
-        }
-        this.statusTarget.textContent = payload.estimated
-            ? `Distance estimée : ${payload.totalKm} km`
-            : `Distance routière : ${payload.totalKm} km`;
-        const mapController = this.application.getControllerForElementAndIdentifier(this.mapTarget, 'map');
-        if (mapController) {
-            const stops = ids.map((id, index) => {
-                const select = this.element.querySelector(`option[value="${id}"]`);
-                return { name: select ? select.textContent : `Stop ${index}`, lat: null, lng: null };
+        form.addEventListener('change', () => refreshPreview(form));
+        const addButton = form.querySelector('[data-action="preview#addStop"]');
+        if (addButton) {
+            addButton.addEventListener('click', (event) => {
+                event.preventDefault();
+                addStop(form);
             });
-            mapController.draw(payload.geometry, []);
         }
+        refreshPreview(form);
     }
 
-    cityIds() {
-        const values = [
-            this.departureTarget.value,
-            ...Array.from(this.element.querySelectorAll('[data-preview-target="intermediates"] select')).map((el) => el.value),
-            this.arrivalTarget.value,
-        ];
-        return values.filter((value) => value !== '');
+    function initFlashes() {
+        document.querySelectorAll('[data-flash]').forEach((el) => {
+            window.setTimeout(() => el.remove(), 8000);
+        });
     }
-}
 
-class FlashController extends Controller {
-    connect() {
-        window.setTimeout(() => this.element.remove(), 8000);
+    function boot() {
+        initMaps();
+        initPreview();
+        initFlashes();
     }
-}
 
-const application = Application.start();
-application.register('map', MapController);
-application.register('preview', PreviewController);
-application.register('flash', FlashController);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+    window.addEventListener('load', initMaps);
+})();

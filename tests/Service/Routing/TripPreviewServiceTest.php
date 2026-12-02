@@ -45,7 +45,9 @@ class TripPreviewServiceTest extends TestCase
         self::assertSame(array_sum($preview->legKmMeters), $preview->totalKmMeters);
         self::assertGreaterThan(300_000, $preview->totalKmMeters);
         self::assertLessThan(400_000, $preview->totalKmMeters);
-        self::assertNull($preview->geometry);
+        self::assertIsArray($preview->geometry);
+        self::assertSame('LineString', $preview->geometry['type'] ?? null);
+        self::assertCount(3, $preview->geometry['coordinates'] ?? []);
     }
 
     public function testSecondPreviewWithSameStopsHitsTheCache(): void
