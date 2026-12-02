@@ -105,6 +105,12 @@ final class TripSearchService
         }
 
         $trips = $this->em->getRepository(Trip::class)->createQueryBuilder('t')
+            ->leftJoin('t.driver', 'd')->addSelect('d')
+            ->leftJoin('t.vehicle', 'v')->addSelect('v')
+            ->leftJoin('t.departureCity', 'dc')->addSelect('dc')
+            ->leftJoin('t.arrivalCity', 'ac')->addSelect('ac')
+            ->leftJoin('t.stops', 's')->addSelect('s')
+            ->leftJoin('s.city', 'sc')->addSelect('sc')
             ->where('t.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->getQuery()

@@ -109,4 +109,9 @@ class Vehicle
     {
         return $this->createdAt;
     }
+
+    public function __toString(): string
+    {
+        return sprintf('%s %s (%s)', $this->brand, $this->model, $this->plate);
+    }
 }

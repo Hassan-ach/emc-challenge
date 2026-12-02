@@ -6,6 +6,7 @@ namespace App\Tests\Service\Review;
 
 use App\Entity\Booking;
 use App\Entity\BookingStatus;
+use App\Entity\Review;
 use App\Entity\City;
 use App\Entity\PlatformSetting;
 use App\Entity\User;
@@ -222,6 +223,17 @@ final class ReviewServiceTest extends KernelTestCase
             null,
             new \DateTimeImmutable('2026-12-10 11:59:00', new \DateTimeZone('UTC'))
         );
+    }
+
+    public function testDeleteRemovesTheReview(): void
+    {
+        $booking = $this->completedBooking('review-delete@example.com');
+        $review = $this->service->create($booking, $this->passenger, 5, null, $this->now);
+        $id = $review->getId();
+
+        $this->service->delete($review);
+
+        self::assertNull($this->em->find(Review::class, $id));
     }
 
     private function completedBooking(string $email = 'reviewer@example.com', ?string $driverEmail = null): Booking

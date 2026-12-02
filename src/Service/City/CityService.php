@@ -21,25 +21,49 @@ final class CityService
 
     public function create(string $name, ?string $region, string $latitude, string $longitude): City
     {
-        $name = $this->normalizeName($name);
-        $region = $region === null ? null : $this->requireRegion($region);
-        $latitude = $this->requireCoordinate($latitude, self::MAX_LATITUDE, 'latitude');
-        $longitude = $this->requireCoordinate($longitude, self::MAX_LONGITUDE, 'longitude');
+        $city = new City();
+        $city->setName($name);
+        $city->setRegion($region);
+        $city->setLatitude($latitude);
+        $city->setLongitude($longitude);
+
+        return $this->save($city);
+    }
+
+    public function update(City $city, string $name, ?string $region, string $latitude, string $longitude): City
+    {
+        $city->setName($name);
+        $city->setRegion($region);
+        $city->setLatitude($latitude);
+        $city->setLongitude($longitude);
+
+        return $this->save($city);
+    }
+
+    public function save(City $city): City
+    {
+        $name = $this->normalizeName((string) $city->getName());
+        $region = $city->getRegion() === null || $city->getRegion() === ''
+            ? null
+            : $this->requireRegion($city->getRegion());
+        $latitude = $this->requireCoordinate((string) $city->getLatitude(), self::MAX_LATITUDE, 'latitude');
+        $longitude = $this->requireCoordinate((string) $city->getLongitude(), self::MAX_LONGITUDE, 'longitude');
+        $city->setName($name);
+        $city->setRegion($region);
+        $city->setLatitude($latitude);
+        $city->setLongitude($longitude);
 
         $connection = $this->em->getConnection();
         $connection->beginTransaction();
 
         try {
-            $existing = $connection->fetchOne('SELECT id FROM city WHERE name = ? FOR UPDATE', [$name]);
-            if ($existing !== false) {
+            if ($city->getId() !== null) {
+                $connection->fetchOne('SELECT id FROM city WHERE id = ? FOR UPDATE', [$city->getId()]);
+            }
+            $existingId = $connection->fetchOne('SELECT id FROM city WHERE name = ? FOR UPDATE', [$name]);
+            if ($existingId !== false && (int) $existingId !== (int) ($city->getId() ?? 0)) {
                 throw new \DomainException('A city already exists with this name');
             }
-
-            $city = new City();
-            $city->setName($name);
-            $city->setRegion($region);
-            $city->setLatitude($latitude);
-            $city->setLongitude($longitude);
 
             $this->em->persist($city);
             $this->em->flush();
@@ -51,6 +75,21 @@ final class CityService
 
             throw $exception;
         }
+    }
+
+    public function delete(City $city): void
+    {
+        $connection = $this->em->getConnection();
+        $used = $connection->fetchOne(
+            'SELECT id FROM trip_stop WHERE city_id = ? LIMIT 1',
+            [$city->getId()]
+        );
+        if ($used !== false) {
+            throw new \DomainException('A city used by a trip cannot be deleted');
+        }
+
+        $this->em->remove($city);
+        $this->em->flush();
     }
 
     private function normalizeName(string $name): string

@@ -128,4 +128,22 @@ final class CityServiceTest extends KernelTestCase
         self::assertStringContainsString('FOR UPDATE', $collector->statements[0]);
         self::assertStringContainsString('FROM city', $collector->statements[0]);
     }
+
+    public function testUpdateRenamesACity(): void
+    {
+        $city = $this->service->create('Taroudant', null, '30.470000', '-8.880000');
+        $this->service->update($city, 'Taroudannt', 'Souss-Massa', '30.470000', '-8.880000');
+
+        self::assertSame('Taroudannt', $city->getName());
+        self::assertSame('Souss-Massa', $city->getRegion());
+    }
+
+    public function testDeleteRemovesAnUnusedCity(): void
+    {
+        $city = $this->service->create('Tiznit', null, '29.700000', '-9.730000');
+        $id = $city->getId();
+        $this->service->delete($city);
+
+        self::assertNull($this->em->find(City::class, $id));
+    }
 }

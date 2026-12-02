@@ -209,4 +209,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return $this->reviewsReceived;
     }
+
+    public function getDisplayName(): string
+    {
+        return trim((string) $this->firstName.' '.(string) $this->lastName);
+    }
+
+    public function __toString(): string
+    {
+        return $this->getDisplayName();
+    }
 }

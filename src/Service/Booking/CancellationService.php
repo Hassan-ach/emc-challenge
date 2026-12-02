@@ -27,6 +27,36 @@ final class CancellationService
     ) {
     }
 
+    public function previewPassengerRefund(Booking $booking, ?\DateTimeImmutable $now = null): RefundPreview
+    {
+        $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $payment = $this->em->getRepository(Payment::class)->findOneBy(['booking' => $booking]);
+        if ($payment === null) {
+            throw new \DomainException('The booking has no payment to refund');
+        }
+
+        $amountCents = Cents::fromDecimal($payment->getAmount());
+        $refundCents = $this->tieredRefundCents($booking, $now, $amountCents);
+
+        $percent = match (true) {
+            $refundCents === $amountCents => 100,
+            $refundCents === 0 => 0,
+            default => 50,
+        };
+
+        $label = match ($percent) {
+            100 => 'Plus de 24 h avant l’embarquement : remboursement intégral',
+            50 => 'Entre 24 h et 2 h avant l’embarquement : 50 %',
+            default => '2 h ou moins avant l’embarquement : aucun remboursement',
+        };
+
+        return new RefundPreview(
+            percent: $percent,
+            amount: Cents::toDecimal($refundCents),
+            label: $label,
+        );
+    }
+
     public function cancelByPassenger(Booking $booking, User $passenger, ?\DateTimeImmutable $now = null): void
     {
         $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
@@ -148,19 +178,8 @@ final class CancellationService
             throw new \DomainException('The booking has no payment to refund');
         }
 
-        $boardingAt = $this->boardingAt($booking);
-        $hoursBeforeBoarding = ($boardingAt->getTimestamp() - $now->getTimestamp()) / 3600;
         $amountCents = Cents::fromDecimal($payment->getAmount());
-
-        if ($hoursBeforeBoarding > self::FULL_REFUND_HOURS) {
-            $refundCents = $amountCents;
-        } elseif ($hoursBeforeBoarding > self::HALF_REFUND_HOURS) {
-            $refundCents = (int) round($amountCents / 2);
-        } else {
-            $refundCents = 0;
-        }
-
-        $this->applyRefund($payment, $refundCents, $now);
+        $this->applyRefund($payment, $this->tieredRefundCents($booking, $now, $amountCents), $now);
     }
 
     private function applyCancellation(Booking $booking, CancelledBy $actor, \DateTimeImmutable $now): void
@@ -177,6 +196,21 @@ final class CancellationService
             $payment->setStatus(PaymentStatus::Refunded);
             $payment->setRefundedAt($now);
         }
+    }
+
+    private function tieredRefundCents(Booking $booking, \DateTimeImmutable $now, int $amountCents): int
+    {
+        $boardingAt = $this->boardingAt($booking);
+        $hoursBeforeBoarding = ($boardingAt->getTimestamp() - $now->getTimestamp()) / 3600;
+
+        if ($hoursBeforeBoarding > self::FULL_REFUND_HOURS) {
+            return $amountCents;
+        }
+        if ($hoursBeforeBoarding > self::HALF_REFUND_HOURS) {
+            return (int) round($amountCents / 2);
+        }
+
+        return 0;
     }
 
     private function boardingAt(Booking $booking): \DateTimeImmutable

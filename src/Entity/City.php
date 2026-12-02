@@ -93,4 +93,9 @@ class City
     {
         return $this->createdAt;
     }
+
+    public function __toString(): string
+    {
+        return (string) $this->name;
+    }
 }

@@ -8,6 +8,7 @@ use App\Entity\Booking;
 use App\Entity\BookingStatus;
 use App\Entity\Trip;
 use App\Entity\User;
+use App\Service\Money\Cents;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class TripReadService
@@ -71,5 +72,56 @@ final class TripReadService
             ->addOrderBy('b.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function hasConfirmedBookings(Trip $trip): bool
+    {
+        return $this->em->getRepository(Booking::class)->count([
+            'trip' => $trip,
+            'status' => BookingStatus::Confirmed,
+        ]) > 0;
+    }
+
+    public function seatsAvailable(Trip $trip, int $fromPosition, int $toPosition): int
+    {
+        $bookings = $this->confirmedBookingsFor($trip);
+        $maxUsed = 0;
+        for ($segment = $fromPosition; $segment < $toPosition; ++$segment) {
+            $used = 0;
+            foreach ($bookings as $booking) {
+                if ($booking->getFromPosition() <= $segment && $booking->getToPosition() > $segment) {
+                    $used += (int) $booking->getSeats();
+                }
+            }
+            $maxUsed = max($maxUsed, $used);
+        }
+
+        return max(0, (int) $trip->getSeatsOffered() - $maxUsed);
+    }
+
+    public function portionPrice(Trip $trip, int $fromPosition, int $toPosition): string
+    {
+        $cents = 0;
+        foreach ($trip->getStops() as $stop) {
+            $position = (int) $stop->getPosition();
+            if ($position >= $fromPosition && $position < $toPosition && $stop->getLegToNextPrice() !== null) {
+                $cents += Cents::fromDecimal($stop->getLegToNextPrice());
+            }
+        }
+
+        return Cents::toDecimal($cents);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function authoredReviewIds(User $author): array
+    {
+        $rows = $this->em->getConnection()->fetchAllAssociative(
+            'SELECT booking_id FROM review WHERE author_id = ?',
+            [$author->getId()]
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['booking_id'], $rows);
     }
 }

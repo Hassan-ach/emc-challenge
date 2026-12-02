@@ -78,6 +78,12 @@ final class ReviewService
         }
     }
 
+    public function delete(Review $review): void
+    {
+        $this->em->remove($review);
+        $this->em->flush();
+    }
+
     public function ratingFor(User $target): ?RatingSummary
     {
         $row = $this->em->getConnection()->fetchAssociative(

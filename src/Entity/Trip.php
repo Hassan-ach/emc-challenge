@@ -343,4 +343,12 @@ class Trip
     {
         return $dateTime->setTimezone(new \DateTimeZone('UTC'));
     }
+
+    public function __toString(): string
+    {
+        $from = $this->departureCity?->getName() ?? '?';
+        $to = $this->arrivalCity?->getName() ?? '?';
+
+        return sprintf('%s → %s', $from, $to);
+    }
 }

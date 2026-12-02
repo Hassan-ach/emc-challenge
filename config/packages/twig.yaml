@@ -1,5 +1,10 @@
 twig:
     file_name_pattern: '*.twig'
+    default_path: '%kernel.project_dir%/templates'
+    form_themes:
+        - 'form/theme.html.twig'
+    date:
+        timezone: Africa/Casablanca
 
 when@test:
     twig:
