@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}" dir="{{ app.request.locale == 'ar' ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ title_key|trans }} · Rihla</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="error-shell error-shell--admin">
+    <main class="error-card wrap narrow">
+        <p class="error-code" aria-hidden="true">{{ status_code }}</p>
+        <h1>{{ title_key|trans }}</h1>
+        <p class="error-lead">{{ body_key|trans }}</p>
+        <p class="error-actions">
+            <a class="btn btn-primary" href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'error_page.back_admin'|trans }}</a>
+            <a class="btn btn-ghost" href="{{ path('app_home') }}">{{ 'error_page.back_home'|trans }}</a>
+        </p>
+    </main>
+</body>
+</html>

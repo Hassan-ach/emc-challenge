@@ -1,0 +1,5 @@
+{% if app.request.pathInfo starts with '/admin' %}
+    {% include 'error/page_admin.html.twig' %}
+{% else %}
+    {% include 'error/page_public.html.twig' %}
+{% endif %}

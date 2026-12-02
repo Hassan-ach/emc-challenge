@@ -52,12 +52,12 @@ final class AdminCityMapWebTest extends WebTestCase
                 ];
             }
 
-            public function reverse(float $latitude, float $longitude): ?CitySuggestion
+            public function reverse(float $latitude, float $longitude): CitySuggestion
             {
                 return new CitySuggestion('Reverse-Mock, Maroc', 'Reverse-Mock', 'Région-Mock', '33.500000', '-5.500000');
             }
 
-            public function lookupPlace(string $osmKey): ?CitySuggestion
+            public function lookupPlace(string $osmKey): CitySuggestion
             {
                 return new CitySuggestion('Lookup-Mock, Maroc', 'Lookup-Mock', 'Région-Mock', '30.427755', '-9.598156', $osmKey);
             }
@@ -96,5 +96,22 @@ final class AdminCityMapWebTest extends WebTestCase
         self::assertStringContainsString('/admin/fr/city/city-place', $html);
         self::assertStringContainsString('admin-city-map.js', $html);
         self::assertStringContainsString('leaflet', $html);
+    }
+
+    public function testCityEditFormRendersWithMap(): void
+    {
+        $client = static::createClient();
+        $fx = new UiFixtures(static::getContainer()->get(EntityManagerInterface::class));
+        $admin = $fx->admin('admin.citymap.edit@example.com');
+        $city = $fx->city('VilleCarteEdit', 30.427753, -9.598107, 'Souss-Massa');
+        self::assertNotNull($city->getId());
+
+        $client->loginUser($admin);
+        $client->request('GET', '/admin/fr/city/'.$city->getId().'/edit');
+
+        self::assertResponseIsSuccessful();
+        $html = $client->getResponse()->getContent();
+        self::assertIsString($html);
+        self::assertStringContainsString('data-city-map', $html);
     }
 }

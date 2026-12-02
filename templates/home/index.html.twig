@@ -141,7 +141,7 @@
             <p>{{ 'home.cta_body'|trans }}</p>
         </div>
         {% if is_granted('ROLE_ADMIN') %}
-            <a class="btn btn-ghost" href="{{ path('admin') }}">{{ 'home.open_admin'|trans }}</a>
+            <a class="btn btn-ghost" href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'home.open_admin'|trans }}</a>
         {% else %}
             <a class="btn btn-ghost" href="{{ path('app_driver_trip_new') }}">{{ 'footer.publish'|trans }}</a>
         {% endif %}

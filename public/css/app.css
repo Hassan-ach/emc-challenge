@@ -524,6 +524,56 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); margin: 0 0 0.75rem; line-height: 
 .site-footer li { margin: 0.35rem 0; }
 .footer-copy { padding-top: 1rem; font-size: 0.82rem; color: #94a3b8; }
 
+.error-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+    background: radial-gradient(circle at top right, var(--brand-soft), transparent 55%), var(--bg);
+}
+
+.error-shell--admin {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 40%, var(--bg) 100%);
+}
+
+.error-card,
+.error-hero {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem 2.2rem;
+    text-align: center;
+}
+
+.error-shell--admin .error-card {
+    border: none;
+}
+
+.error-code {
+    font-family: var(--display);
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: var(--brand);
+    margin: 0 0 0.4rem;
+    line-height: 1;
+}
+
+.error-lead {
+    color: var(--muted);
+    margin: 0.5rem 0 1.5rem;
+    max-width: 36ch;
+    margin-inline: auto;
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+}
+
 @media (max-width: 900px) {
     .hero-grid, .trip-layout, .search-fields, .stats-grid, .steps, .corridor-grid, .footer-grid, .feature-grid, .auth-layout {
         grid-template-columns: 1fr;

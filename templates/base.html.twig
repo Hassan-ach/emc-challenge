@@ -43,7 +43,7 @@
                     <a href="{{ path('app_search') }}">{{ 'nav.search'|trans }}</a>
                     {% if app.user %}
                         {% if is_granted('ROLE_ADMIN') %}
-                            <a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a>
+                            <a href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'nav.admin'|trans }}</a>
                         {% else %}
                             <a href="{{ path('app_driver_trips') }}">{{ 'nav.publish'|trans }}</a>
                             <a href="{{ path('app_my_bookings') }}">{{ 'nav.bookings'|trans }}</a>
@@ -115,7 +115,7 @@
                     <h3>{{ 'footer.drive'|trans }}</h3>
                     <ul>
                         {% if is_granted('ROLE_ADMIN') %}
-                            <li><a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a></li>
+                            <li><a href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'nav.admin'|trans }}</a></li>
                         {% else %}
                             <li><a href="{{ path('app_driver_trip_new') }}">{{ 'footer.publish'|trans }}</a></li>
                             <li><a href="{{ path('app_vehicle_index') }}">{{ 'footer.vehicles'|trans }}</a></li>
@@ -127,7 +127,7 @@
                     <h3>{{ 'footer.platform'|trans }}</h3>
                     <ul>
                         {% if not is_granted('ROLE_USER') %}
-                            <li><a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a></li>
+                            <li><a href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'nav.admin'|trans }}</a></li>
                         {% endif %}
                         <li>{{ 'footer.prices'|trans }}</li>
                         <li>{{ 'footer.extras'|trans }}</li>

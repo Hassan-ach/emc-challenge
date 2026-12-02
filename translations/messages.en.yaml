@@ -324,3 +324,19 @@ js:
     preview_estimated: "Estimated distance: %km% km"
     preview_road: "Road distance: %km% km"
     preview_pick: Choose at least two cities for the preview.
+error_page:
+    back_home: Back to home
+    back_admin: Back to back office
+    search_trips: Search for a trip
+    not_found:
+        title: Page not found
+        body: This address does not exist or is no longer available.
+    forbidden:
+        title: Access denied
+        body: You do not have permission to view this page.
+    server:
+        title: Technical problem
+        body: Something went wrong on our side. Please try again shortly.
+    generic:
+        title: Error
+        body: The request could not be completed.

@@ -325,3 +325,19 @@ js:
     preview_estimated: "مسافة تقديرية: %km% كم"
     preview_road: "مسافة الطريق: %km% كم"
     preview_pick: اختر مدينتين على الأقل للمعاينة.
+error_page:
+    back_home: العودة إلى الصفحة الرئيسية
+    back_admin: العودة إلى لوحة الإدارة
+    search_trips: البحث عن رحلة
+    not_found:
+        title: الصفحة غير موجودة
+        body: هذا العنوان غير موجود أو لم يعد متاحًا.
+    forbidden:
+        title: الوصول مرفوض
+        body: ليس لديك صلاحية لعرض هذه الصفحة.
+    server:
+        title: مشكلة تقنية
+        body: حدث خطأ من جانبنا. حاول مرة أخرى بعد قليل.
+    generic:
+        title: خطأ
+        body: تعذّر إكمال الطلب.

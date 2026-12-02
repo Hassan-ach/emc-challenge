@@ -324,3 +324,19 @@ js:
     preview_estimated: "Distance estimée : %km% km"
     preview_road: "Distance routière : %km% km"
     preview_pick: Choisissez au moins deux villes pour l’aperçu.
+error_page:
+    back_home: Retour à l’accueil
+    back_admin: Retour au back-office
+    search_trips: Rechercher un trajet
+    not_found:
+        title: Page introuvable
+        body: Cette adresse n’existe pas ou n’est plus disponible.
+    forbidden:
+        title: Accès refusé
+        body: Vous n’avez pas les droits pour afficher cette page.
+    server:
+        title: Problème technique
+        body: Quelque chose s’est mal passé de notre côté. Réessayez dans un instant.
+    generic:
+        title: Erreur
+        body: La requête n’a pas pu aboutir.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Router;
 
 use App\I18n\Locales;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
@@ -49,6 +50,12 @@ final class AdminUrlGeneratorLocaleDecorator implements AdminUrlGeneratorInterfa
 
     public function setEntityId(mixed $entityId): self
     {
+        if ($entityId === null || $entityId === '') {
+            $this->inner->unset(EA::ENTITY_ID);
+
+            return $this;
+        }
+
         $this->inner->setEntityId($entityId);
 
         return $this;
@@ -68,6 +75,10 @@ final class AdminUrlGeneratorLocaleDecorator implements AdminUrlGeneratorInterfa
 
     public function setAll(array $parameters): self
     {
+        if (array_key_exists(EA::ENTITY_ID, $parameters) && ($parameters[EA::ENTITY_ID] === null || $parameters[EA::ENTITY_ID] === '')) {
+            unset($parameters[EA::ENTITY_ID]);
+        }
+
         $this->inner->setAll($parameters);
 
         return $this;
@@ -112,9 +123,25 @@ final class AdminUrlGeneratorLocaleDecorator implements AdminUrlGeneratorInterfa
             return;
         }
 
+        $locale = $this->resolveAdminLocale();
+        if ($locale === null) {
+            return;
+        }
+
+        $crudController = $this->inner->get(EA::CRUD_CONTROLLER_FQCN);
+        $routeName = $this->inner->get(EA::ROUTE_NAME);
+        if ($crudController === null && $routeName === null) {
+            return;
+        }
+
+        $this->inner->set('_locale', $locale);
+    }
+
+    private function resolveAdminLocale(): ?string
+    {
         $request = $this->requestStack->getCurrentRequest();
         if ($request === null) {
-            return;
+            return null;
         }
 
         $locale = $request->attributes->get('_locale');
@@ -125,6 +152,6 @@ final class AdminUrlGeneratorLocaleDecorator implements AdminUrlGeneratorInterfa
             $locale = Locales::DEFAULT;
         }
 
-        $this->inner->set('_locale', $locale);
+        return $locale;
     }
 }

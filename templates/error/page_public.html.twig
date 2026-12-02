@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title_key|trans }}{% endblock %}
+
+{% block body %}
+<section class="error-hero wrap narrow">
+    <p class="error-code" aria-hidden="true">{{ status_code }}</p>
+    <h1>{{ title_key|trans }}</h1>
+    <p class="error-lead">{{ body_key|trans }}</p>
+    <div class="error-actions">
+        <a class="btn btn-primary" href="{{ path('app_home') }}">{{ 'error_page.back_home'|trans }}</a>
+        <a class="btn btn-ghost" href="{{ path('app_search') }}">{{ 'error_page.search_trips'|trans }}</a>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="btn btn-ghost" href="{{ admin_dashboard_path(app.request.locale) }}">{{ 'error_page.back_admin'|trans }}</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

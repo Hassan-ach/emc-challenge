@@ -160,9 +160,7 @@ final class GeocodingServiceTest extends KernelTestCase
 
             public function reverse(float $latitude, float $longitude): ?CitySuggestion
             {
-                self::fail('Nominatim must not be called for invalid coordinates');
-
-                return null;
+                throw new \RuntimeException('Nominatim must not be called for invalid coordinates');
             }
 
             public function lookupPlace(string $osmKey): ?CitySuggestion

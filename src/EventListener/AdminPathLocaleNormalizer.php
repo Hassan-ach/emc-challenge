@@ -7,6 +7,7 @@ namespace App\EventListener;
 use App\I18n\Locales;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
@@ -23,6 +24,15 @@ final class AdminPathLocaleNormalizer
 
         $request = $event->getRequest();
         $path = $request->getPathInfo();
+        if ($path === '/admin') {
+            $event->setResponse(new RedirectResponse(
+                sprintf('/admin/%s', $this->resolveLocale($request)),
+                302,
+            ));
+
+            return;
+        }
+
         if (!preg_match('#^/admin/(?P<tail>.+)$#', $path, $matches)) {
             return;
         }
@@ -38,16 +48,7 @@ final class AdminPathLocaleNormalizer
             return;
         }
 
-        $locale = $request->query->get('_locale');
-        if (!is_string($locale) || !Locales::isSupported($locale)) {
-            $locale = Locales::DEFAULT;
-            if ($request->hasSession() && $request->hasPreviousSession()) {
-                $stored = $request->getSession()->get('_locale');
-                if (is_string($stored) && Locales::isSupported($stored)) {
-                    $locale = $stored;
-                }
-            }
-        }
+        $locale = $this->resolveLocale($request);
 
         $suffix = $parts[1] ?? '';
         $target = sprintf('/admin/%s/%s', $locale, $segment);
@@ -62,5 +63,22 @@ final class AdminPathLocaleNormalizer
         }
 
         $event->setResponse(new RedirectResponse($target, 302));
+    }
+
+    private function resolveLocale(Request $request): string
+    {
+        $locale = $request->query->get('_locale');
+        if (is_string($locale) && Locales::isSupported($locale)) {
+            return $locale;
+        }
+
+        if ($request->hasSession() && $request->hasPreviousSession()) {
+            $stored = $request->getSession()->get('_locale');
+            if (is_string($stored) && Locales::isSupported($stored)) {
+                return $stored;
+            }
+        }
+
+        return Locales::DEFAULT;
     }
 }

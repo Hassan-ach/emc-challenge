@@ -16,7 +16,7 @@ final class AdminBackOfficeTest extends WebTestCase
         $user = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
             ->user('customer.admin@example.com');
         $client->loginUser($user);
-        $client->request('GET', '/admin');
+        $client->request('GET', '/admin/fr');
         self::assertResponseStatusCodeSame(403);
     }
 
@@ -24,7 +24,22 @@ final class AdminBackOfficeTest extends WebTestCase
     {
         $client = static::createClient();
         $client->request('GET', '/admin');
+        self::assertResponseRedirects('/admin/fr');
+        $client->followRedirect();
         self::assertResponseRedirects('/login');
+    }
+
+    public function testAdminRootRedirectsToLocaleDashboard(): void
+    {
+        $client = static::createClient();
+        $admin = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
+            ->admin('admin.root@example.com');
+        $client->loginUser($admin);
+
+        $client->request('GET', '/admin');
+        self::assertResponseRedirects('/admin/fr');
+        $client->followRedirect();
+        self::assertResponseIsSuccessful();
     }
 
     public function testAdminCanOpenTheDashboardAndCityCrud(): void

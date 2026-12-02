@@ -1,7 +1,0 @@
-admin_root:
-    path: /admin
-    controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController::redirectAction
-    defaults:
-        route: admin
-        _locale: fr
-        permanent: false

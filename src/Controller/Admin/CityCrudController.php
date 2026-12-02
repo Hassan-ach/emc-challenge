@@ -6,7 +6,6 @@ namespace App\Controller\Admin;
 
 use App\Entity\City;
 use App\Service\City\CityService;
-use App\Service\Geocoding\CitySuggestion;
 use App\Service\Geocoding\GeocodingService;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -15,21 +14,21 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * @extends AbstractCrudController<City>
  */
+#[AdminRoute(options: ['requirements' => ['entityId' => '\d++']])]
 #[IsGranted('ROLE_ADMIN')]
 final class CityCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly CityService $cityService,
         private readonly GeocodingService $geocoding,
-        private readonly AdminUrlGeneratorInterface $adminUrlGenerator,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
@@ -70,18 +69,17 @@ final class CityCrudController extends AbstractCrudController
             return $responseParameters;
         }
 
-        $responseParameters->set('city_search_url', $this->adminUrlGenerator
-            ->setController(self::class)
-            ->setAction('searchCities')
-            ->generateUrl());
-        $responseParameters->set('city_reverse_url', $this->adminUrlGenerator
-            ->setController(self::class)
-            ->setAction('reverseCity')
-            ->generateUrl());
-        $responseParameters->set('city_resolve_url', $this->adminUrlGenerator
-            ->setController(self::class)
-            ->setAction('resolvePlace')
-            ->generateUrl());
+        $locale = $this->getContext()->getRequest()->getLocale();
+        $mapRoutes = [
+            'city_search_url' => 'admin_city_search',
+            'city_reverse_url' => 'admin_city_reverse',
+            'city_resolve_url' => 'admin_city_place',
+        ];
+        foreach ($mapRoutes as $parameter => $route) {
+            $responseParameters->set($parameter, $this->urlGenerator->generate($route, [
+                '_locale' => $locale,
+            ]));
+        }
 
         $entity = $this->getContext()->getEntity()->getInstance();
         if ($entity instanceof City) {
@@ -90,45 +88,6 @@ final class CityCrudController extends AbstractCrudController
         }
 
         return $responseParameters;
-    }
-
-    #[AdminRoute(path: '/city-search', name: 'search', options: ['methods' => ['GET']])]
-    public function searchCities(Request $request): JsonResponse
-    {
-        $query = (string) $request->query->get('q', '');
-        $results = array_map(
-            $this->serializeSuggestion(...),
-            $this->geocoding->searchCities($query)
-        );
-
-        return new JsonResponse(['results' => $results]);
-    }
-
-    #[AdminRoute(path: '/city-reverse', name: 'reverse', options: ['methods' => ['GET']])]
-    public function reverseCity(Request $request): JsonResponse
-    {
-        $latitude = $request->query->get('lat');
-        $longitude = $request->query->get('lon');
-        if (!is_numeric($latitude) || !is_numeric($longitude)) {
-            return new JsonResponse(['result' => null], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
-        $suggestion = $this->geocoding->reverseAt((float) $latitude, (float) $longitude);
-
-        return new JsonResponse([
-            'result' => $suggestion === null ? null : $this->serializeSuggestion($suggestion),
-        ]);
-    }
-
-    #[AdminRoute(path: '/city-place', name: 'place', options: ['methods' => ['GET']])]
-    public function resolvePlace(Request $request): JsonResponse
-    {
-        $osmKey = strtoupper(trim((string) $request->query->get('osm', '')));
-        $suggestion = $this->geocoding->resolvePlace($osmKey);
-
-        return new JsonResponse([
-            'result' => $suggestion === null ? null : $this->serializeSuggestion($suggestion),
-        ]);
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
@@ -148,21 +107,6 @@ final class CityCrudController extends AbstractCrudController
     public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         $this->cityService->delete($this->asCity($entityInstance));
-    }
-
-    /**
-     * @return array{label: string, name: string, region: ?string, latitude: string, longitude: string, osm_key: ?string}
-     */
-    private function serializeSuggestion(CitySuggestion $suggestion): array
-    {
-        return [
-            'label' => $suggestion->label,
-            'name' => $suggestion->name,
-            'region' => $suggestion->region,
-            'latitude' => $suggestion->latitude,
-            'longitude' => $suggestion->longitude,
-            'osm_key' => $suggestion->osmKey,
-        ];
     }
 
     private function fillCoordinates(City $city): void

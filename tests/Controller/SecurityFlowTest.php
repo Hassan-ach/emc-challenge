@@ -107,6 +107,8 @@ final class SecurityFlowTest extends WebTestCase
     {
         $this->createUser('user-target@example.com', 'secret-pass-123');
         $this->client->request('GET', '/admin');
+        self::assertResponseRedirects('/admin/fr');
+        $this->client->followRedirect();
         self::assertResponseRedirects('/login');
 
         $this->submitLogin('user-target@example.com', 'secret-pass-123');
