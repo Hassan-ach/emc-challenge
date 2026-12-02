@@ -10,6 +10,7 @@ nav:
     login: Sign in
     register: Create an account
     logout: Sign out
+    account: My account
 brand:
     tagline: regional carpooling
     title: Rihla — regional carpooling

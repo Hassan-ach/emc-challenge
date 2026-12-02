@@ -10,6 +10,7 @@ nav:
     login: Connexion
     register: Créer un compte
     logout: Déconnexion
+    account: Mon compte
 brand:
     tagline: covoiturage régional
     title: Rihla — covoiturage régional

@@ -6,6 +6,7 @@ namespace App\Twig;
 
 use App\Entity\Booking;
 use App\Entity\Trip;
+use Symfony\Component\Security\Core\User\UserInterface;
 use App\Service\Booking\BookingAmounts;
 use App\Service\Trip\TripStopNames;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -17,6 +18,7 @@ final class AppExtension extends AbstractExtension
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly NavAccount $navAccount,
     ) {
     }
 
@@ -38,7 +40,17 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('booking_route', $this->bookingRoute(...)),
             new TwigFunction('booking_total_paid', $this->bookingTotalPaid(...)),
             new TwigFunction('booking_unit_price', $this->bookingUnitPrice(...)),
+            new TwigFunction('nav_account_label', $this->navAccountLabel(...)),
         ];
+    }
+
+    public function navAccountLabel(?UserInterface $user): ?string
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        return $this->navAccount->label($user);
     }
 
     public function tripRoute(Trip $trip, int $fromPosition, int $toPosition): string

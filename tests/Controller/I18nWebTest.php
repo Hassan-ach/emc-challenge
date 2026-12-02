@@ -9,6 +9,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class I18nWebTest extends WebTestCase
 {
+    public function testNavShowsDisplayNameInsteadOfEmailWhenLoggedIn(): void
+    {
+        $client = static::createClient();
+        $fx = new \App\Tests\Support\UiFixtures(static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class));
+        $user = $fx->user('nav.label@example.com');
+
+        $client->loginUser($user);
+        $crawler = $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.nav-user-name', $user->getDisplayName());
+        self::assertStringNotContainsString('@', $crawler->filter('.nav-user')->text());
+    }
+
     public function testHomeDefaultsToFrench(): void
     {
         $client = static::createClient();

@@ -10,6 +10,7 @@ nav:
     login: تسجيل الدخول
     register: إنشاء حساب
     logout: تسجيل الخروج
+    account: حسابي
 brand:
     tagline: كوفوراج جهوي
     title: رحلة — كوفوراج جهوي
