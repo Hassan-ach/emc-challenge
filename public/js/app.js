@@ -55,7 +55,7 @@ class MapController extends Controller {
 }
 
 class PreviewController extends Controller {
-    static targets = ['departure', 'arrival', 'intermediates', 'price', 'suggestion', 'status', 'map', 'holder'];
+    static targets = ['departure', 'arrival', 'intermediates', 'price', 'suggestion', 'status', 'map'];
     static values = { url: String, csrf: String };
 
     connect() {
