@@ -62,9 +62,8 @@ Git Bash/WSL, les comptes de démonstration et le dépannage sont dans [`INSTALL
 ## Livrables d'envoi
 
 La note conceptuelle d'une page est dans
-[`docs/note-conceptuelle.pdf`](docs/note-conceptuelle.pdf). Les traces d'usage de l'IA sont
-dans [`docs/ai-logs/`](docs/ai-logs/), avec l'archive prête à joindre
-[`ai-traces.zip`](docs/ai-logs/ai-traces.zip). Ces deux fichiers accompagnent l'email d'envoi.
+[`docs/note-conceptuelle.pdf`](docs/note-conceptuelle.pdf). Les traces d'usage de l'IA sont dans [`docs/ai-logs/`](docs/ai-logs/). Ce dossier et la note
+accompagnent l'email d'envoi.
 
 ## Documentation
 
