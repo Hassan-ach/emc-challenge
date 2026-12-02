@@ -34,8 +34,8 @@ final class SettingsCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Paramètres')
-            ->setEntityLabelInPlural('Paramètres')
+            ->setEntityLabelInSingular('admin.entity.setting.singular')
+            ->setEntityLabelInPlural('admin.entity.setting.plural')
             ->setPageTitle(Crud::PAGE_INDEX, 'Paramètres plateforme')
             ->setPageTitle(Crud::PAGE_EDIT, 'Modifier les paramètres');
     }
@@ -49,11 +49,11 @@ final class SettingsCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('suggestedPricePerKm', 'Prix suggéré / km (MAD)');
-        yield TextField::new('minPricePerKm', 'Plancher / km');
-        yield TextField::new('maxPricePerKm', 'Plafond / km');
-        yield IntegerField::new('timeMarginMinutes', 'Marge d’affichage (min)');
-        yield IntegerField::new('autoCompleteAfterMinutes', 'Délai de clôture auto (min)');
+        yield TextField::new('suggestedPricePerKm', 'admin.field.suggested_price');
+        yield TextField::new('minPricePerKm', 'admin.field.min_price');
+        yield TextField::new('maxPricePerKm', 'admin.field.max_price');
+        yield IntegerField::new('timeMarginMinutes', 'admin.field.time_margin');
+        yield IntegerField::new('autoCompleteAfterMinutes', 'admin.field.auto_complete');
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void

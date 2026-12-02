@@ -42,14 +42,14 @@ final class BookingCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Réservation')
-            ->setEntityLabelInPlural('Réservations')
+            ->setEntityLabelInSingular('admin.entity.booking.singular')
+            ->setEntityLabelInPlural('admin.entity.booking.plural')
             ->setDefaultSort(['id' => 'DESC']);
     }
 
     public function configureActions(Actions $actions): Actions
     {
-        $cancel = Action::new('cancelTripOfBooking', 'Annuler le trajet')
+        $cancel = Action::new('cancelTripOfBooking', 'admin.action.cancel_trip')
             ->linkToCrudAction('cancelTripOfBooking')
             ->displayIf(static fn (Booking $booking): bool => $booking->getStatus() === BookingStatus::Confirmed);
 
@@ -63,14 +63,14 @@ final class BookingCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id');
-        yield AssociationField::new('passenger', 'Passager');
-        yield TextField::new('itinerary', 'Itinéraire')
+        yield AssociationField::new('passenger', 'admin.field.passenger');
+        yield TextField::new('itinerary', 'admin.field.itinerary')
             ->hideOnForm();
-        yield AssociationField::new('trip', 'Trajet')
+        yield AssociationField::new('trip', 'admin.field.trip')
             ->hideOnIndex();
-        yield IntegerField::new('seats', 'Places');
-        yield TextField::new('price', 'Prix / place');
-        yield ChoiceField::new('status', 'Statut')
+        yield IntegerField::new('seats', 'admin.field.seats');
+        yield TextField::new('price', 'admin.field.price');
+        yield ChoiceField::new('status', 'admin.field.status')
             ->hideOnForm()
             ->renderAsBadges();
     }

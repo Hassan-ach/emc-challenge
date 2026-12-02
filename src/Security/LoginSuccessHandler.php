@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\Entity\Admin;
+use App\I18n\Locales;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -27,7 +28,10 @@ final class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         $this->removeTargetPath($request->getSession(), 'main');
 
         if ($token->getUser() instanceof Admin) {
-            return new RedirectResponse($this->urls->generate('admin'));
+            return new RedirectResponse(sprintf(
+                '/admin/%s',
+                $this->localeFromSession($request),
+            ));
         }
 
         $path = $this->path($target);
@@ -50,5 +54,17 @@ final class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         }
 
         return $path;
+    }
+
+    private function localeFromSession(Request $request): string
+    {
+        if ($request->hasSession()) {
+            $stored = $request->getSession()->get('_locale');
+            if (is_string($stored) && Locales::isSupported($stored)) {
+                return $stored;
+            }
+        }
+
+        return Locales::DEFAULT;
     }
 }

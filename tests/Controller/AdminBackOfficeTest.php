@@ -34,10 +34,23 @@ final class AdminBackOfficeTest extends WebTestCase
             ->admin('admin.ui@example.com');
         $client->loginUser($admin);
 
-        $client->request('GET', '/admin');
+        $client->request('GET', '/admin/fr');
         self::assertResponseIsSuccessful();
 
-        $client->request('GET', '/admin?crudControllerFqcn='.urlencode(\App\Controller\Admin\CityCrudController::class));
+        $client->request('GET', '/admin/fr?crudControllerFqcn='.urlencode(\App\Controller\Admin\CityCrudController::class));
         self::assertTrue($client->getResponse()->isSuccessful() || $client->getResponse()->isRedirection());
+    }
+
+    public function testAdminHonoursLocaleInUrl(): void
+    {
+        $client = static::createClient();
+        $admin = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
+            ->admin('admin.locale.ui@example.com');
+        $client->loginUser($admin);
+
+        $client->request('GET', '/admin/en');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Trips');
+        self::assertSelectorTextContains('body', 'Bookings');
     }
 }

@@ -34,8 +34,8 @@ final class CityCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Ville')
-            ->setEntityLabelInPlural('Villes')
+            ->setEntityLabelInSingular('admin.entity.city.singular')
+            ->setEntityLabelInPlural('admin.entity.city.plural')
             ->setPageTitle(Crud::PAGE_INDEX, 'Villes')
             ->setDefaultSort(['name' => 'ASC']);
     }
@@ -43,12 +43,12 @@ final class CityCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id')->onlyOnIndex();
-        yield TextField::new('name', 'Nom');
-        yield TextField::new('region', 'Région')->hideOnIndex();
-        yield TextField::new('latitude', 'Latitude')
+        yield TextField::new('name', 'admin.field.name');
+        yield TextField::new('region', 'admin.field.region')->hideOnIndex();
+        yield TextField::new('latitude', 'admin.field.latitude')
             ->setRequired(false)
             ->setHelp('Laissé vide : géocodage Nominatim à partir du nom.');
-        yield TextField::new('longitude', 'Longitude')
+        yield TextField::new('longitude', 'admin.field.longitude')
             ->setRequired(false);
     }
 

@@ -223,6 +223,62 @@ admin:
     reviews: Avis
     public: Site public
     intro: Villes, paramètres, trajets et réservations (lecture + annulation), avis (suppression uniquement). Toute écriture passe par les services métier.
+    locale:
+        fr: Français
+        en: English
+        ar: العربية
+    entity:
+        trip:
+            singular: Trajet
+            plural: Trajets
+        booking:
+            singular: Réservation
+            plural: Réservations
+        review:
+            singular: Avis
+            plural: Avis
+        city:
+            singular: Ville
+            plural: Villes
+        setting:
+            singular: Paramètres
+            plural: Paramètres
+    field:
+        driver: Conducteur
+        departure: Départ
+        arrival: Arrivée
+        departure_at: Départ (UTC)
+        arrival_at: Arrivée (UTC)
+        seats: Places
+        price_per_seat: Prix / place
+        state: État
+        closed_at: Clôturé le (UTC)
+        passenger: Passager
+        itinerary: Itinéraire
+        trip: Trajet
+        price: Prix / place
+        status: Statut
+        author: Auteur
+        target: Cible
+        booking: Réservation
+        rating: Note
+        comment: Commentaire
+        created_at: Créé le
+        name: Nom
+        region: Région
+        latitude: Latitude
+        longitude: Longitude
+        suggested_price: Prix suggéré / km (MAD)
+        min_price: Plancher / km
+        max_price: Plafond / km
+        time_margin: Marge d’affichage (min)
+        auto_complete: Délai de clôture auto (min)
+    action:
+        cancel_trip: Annuler le trajet
+    trip_state:
+        published: Publié
+        finished: Terminé
+        cancelled: Annulé
 flash:
     booking_confirmed: Réservation confirmée. Le paiement simulé a été enregistré.
     booking_cancelled: Réservation annulée.

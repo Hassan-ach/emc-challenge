@@ -223,6 +223,62 @@ admin:
     reviews: Reviews
     public: Public site
     intro: Cities, settings, trips and bookings (read + cancel), reviews (delete only). Every write goes through domain services.
+    locale:
+        fr: Français
+        en: English
+        ar: العربية
+    entity:
+        trip:
+            singular: Trip
+            plural: Trips
+        booking:
+            singular: Booking
+            plural: Bookings
+        review:
+            singular: Review
+            plural: Reviews
+        city:
+            singular: City
+            plural: Cities
+        setting:
+            singular: Settings
+            plural: Settings
+    field:
+        driver: Driver
+        departure: Departure
+        arrival: Arrival
+        departure_at: Departure (UTC)
+        arrival_at: Arrival (UTC)
+        seats: Seats
+        price_per_seat: Price / seat
+        state: Status
+        closed_at: Closed at (UTC)
+        passenger: Passenger
+        itinerary: Route
+        trip: Trip
+        price: Price / seat
+        status: Status
+        author: Author
+        target: Target
+        booking: Booking
+        rating: Rating
+        comment: Comment
+        created_at: Created at
+        name: Name
+        region: Region
+        latitude: Latitude
+        longitude: Longitude
+        suggested_price: Suggested price / km (MAD)
+        min_price: Floor / km
+        max_price: Cap / km
+        time_margin: Display margin (min)
+        auto_complete: Auto-close delay (min)
+    action:
+        cancel_trip: Cancel trip
+    trip_state:
+        published: Published
+        finished: Finished
+        cancelled: Cancelled
 flash:
     booking_confirmed: Booking confirmed. The simulated payment was recorded.
     booking_cancelled: Booking cancelled.

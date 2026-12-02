@@ -37,8 +37,8 @@ final class ReviewCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Avis')
-            ->setEntityLabelInPlural('Avis')
+            ->setEntityLabelInSingular('admin.entity.review.singular')
+            ->setEntityLabelInPlural('admin.entity.review.plural')
             ->setDefaultSort(['id' => 'DESC']);
     }
 
@@ -52,12 +52,12 @@ final class ReviewCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id');
-        yield AssociationField::new('author', 'Auteur');
-        yield AssociationField::new('target', 'Cible');
-        yield AssociationField::new('booking', 'Réservation');
-        yield IntegerField::new('rating', 'Note');
-        yield TextareaField::new('comment', 'Commentaire')->hideOnIndex();
-        yield DateTimeField::new('createdAt', 'Créé le');
+        yield AssociationField::new('author', 'admin.field.author');
+        yield AssociationField::new('target', 'admin.field.target');
+        yield AssociationField::new('booking', 'admin.field.booking');
+        yield IntegerField::new('rating', 'admin.field.rating');
+        yield TextareaField::new('comment', 'admin.field.comment')->hideOnIndex();
+        yield DateTimeField::new('createdAt', 'admin.field.created_at');
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void

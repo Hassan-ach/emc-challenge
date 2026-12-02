@@ -19,12 +19,17 @@ final class LocaleSubscriber
         }
 
         $request = $event->getRequest();
-        $locale = Locales::DEFAULT;
-        if ($request->hasSession() && $request->hasPreviousSession()) {
-            $stored = $request->getSession()->get('_locale');
-            if (is_string($stored) && Locales::isSupported($stored)) {
-                $locale = $stored;
+        $routeLocale = $request->attributes->get('_locale');
+        if (is_string($routeLocale) && Locales::isSupported($routeLocale)) {
+            $locale = $routeLocale;
+            if ($request->hasSession()) {
+                $request->getSession()->set('_locale', $locale);
             }
+        } elseif ($request->hasSession() && $request->hasPreviousSession()) {
+            $stored = $request->getSession()->get('_locale');
+            $locale = is_string($stored) && Locales::isSupported($stored) ? $stored : Locales::DEFAULT;
+        } else {
+            $locale = Locales::DEFAULT;
         }
 
         $request->setLocale($locale);

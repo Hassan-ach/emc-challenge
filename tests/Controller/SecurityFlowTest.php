@@ -41,7 +41,7 @@ final class SecurityFlowTest extends WebTestCase
 
         $this->submitLogin('admin@example.com', 'admin-pass-123');
 
-        self::assertResponseRedirects('/admin');
+        self::assertResponseRedirects('/admin/fr');
         self::assertStringContainsString('ROLE_ADMIN', implode(',', $this->roles()));
     }
 
@@ -98,7 +98,7 @@ final class SecurityFlowTest extends WebTestCase
 
         $this->submitLogin('admin-target@example.com', 'admin-pass-123');
 
-        self::assertResponseRedirects('/admin');
+        self::assertResponseRedirects('/admin/fr');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
     }

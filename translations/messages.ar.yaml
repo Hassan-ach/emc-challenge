@@ -224,6 +224,62 @@ admin:
     reviews: التقييمات
     public: الموقع العمومي
     intro: مدن، إعدادات، رحلات وحجوزات (قراءة + إلغاء)، تقييمات (حذف فقط). كل كتابة تمر عبر خدمات المجال.
+    locale:
+        fr: Français
+        en: English
+        ar: العربية
+    entity:
+        trip:
+            singular: رحلة
+            plural: رحلات
+        booking:
+            singular: حجز
+            plural: حجوزات
+        review:
+            singular: تقييم
+            plural: تقييمات
+        city:
+            singular: مدينة
+            plural: مدن
+        setting:
+            singular: إعدادات
+            plural: إعدادات
+    field:
+        driver: السائق
+        departure: المغادرة
+        arrival: الوصول
+        departure_at: المغادرة (UTC)
+        arrival_at: الوصول (UTC)
+        seats: المقاعد
+        price_per_seat: السعر / مقعد
+        state: الحالة
+        closed_at: أُغلق في (UTC)
+        passenger: الراكب
+        itinerary: المسار
+        trip: الرحلة
+        price: السعر / مقعد
+        status: الحالة
+        author: الكاتب
+        target: المستهدَف
+        booking: الحجز
+        rating: التقييم
+        comment: التعليق
+        created_at: أُنشئ في
+        name: الاسم
+        region: الجهة
+        latitude: خط العرض
+        longitude: خط الطول
+        suggested_price: السعر المقترح / كم (MAD)
+        min_price: الحد الأدنى / كم
+        max_price: الحد الأقصى / كم
+        time_margin: هامش العرض (د)
+        auto_complete: تأخير الإغلاق التلقائي (د)
+    action:
+        cancel_trip: إلغاء الرحلة
+    trip_state:
+        published: منشور
+        finished: منتهٍ
+        cancelled: ملغى
 flash:
     booking_confirmed: تم تأكيد الحجز. سُجّل الأداء المحاكى.
     booking_cancelled: أُلغي الحجز.
