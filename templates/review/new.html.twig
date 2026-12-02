@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Laisser un avis{% endblock %}
+
+{% block body %}
+<div class="wrap narrow">
+    <section class="panel">
+        <h1>Laisser un avis</h1>
+        <p class="muted">Notez l’autre participant de cette réservation. Un avis par réservation et par auteur.</p>
+        {{ form_start(form, { attr: { class: 'stack' } }) }}
+            {{ form_errors(form) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary" type="submit">Publier l’avis</button>
+        {{ form_end(form) }}
+    </section>
+</div>
+{% endblock %}
