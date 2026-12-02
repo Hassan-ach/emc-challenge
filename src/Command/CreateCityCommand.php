@@ -28,10 +28,10 @@ final class CreateCityCommand extends Command
     {
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Email of an existing administrator')
-            ->addArgument('name', InputArgument::REQUIRED)
-            ->addArgument('latitude', InputArgument::REQUIRED)
-            ->addArgument('longitude', InputArgument::REQUIRED)
-            ->addOption('region', null, InputOption::VALUE_OPTIONAL);
+            ->addArgument('name', InputArgument::REQUIRED, 'City name (normalized)')
+            ->addArgument('latitude', InputArgument::REQUIRED, 'Decimal latitude between -90 and 90')
+            ->addArgument('longitude', InputArgument::REQUIRED, 'Decimal longitude between -180 and 180')
+            ->addOption('region', null, InputOption::VALUE_OPTIONAL, 'Optional region name');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -44,14 +44,17 @@ final class CreateCityCommand extends Command
             return Command::FAILURE;
         }
 
+        $regionOption = $input->getOption('region');
+        $region = is_string($regionOption) && $regionOption !== '' ? $regionOption : null;
+
         try {
             $city = $this->cityService->create(
                 (string) $input->getArgument('name'),
-                $input->getOption('region'),
+                $region,
                 (string) $input->getArgument('latitude'),
                 (string) $input->getArgument('longitude')
             );
-        } catch (\DomainException | \InvalidArgumentException $error) {
+        } catch (\DomainException | \InvalidArgumentException | \Doctrine\DBAL\Exception\UniqueConstraintViolationException $error) {
             $output->writeln('<error>Refused: '.$error->getMessage().'</error>');
 
             return Command::FAILURE;

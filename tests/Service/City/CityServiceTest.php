@@ -92,6 +92,32 @@ final class CityServiceTest extends KernelTestCase
         self::assertSame('180.000000', $pole->getLongitude());
     }
 
+    public function testCreateStripsUnicodeWhitespaceFromTheName(): void
+    {
+        $city = $this->service->create("Marrakech\u{00A0}", null, '31.629472', '-7.981084');
+
+        self::assertSame('Marrakech', $city->getName());
+    }
+
+    public function testCreateCollapsesInteriorWhitespaceInTheName(): void
+    {
+        $city = $this->service->create('sidi   ifni', null, '30.0', '-9.0');
+
+        self::assertSame('Sidi Ifni', $city->getName());
+    }
+
+    public function testCreateRefusesABlankRegion(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->create('Agadir', '   ', '30.427755', '-9.598107');
+    }
+
+    public function testCreateRefusesNonNumericLongitude(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->create('Agadir', null, '30.427755', 'west');
+    }
+
     public function testTheFirstStatementInsideTheTransactionIsTheNameLock(): void
     {
         $collector = self::getContainer()->get('App\Testing\SqlCollectorMiddleware.default');

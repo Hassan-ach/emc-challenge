@@ -55,7 +55,7 @@ final class CityService
 
     private function normalizeName(string $name): string
     {
-        $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
         if ($name === '') {
             throw new \InvalidArgumentException('The city name is required');
         }
@@ -68,7 +68,7 @@ final class CityService
 
     private function requireRegion(string $region): string
     {
-        $region = trim(preg_replace('/\s+/', ' ', $region) ?? '');
+        $region = trim(preg_replace('/\s+/u', ' ', $region) ?? '');
         if ($region === '') {
             throw new \InvalidArgumentException('The region must not be blank');
         }
