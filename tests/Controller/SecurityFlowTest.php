@@ -7,7 +7,7 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class SecurityFlowTest extends WebTestCase
 {
@@ -27,12 +27,12 @@ final class SecurityFlowTest extends WebTestCase
 
     public function testLoginWithCustomerCredentialsAuthenticatesTheUser(): void
     {
-        $user = $this->createUser('passenger@example.com', 'secret-pass-123');
+        $this->createUser('passenger@example.com', 'secret-pass-123');
 
         $this->submitLogin('passenger@example.com', 'secret-pass-123');
 
         self::assertResponseRedirects('/');
-        self::assertStringContainsString('ROLE_USER', implode(',', $this->roles($user->getEmail())));
+        self::assertStringContainsString('ROLE_USER', implode(',', $this->roles()));
     }
 
     public function testLoginWithAdminCredentialsAuthenticatesTheAdmin(): void
@@ -42,7 +42,7 @@ final class SecurityFlowTest extends WebTestCase
         $this->submitLogin('admin@example.com', 'admin-pass-123');
 
         self::assertResponseRedirects('/');
-        self::assertStringContainsString('ROLE_ADMIN', implode(',', $this->roles('admin@example.com')));
+        self::assertStringContainsString('ROLE_ADMIN', implode(',', $this->roles()));
     }
 
     public function testLoginWithWrongPasswordDoesNotAuthenticate(): void
@@ -52,7 +52,7 @@ final class SecurityFlowTest extends WebTestCase
         $this->submitLogin('wrongpass@example.com', 'not-the-password');
 
         self::assertResponseRedirects('/login');
-        self::assertSame([], $this->roles('wrongpass@example.com'));
+        self::assertSame([], $this->roles());
     }
 
     public function testLoginWithUnknownEmailDoesNotAuthenticate(): void
@@ -62,16 +62,44 @@ final class SecurityFlowTest extends WebTestCase
         self::assertResponseRedirects('/login');
     }
 
+    public function testLoginRefusesADeactivatedUser(): void
+    {
+        $this->createUser('inactive@example.com', 'secret-pass-123');
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'inactive@example.com']);
+        $user->setActive(false);
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->submitLogin('inactive@example.com', 'secret-pass-123');
+
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testRepeatedFailedLoginsTriggerThrottling(): void
+    {
+        $this->client->disableReboot();
+        $this->createUser('throttled@example.com', 'secret-pass-123');
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $this->submitLogin('throttled@example.com', 'not-the-password');
+            self::assertResponseRedirects('/login');
+        }
+
+        $this->submitLogin('throttled@example.com', 'secret-pass-123');
+
+        self::assertResponseRedirects('/login');
+        self::assertSame([], $this->roles());
+    }
+
     public function testLogoutEndsTheSession(): void
     {
         $this->createUser('logout@example.com', 'secret-pass-123');
         $this->submitLogin('logout@example.com', 'secret-pass-123');
         self::assertResponseRedirects('/');
-        self::assertStringContainsString('ROLE_USER', implode(',', $this->roles('logout@example.com')));
+        self::assertStringContainsString('ROLE_USER', implode(',', $this->roles()));
 
         $this->client->request('GET', '/logout');
 
-        self::assertSame([], $this->roles('logout@example.com'));
+        self::assertSame([], $this->roles());
     }
 
     private function submitLogin(string $email, string $password): void
@@ -85,19 +113,15 @@ final class SecurityFlowTest extends WebTestCase
         ]);
     }
 
-    private function roles(string $email): array
+    private function roles(): array
     {
-        $session = $this->client->getRequest()->getSession();
-        $stored = $session->get('_security_main');
-        if (!is_string($stored)) {
+        $token = static::getContainer()->get('security.token_storage')->getToken();
+        if ($token === null) {
             return [];
         }
-        $token = unserialize($stored, ['allowed_classes' => true]);
-        if (!$token instanceof TokenInterface) {
-            return [];
-        }
+        $user = $token->getUser();
 
-        return $token->getUser()->getRoles();
+        return $user instanceof UserInterface ? $user->getRoles() : [];
     }
 
     private function createUser(string $email, string $plainPassword): User

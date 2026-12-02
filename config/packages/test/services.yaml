@@ -1,4 +1,4 @@
 services:
-    App\Testing\SqlCollectorMiddleware:
-        public: true
-        tags: ['doctrine.middleware']
+    cache.rate_limiter:
+        class: Symfony\Component\Cache\Adapter\ArrayAdapter
+        arguments: [0, false]

@@ -4,8 +4,7 @@ namespace App\Tests\Command;
 
 use App\Entity\Admin;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Doctrine\ORM\EntityManagerInterface;use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -95,6 +94,28 @@ final class AuthCommandsTest extends KernelTestCase
 
         self::assertSame(1, $output['code']);
         self::assertStringContainsString('already exists', $output['text']);
+    }
+
+    public function testCreateAdminCommandRefusesAnEmailUsedByAUser(): void
+    {
+        $user = new User();
+        $user->setEmail('human@example.com');
+        $user->setFirstName('Amine');
+        $user->setLastName('Berrada');
+        $user->setPassword('x');
+        $this->em->persist($user);
+        $this->em->flush();
+        $this->em->clear();
+
+        $output = $this->runCommand('app:admin:create', [
+            '--email' => 'human@example.com',
+            '--password' => 'long-enough-pass',
+            '--display-name' => 'Ops Team',
+        ]);
+
+        self::assertSame(1, $output['code']);
+        self::assertStringContainsString('already exists', $output['text']);
+        self::assertNull($this->em->getRepository(Admin::class)->findOneBy(['email' => 'human@example.com']));
     }
 
     public function testCreateAdminCommandRefusesAShortPassword(): void

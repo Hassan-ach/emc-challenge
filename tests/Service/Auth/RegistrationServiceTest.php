@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service\Auth;
 
+use App\Entity\Admin;
 use App\Entity\User;
 use App\Service\Auth\RegistrationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -60,6 +61,41 @@ final class RegistrationServiceTest extends KernelTestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage('An account already exists with this email');
         $this->service->register('dup@example.com', 'another-pass-123', 'Other', 'Person');
+    }
+
+    public function testRegisterRejectsAnEmailUsedByAnAdmin(): void
+    {
+        $admin = new Admin();
+        $admin->setEmail('staff@example.com');
+        $admin->setDisplayName('Ops');
+        $admin->setPassword('irrelevant');
+        $this->em->persist($admin);
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('An account already exists with this email');
+        $this->service->register('staff@example.com', 'long-enough-pass', 'Amine', 'Berrada');
+    }
+
+    public function testRegisterRejectsATooLongEmail(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The email is too long');
+        $this->service->register(str_repeat('a', 170).'@example.com', 'long-enough-pass', 'Amine', 'Berrada');
+    }
+
+    public function testRegisterRejectsATooLongFirstName(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->register('longname@example.com', 'long-enough-pass', str_repeat('a', 101), 'Berrada');
+    }
+
+    public function testRegisterRejectsATooLongPassword(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The password is too long');
+        $this->service->register('longpass@example.com', str_repeat('a', 257), 'Amine', 'Berrada');
     }
 
     public function testRegisterRejectsAnInvalidEmail(): void

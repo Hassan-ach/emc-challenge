@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Service\Auth;
 
+use App\Entity\Admin;
 use App\Entity\User;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class RegistrationService
 {
-    private const MIN_PASSWORD_LENGTH = 8;
+    private const MAX_PHONE_LENGTH = 30;
+    private const MAX_PASSWORD_LENGTH = 256;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly AccountCredentialsValidator $validator,
     ) {
     }
 
@@ -25,30 +29,19 @@ final class RegistrationService
         string $lastName,
         ?string $phone = null,
     ): User {
-        $email = strtolower(trim($email));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new \InvalidArgumentException('A valid email is required');
+        $email = $this->validator->normalizeEmail($email);
+        $this->validator->validatePassword($plainPassword);
+        if (strlen($plainPassword) > self::MAX_PASSWORD_LENGTH) {
+            throw new \InvalidArgumentException('The password is too long');
         }
-        if (strlen($plainPassword) < self::MIN_PASSWORD_LENGTH) {
-            throw new \InvalidArgumentException(sprintf(
-                'The password must hold at least %d characters',
-                self::MIN_PASSWORD_LENGTH
-            ));
-        }
-        $firstName = trim($firstName);
-        $lastName = trim($lastName);
-        if ($firstName === '' || $lastName === '') {
-            throw new \InvalidArgumentException('First and last names are required');
-        }
+        $firstName = $this->validator->requireName($firstName, 'first name');
+        $lastName = $this->validator->requireName($lastName, 'last name');
         $phone = $phone === null ? null : trim($phone);
-        if ($phone !== null && mb_strlen($phone) > 30) {
+        if ($phone !== null && mb_strlen($phone) > self::MAX_PHONE_LENGTH) {
             throw new \InvalidArgumentException('The phone number is too long');
         }
 
-        $existing = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
-        if ($existing !== null) {
-            throw new \DomainException('An account already exists with this email');
-        }
+        $this->assertEmailAvailable($email);
 
         $user = new User();
         $user->setEmail($email);
@@ -58,8 +51,23 @@ final class RegistrationService
         $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
 
         $this->em->persist($user);
-        $this->em->flush();
+        try {
+            $this->em->flush();
+        } catch (UniqueConstraintViolationException) {
+            $this->em->detach($user);
+
+            throw new \DomainException('An account already exists with this email');
+        }
 
         return $user;
+    }
+
+    private function assertEmailAvailable(string $email): void
+    {
+        $taken = $this->em->getRepository(User::class)->findOneBy(['email' => $email]) !== null
+            || $this->em->getRepository(Admin::class)->findOneBy(['email' => $email]) !== null;
+        if ($taken) {
+            throw new \DomainException('An account already exists with this email');
+        }
     }
 }
