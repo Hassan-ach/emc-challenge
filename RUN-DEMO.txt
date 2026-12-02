@@ -1,0 +1,95 @@
+COVOITURAGE REGIONAL - QUICK DEMO INSTRUCTIONS
+==============================================
+
+Prerequisites (both systems)
+----------------------------
+- Docker Desktop installed and RUNNING (macOS or Windows), with Docker Compose.
+- Ports 8000 and 3306 free.
+- Git only if you need to download the project.
+
+Download the project (skip if you already have the folder):
+
+    git clone https://github.com/Hassan-ach/emc-challenge.git
+    cd emc-challenge
+
+
+MACOS - one command
+-------------------
+Open Terminal in the project folder and run:
+
+    ./setup.sh
+
+Then open http://localhost:8000 in your browser.
+
+If you get "permission denied", run this once first:
+
+    chmod +x setup.sh
+
+
+WINDOWS - one command (Git Bash or WSL)
+---------------------------------------
+Open Git Bash (or WSL) in the project folder and run:
+
+    ./setup.sh
+
+Then open http://localhost:8000 in your browser.
+
+
+WINDOWS - PowerShell, step by step
+----------------------------------
+Open PowerShell in the project folder and run these lines one by one:
+
+    copy .env.example .env
+    docker compose up -d --build
+    docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction
+    docker compose exec -T app php bin/console doctrine:fixtures:load --no-interaction
+
+Then open http://localhost:8000 in your browser.
+
+The fixtures command loads the demo data. Run it only on a fresh database:
+it replaces existing demo data.
+
+
+DEMO ACCOUNTS
+-------------
+Administrator   admin@covoiturage.local   /   adminpass
+Driver          amine@example.com         /   userpass
+Driver          salma@example.com         /   userpass
+Passenger       sofia@example.com         /   userpass
+Passenger       yassine@example.com       /   userpass
+
+Back office: http://localhost:8000/admin/fr
+Payment is simulated. No real payment is made.
+
+
+RE-RUNNING THE DEMO
+-------------------
+macOS / Git Bash:  ./setup.sh
+PowerShell:        docker compose up -d
+
+The setup script is safe to run again: it skips the demo data if the
+database already contains cities.
+
+
+COMMON PROBLEMS
+---------------
+"required variable is missing a value"  ->  .env is missing.
+    macOS/Git Bash: cp .env.example .env
+    PowerShell:     copy .env.example .env
+
+"port is already allocated"  ->  another program uses port 8000 or 3306.
+    Stop it, or change the port mapping in docker-compose.yml.
+
+"Access denied for user 'covoiturage'"  ->  the database volume has
+different credentials. To reset everything (this DELETES local data):
+    docker compose down -v
+    ./setup.sh          (or the PowerShell steps above)
+
+White page / error 500  ->  clear the cache:
+    docker compose exec -T app php bin/console cache:clear
+
+Maps or geocoding do not load  ->  check your internet connection to
+nominatim.openstreetmap.org and router.project-osrm.org. Without them
+the app shows a locally estimated distance and says so.
+
+Full guide: INSTALL.md
