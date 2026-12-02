@@ -125,6 +125,57 @@ final class TripReadService
 
     public function portionPrice(Trip $trip, int $fromPosition, int $toPosition): string
     {
+        return Cents::toDecimal($this->portionPriceCents($trip, $fromPosition, $toPosition));
+    }
+
+    /**
+     * @return array{
+     *     legCents: array<int, int>,
+     *     stopCount: int,
+     *     seatsOffered: int,
+     *     segmentUsed: list<int>
+     * }
+     */
+    public function bookingPanelData(Trip $trip): array
+    {
+        $legCents = [];
+        $maxPosition = 0;
+        foreach ($trip->getStops() as $stop) {
+            $position = (int) $stop->getPosition();
+            $maxPosition = max($maxPosition, $position);
+            if ($stop->getLegToNextPrice() !== null) {
+                $legCents[$position] = Cents::fromDecimal($stop->getLegToNextPrice());
+            }
+        }
+
+        $stopCount = $maxPosition + 1;
+        $segmentCount = max(0, $stopCount - 1);
+        $segmentUsed = array_fill(0, $segmentCount, 0);
+        foreach ($this->confirmedBookingsFor($trip) as $booking) {
+            $from = (int) $booking->getFromPosition();
+            $to = (int) $booking->getToPosition();
+            $seats = (int) $booking->getSeats();
+            for ($segment = $from; $segment < $to; ++$segment) {
+                if ($segment < $segmentCount) {
+                    $segmentUsed[$segment] += $seats;
+                }
+            }
+        }
+
+        return [
+            'legCents' => $legCents,
+            'stopCount' => $stopCount,
+            'seatsOffered' => (int) $trip->getSeatsOffered(),
+            'segmentUsed' => $segmentUsed,
+        ];
+    }
+
+    private function portionPriceCents(Trip $trip, int $fromPosition, int $toPosition): int
+    {
+        if ($fromPosition >= $toPosition) {
+            return 0;
+        }
+
         $cents = 0;
         foreach ($trip->getStops() as $stop) {
             $position = (int) $stop->getPosition();
@@ -133,7 +184,7 @@ final class TripReadService
             }
         }
 
-        return Cents::toDecimal($cents);
+        return $cents;
     }
 
     /**

@@ -144,6 +144,9 @@ trip:
     book_title: Réserver une portion
     seats_left: "Places disponibles sur la portion sélectionnée :"
     copied_price: "Prix copié à la réservation :"
+    per_seat_on_portion: "Prix par place sur cette portion :"
+    total_to_pay: "Total à payer :"
+    portion_invalid: "L’embarquement doit être avant la descente."
     admin_cannot: Un compte administrateur ne peut pas réserver.
     own_trip: Vous ne pouvez pas réserver votre propre trajet.
     login_to_book: Connectez-vous

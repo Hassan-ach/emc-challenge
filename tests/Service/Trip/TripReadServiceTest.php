@@ -15,6 +15,7 @@ use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
 use App\Service\Trip\TripLifecycleService;
 use App\Service\Trip\TripCreationService;
+use App\Service\Money\Cents;
 use App\Service\Trip\TripReadService;
 use App\Tests\Support\FakeOsrmClient;
 use App\Tests\Support\InMemoryCache;
@@ -120,6 +121,22 @@ final class TripReadServiceTest extends KernelTestCase
         self::assertSame([], $this->service->bookingsOf($passenger));
     }
 
+    public function testBookingPanelDataMatchesPortionPriceAndSeatsAvailable(): void
+    {
+        $driver = $this->user('reads-driver-panel@example.com');
+        $vehicle = $this->vehicle($driver, 'EE-666-EE', 4);
+        $trip = $this->createTrip($driver, $vehicle, '2026-12-10 08:00:00', 'panel', null, 2);
+        $rider = $this->user('reads-rider-panel@example.com');
+        $now = new \DateTimeImmutable('2026-12-01 12:00:00', new \DateTimeZone('UTC'));
+        $this->bookingService->book($rider, $trip, 0, 1, 1, $now);
+
+        $panel = $this->service->bookingPanelData($trip);
+
+        self::assertSame($this->service->portionPrice($trip, 0, 1), Cents::toDecimal($this->panelPortionCents($panel, 0, 1)));
+        self::assertSame($this->service->seatsAvailable($trip, 0, 1), $this->panelSeatsAvailable($panel, 0, 1));
+        self::assertSame(1, $this->service->seatsAvailable($trip, 0, 1));
+    }
+
     public function testListsTheConfirmedBookingsOfATripWithTheirPassengers(): void
     {
         $driver = $this->user('reads-driver5@example.com');
@@ -140,6 +157,38 @@ final class TripReadServiceTest extends KernelTestCase
         self::assertSame(1, $bookings[1]->getFromPosition());
     }
 
+    /**
+     * @param array{legCents: array<int, int>, stopCount: int, seatsOffered: int, segmentUsed: list<int>} $panel
+     */
+    private function panelPortionCents(array $panel, int $from, int $to): int
+    {
+        if ($from >= $to) {
+            return 0;
+        }
+        $cents = 0;
+        for ($position = $from; $position < $to; ++$position) {
+            $cents += $panel['legCents'][$position] ?? 0;
+        }
+
+        return $cents;
+    }
+
+    /**
+     * @param array{legCents: array<int, int>, stopCount: int, seatsOffered: int, segmentUsed: list<int>} $panel
+     */
+    private function panelSeatsAvailable(array $panel, int $from, int $to): int
+    {
+        if ($from >= $to) {
+            return 0;
+        }
+        $peak = 0;
+        for ($segment = $from; $segment < $to; ++$segment) {
+            $peak = max($peak, $panel['segmentUsed'][$segment] ?? 0);
+        }
+
+        return max(0, $panel['seatsOffered'] - $peak);
+    }
+
     private function seedSettings(): void
     {
         if ($this->em->find(PlatformSetting::class, 1) === null) {
@@ -148,8 +197,14 @@ final class TripReadServiceTest extends KernelTestCase
         }
     }
 
-    private function createTrip(User $driver, Vehicle $vehicle, string $departureAt, string $seed, ?string $intermediate = null): Trip
-    {
+    private function createTrip(
+        User $driver,
+        Vehicle $vehicle,
+        string $departureAt,
+        string $seed,
+        ?string $intermediate = null,
+        int $seatsOffered = 1,
+    ): Trip {
         return $this->creation->create(
             driver: $driver,
             vehicle: $vehicle,
@@ -158,7 +213,7 @@ final class TripReadServiceTest extends KernelTestCase
             intermediateCities: $intermediate === null ? [] : [$this->city($intermediate)],
             departureAt: new \DateTimeImmutable($departureAt, new \DateTimeZone('UTC')),
             arrivalAt: (new \DateTimeImmutable($departureAt, new \DateTimeZone('UTC')))->modify('+3 hours'),
-            seatsOffered: 1,
+            seatsOffered: $seatsOffered,
             pricePerSeat: '120.00'
         );
     }

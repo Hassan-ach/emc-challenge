@@ -380,6 +380,25 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); margin: 0 0 0.75rem; line-height: 
     line-height: 1.2;
 }
 
+.booking-quote {
+    margin: 0.4rem 0 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.booking-total {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.booking-total strong {
+    color: var(--brand);
+    font-family: var(--display);
+}
+
 .flash {
     padding: 0.75rem 1rem;
     border-radius: 12px;

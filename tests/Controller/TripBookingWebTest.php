@@ -44,6 +44,9 @@ final class TripBookingWebTest extends WebTestCase
         self::assertSelectorExists('[data-qty-minus]');
         self::assertSelectorExists('[data-qty-plus]');
         self::assertSelectorNotExists('.compact-stops');
+        self::assertSelectorExists('[data-booking-panel]');
+        self::assertSelectorExists('[data-booking-total-price]');
+        self::assertSelectorExists('[data-booking-unit-price]');
     }
 
     public function testPassengerCanBookThroughTheBookingService(): void

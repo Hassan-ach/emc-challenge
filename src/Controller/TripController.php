@@ -12,6 +12,7 @@ use App\Form\BookingType;
 use App\Form\Data\BookingData;
 use App\Security\Voter\TripVoter;
 use App\Service\Booking\BookingService;
+use App\Service\Money\Cents;
 use App\Service\Review\ReviewService;
 use App\Service\Trip\TripReadService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,6 +46,8 @@ final class TripController extends AbstractController
         $bookingData->fromPosition = $from;
         $bookingData->toPosition = $to;
         $seatsAvailable = $reads->seatsAvailable($trip, $from, $to);
+        $portionPrice = $reads->portionPrice($trip, $from, $to);
+        $bookingTotalPrice = Cents::toDecimal(Cents::fromDecimal($portionPrice) * max(1, $bookingData->seats));
         $bookingForm = $this->createForm(BookingType::class, $bookingData, [
             'action' => $this->generateUrl('app_trip_book', ['id' => $trip->getId()]),
             'stop_choices' => $this->stopChoices($stops),
@@ -73,7 +76,9 @@ final class TripController extends AbstractController
             'mapStops' => $mapStops,
             'bookingForm' => $bookingForm,
             'seatsAvailable' => $seatsAvailable,
-            'portionPrice' => $reads->portionPrice($trip, $from, $to),
+            'portionPrice' => $portionPrice,
+            'bookingTotalPrice' => $bookingTotalPrice,
+            'bookingPanel' => $reads->bookingPanelData($trip),
             'fromPosition' => $from,
             'toPosition' => $to,
             'driverRating' => $trip->getDriver() !== null ? $reviews->ratingFor($trip->getDriver()) : null,

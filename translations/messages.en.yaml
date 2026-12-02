@@ -144,6 +144,9 @@ trip:
     book_title: Book a portion
     seats_left: "Seats left on the selected portion:"
     copied_price: "Price copied at booking:"
+    per_seat_on_portion: "Price per seat on this portion:"
+    total_to_pay: "Total to pay:"
+    portion_invalid: "Boarding must come before drop-off."
     admin_cannot: An administrator account cannot book.
     own_trip: You cannot book your own trip.
     login_to_book: Sign in

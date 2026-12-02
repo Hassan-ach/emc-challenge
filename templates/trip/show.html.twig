@@ -45,8 +45,10 @@
 
     <aside class="panel">
         <h2>{{ 'trip.book_title'|trans }}</h2>
-        <p class="muted">{{ 'trip.seats_left'|trans }} <strong>{{ seatsAvailable }}</strong></p>
-        <p>{{ 'trip.copied_price'|trans }} <strong>{{ portionPrice|mad }}</strong> {{ 'trip.per_seat'|trans }}</p>
+        {% if not (canBook and not hasOverlappingBooking) %}
+            <p class="muted">{{ 'trip.seats_left'|trans }} <strong>{{ seatsAvailable }}</strong></p>
+            <p>{{ 'trip.copied_price'|trans }} <strong>{{ portionPrice|mad }}</strong> {{ 'trip.per_seat'|trans }}</p>
+        {% endif %}
 
         {% if isAdmin %}
             <p class="flash flash-bad">{{ 'trip.admin_cannot'|trans }}</p>
@@ -60,11 +62,22 @@
         {% endif %}
 
         {% if canBook and not hasOverlappingBooking %}
-            {{ form_start(bookingForm, { attr: { class: 'stack booking-form' } }) }}
+            {{ form_start(bookingForm, {
+                attr: {
+                    class: 'stack booking-form',
+                    'data-booking-panel': bookingPanel|json_encode,
+                },
+            }) }}
                 {{ form_row(bookingForm.fromPosition) }}
                 {{ form_row(bookingForm.toPosition) }}
                 {{ form_row(bookingForm.seats) }}
-                <button class="btn btn-primary" type="submit">{{ 'trip.pay'|trans }}</button>
+                <div class="booking-quote" aria-live="polite">
+                    <p class="muted">{{ 'trip.seats_left'|trans }} <strong data-booking-seats-left>{{ seatsAvailable }}</strong></p>
+                    <p>{{ 'trip.per_seat_on_portion'|trans }} <strong data-booking-unit-price>{{ portionPrice|mad }}</strong></p>
+                    <p class="booking-total">{{ 'trip.total_to_pay'|trans }} <strong data-booking-total-price>{{ bookingTotalPrice|mad }}</strong></p>
+                    <p class="field-errors" data-booking-portion-error hidden>{{ 'trip.portion_invalid'|trans }}</p>
+                </div>
+                <button class="btn btn-primary" type="submit" data-booking-submit>{{ 'trip.pay'|trans }}</button>
             {{ form_end(bookingForm) }}
             <p class="muted">{{ 'trip.simulated'|trans }}</p>
         {% endif %}

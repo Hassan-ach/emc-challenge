@@ -196,21 +196,120 @@
         });
     }
 
+    function formatMad(cents) {
+        const locale =
+            document.documentElement.lang === 'ar'
+                ? 'ar-MA'
+                : document.documentElement.lang === 'en'
+                  ? 'en-US'
+                  : 'fr-FR';
+        const amount = cents / 100;
+        return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount) + ' MAD';
+    }
+
     function initQtySteppers() {
         document.querySelectorAll('[data-qty-stepper]').forEach((root) => {
             const input = root.querySelector('input');
             if (!input) {
                 return;
             }
-            const min = Number(root.dataset.qtyMin || 1);
-            const max = Number(root.dataset.qtyMax || 4);
+            const readBounds = () => ({
+                min: Number(root.dataset.qtyMin || 1),
+                max: Number(root.dataset.qtyMax || 4),
+            });
             const apply = (delta) => {
-                const current = Number(input.value || min);
-                const next = Math.min(max, Math.max(min, current + delta));
+                const bounds = readBounds();
+                const current = Number(input.value || bounds.min);
+                const next = Math.min(bounds.max, Math.max(bounds.min, current + delta));
                 input.value = String(next);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
             };
             root.querySelector('[data-qty-minus]')?.addEventListener('click', () => apply(-1));
             root.querySelector('[data-qty-plus]')?.addEventListener('click', () => apply(1));
+        });
+    }
+
+    function portionPriceCents(panel, from, to) {
+        if (from >= to) {
+            return 0;
+        }
+        let total = 0;
+        for (let position = from; position < to; position += 1) {
+            total += Number(panel.legCents[position] || 0);
+        }
+        return total;
+    }
+
+    function seatsAvailable(panel, from, to) {
+        if (from >= to) {
+            return 0;
+        }
+        let peak = 0;
+        for (let segment = from; segment < to; segment += 1) {
+            const used = Number(panel.segmentUsed[segment] || 0);
+            peak = Math.max(peak, used);
+        }
+        return Math.max(0, panel.seatsOffered - peak);
+    }
+
+    function initBookingQuotes() {
+        document.querySelectorAll('[data-booking-panel]').forEach((form) => {
+            const panel = parseJson(form.getAttribute('data-booking-panel'));
+            if (!panel) {
+                return;
+            }
+            const fromSelect = form.querySelector('[name$="[fromPosition]"]');
+            const toSelect = form.querySelector('[name$="[toPosition]"]');
+            const seatsInput = form.querySelector('[name$="[seats]"]');
+            const seatsLeftEl = form.querySelector('[data-booking-seats-left]');
+            const unitPriceEl = form.querySelector('[data-booking-unit-price]');
+            const totalPriceEl = form.querySelector('[data-booking-total-price]');
+            const portionErrorEl = form.querySelector('[data-booking-portion-error]');
+            const submitButton = form.querySelector('[data-booking-submit]');
+            const stepper = form.querySelector('[data-qty-stepper]');
+            if (!fromSelect || !toSelect || !seatsInput) {
+                return;
+            }
+
+            const refresh = () => {
+                const from = Number(fromSelect.value);
+                const to = Number(toSelect.value);
+                const portionValid = from < to;
+                const unitCents = portionPriceCents(panel, from, to);
+                const available = seatsAvailable(panel, from, to);
+                const maxSeats = Math.min(4, Math.max(1, available || 1));
+                let seats = Number(seatsInput.value || 1);
+                if (stepper) {
+                    stepper.dataset.qtyMax = String(maxSeats);
+                    if (available === 0) {
+                        stepper.dataset.qtyMax = '1';
+                    }
+                }
+                seats = Math.min(maxSeats, Math.max(1, seats));
+                seatsInput.value = String(seats);
+                seatsInput.max = String(maxSeats);
+
+                if (seatsLeftEl) {
+                    seatsLeftEl.textContent = String(available);
+                }
+                if (unitPriceEl) {
+                    unitPriceEl.textContent = portionValid ? formatMad(unitCents) : '—';
+                }
+                if (totalPriceEl) {
+                    totalPriceEl.textContent = portionValid && available > 0 ? formatMad(unitCents * seats) : '—';
+                }
+                if (portionErrorEl) {
+                    portionErrorEl.hidden = portionValid;
+                }
+                if (submitButton) {
+                    submitButton.disabled = !portionValid || available < 1;
+                }
+            };
+
+            fromSelect.addEventListener('change', refresh);
+            toSelect.addEventListener('change', refresh);
+            seatsInput.addEventListener('input', refresh);
+            refresh();
         });
     }
 
@@ -219,6 +318,7 @@
         initPreview();
         initFlashes();
         initQtySteppers();
+        initBookingQuotes();
     }
 
     if (document.readyState === 'loading') {

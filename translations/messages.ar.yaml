@@ -144,6 +144,9 @@ trip:
     book_title: احجز جزءاً
     seats_left: "المقاعد المتاحة على الجزء المحدد:"
     copied_price: "السعر المنسوخ عند الحجز:"
+    per_seat_on_portion: "السعر لكل مقعد على هذا الجزء:"
+    total_to_pay: "المجموع للدفع:"
+    portion_invalid: "يجب أن يسبق الركوب النزول."
     admin_cannot: لا يمكن لحساب إداري أن يحجز.
     own_trip: لا يمكنك حجز رحلتك الخاصة.
     login_to_book: سجّل الدخول
