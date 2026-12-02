@@ -8,6 +8,7 @@ use App\Entity\Booking;
 use App\Entity\City;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
+use App\Entity\TripAdminLifecycle;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Service\Routing\RoutePlan;
@@ -141,6 +142,23 @@ class TripLifecycleServiceTest extends KernelTestCase
         $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
 
         self::assertFalse($this->service->isCompleted($this->trip, new \DateTimeImmutable('2026-12-04 00:00:00', new \DateTimeZone('UTC'))));
+    }
+
+    public function testAdminLifecycleMatchesCompletionAndCancellation(): void
+    {
+        $afterGrace = new \DateTimeImmutable('2026-12-03 16:00:00', new \DateTimeZone('UTC'));
+
+        self::assertSame(TripAdminLifecycle::Published, $this->service->adminLifecycle(
+            $this->trip,
+            new \DateTimeImmutable('2026-12-03 12:00:00', new \DateTimeZone('UTC'))
+        ));
+        self::assertSame(TripAdminLifecycle::Finished, $this->service->adminLifecycle($this->trip, $afterGrace));
+
+        $this->service->complete($this->trip, $this->driver, new \DateTimeImmutable('2026-12-03 15:00:00', new \DateTimeZone('UTC')));
+        self::assertSame(TripAdminLifecycle::Finished, $this->service->adminLifecycle($this->trip));
+
+        $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        self::assertSame(TripAdminLifecycle::Cancelled, $this->service->adminLifecycle($this->trip, $afterGrace));
     }
 
     public function testATripWithABookingIsImmutable(): void

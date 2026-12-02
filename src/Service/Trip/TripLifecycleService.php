@@ -8,6 +8,7 @@ use App\Entity\Booking;
 use App\Entity\BookingStatus;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
+use App\Entity\TripAdminLifecycle;
 use App\Entity\TripStatus;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -54,6 +55,18 @@ final class TripLifecycleService
         ));
 
         return $now->setTimezone(new \DateTimeZone('UTC')) >= $graceEnd;
+    }
+
+    public function adminLifecycle(Trip $trip, ?\DateTimeImmutable $now = null): TripAdminLifecycle
+    {
+        if ($trip->getStatus() === TripStatus::Cancelled) {
+            return TripAdminLifecycle::Cancelled;
+        }
+        if ($this->isCompleted($trip, $now)) {
+            return TripAdminLifecycle::Finished;
+        }
+
+        return TripAdminLifecycle::Published;
     }
 
     public function assertEditable(Trip $trip): void
