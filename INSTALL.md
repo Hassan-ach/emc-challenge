@@ -2,16 +2,30 @@
 
 ## Prérequis
 
-- Docker Engine avec le plugin Compose (ou Docker Desktop), Git.
+- Docker Engine avec le plugin Compose (ou Docker Desktop sur macOS et Windows), Git.
 - Les ports **8000** (application) et **3306** (MySQL) libres sur la machine.
-- Linux, macOS ou Windows via WSL / Git Bash pour lancer le script shell.
+- Sur Windows, les commandes ci-dessous fonctionnent depuis **PowerShell** ; si vous avez
+  **Git Bash** ou **WSL**, vous pouvez utiliser directement le script `./setup.sh` comme sur macOS.
 
-## Installation en une commande
+## Téléchargement du projet
 
 ```sh
 git clone https://github.com/Hassan-ach/emc-challenge.git
 cd emc-challenge
+```
+
+## Installation en une commande — macOS, Linux, Windows Git Bash / WSL
+
+Ouvrez un terminal dans le dossier du projet et lancez :
+
+```sh
 ./setup.sh
+```
+
+Si vous obtenez `permission denied`, rendez le script exécutable une fois :
+
+```sh
+chmod +x setup.sh
 ```
 
 `setup.sh` effectue, dans l'ordre :
@@ -23,7 +37,26 @@ cd emc-challenge
 5. charge les fixtures **uniquement si la base est vide** (comptage des villes), afin de ne jamais écraser des données existantes ;
 6. affiche les adresses et les comptes de démonstration.
 
-Un Second lancement de `./setup.sh` est sans danger : les migrations sont idempotentes et les fixtures sont ignorées dès que des villes existent.
+Un second lancement de `./setup.sh` est sans danger : les migrations sont idempotentes et les fixtures sont ignorées dès que des villes existent.
+
+## Installation depuis PowerShell (Windows)
+
+Ouvrez PowerShell dans le dossier du projet et exécutez ces lignes une par une :
+
+```powershell
+copy .env.example .env
+docker compose up -d --build
+docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec -T app php bin/console doctrine:fixtures:load --no-interaction
+```
+
+La dernière commande charge les données de démonstration : ne l'exécutez que sur une base neuve, car elle remplace les données existantes.
+
+Pour relancer la démo sans réinitialiser la base :
+
+```powershell
+docker compose up -d
+```
 
 ## Accès
 
@@ -45,19 +78,6 @@ Un Second lancement de `./setup.sh` est sans danger : les migrations sont idempo
 
 Les mots de passe ci-dessus sont ceux des comptes de démonstration créés par les fixtures. Le paiement est simulé : aucun vrai paiement n'est effectué.
 
-## Étapes manuelles (alternative)
-
-Si vous préférez ne pas utiliser le script :
-
-```sh
-cp .env.example .env
-docker compose up -d --build
-docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction
-docker compose exec -T app php bin/console doctrine:fixtures:load --no-interaction
-```
-
-La dernière commande **écrase** les données de démonstration : ne l'exécutez que sur une base neuve.
-
 ## Vérification
 
 ```sh
@@ -73,9 +93,10 @@ La suite contient 253 tests (717 assertions), dont une course réelle entre deux
 
 | Symptôme | Cause probable | Correction |
 |---|---|---|
-| `required variable is missing a value` au lancement | `.env` absent | `cp .env.example .env`, puis relancer `./setup.sh` |
+| `required variable is missing a value` au lancement | `.env` absent | `cp .env.example .env` (macOS/Linux/Git Bash) ou `copy .env.example .env` (PowerShell), puis relancer l'installation |
+| `permission denied` sur `./setup.sh` | Script non exécutable | `chmod +x setup.sh` |
 | Port 8000 ou 3306 déjà occupé | Un autre service local | Arrêter ce service ou modifier le mapping dans `docker-compose.yml` |
-| `Access denied for user 'covoiturage'` | `.env` modifié sans recréer le volume MySQL | `docker compose down -v`, puis `./setup.sh` (efface la base locale) |
+| `Access denied for user 'covoiturage'` | `.env` modifié sans recréer le volume MySQL | `docker compose down -v`, puis relancer l'installation (efface la base locale) |
 | Migration déjà appliquée | Base existante | Normal : `doctrine:migrations:migrate` ne refait rien |
 | Fixtures non chargées | Base non vide | Normal : le script ne charge les fixtures que sur une base vierge |
 | Page blanche ou erreur 500 | Cache Twig/Container périmé | `docker compose exec -T app php bin/console cache:clear` |

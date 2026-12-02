@@ -57,9 +57,8 @@ cd emc-challenge
 
 Puis ouvrir http://localhost:8000 et http://localhost:8000/admin/fr. Le script crée `.env`,
 démarre les conteneurs, applique les migrations et charge les fixtures sur une base vierge.
-
-Un aide-mémoire en texte brut pour macOS et Windows est disponible dans
-[`RUN-DEMO.txt`](RUN-DEMO.txt).
+Les instructions pour macOS, Windows PowerShell et Windows Git Bash/WSL sont dans
+[`INSTALL.md`](INSTALL.md).
 
 ## Tests et qualité
 
