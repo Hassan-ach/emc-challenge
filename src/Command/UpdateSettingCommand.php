@@ -45,15 +45,33 @@ final class UpdateSettingCommand extends Command
             return Command::FAILURE;
         }
 
+        foreach (['suggested', 'min', 'max'] as $name) {
+            if ($input->getOption($name) === null) {
+                $output->writeln('<error>The --'.$name.' option is required</error>');
+
+                return Command::FAILURE;
+            }
+        }
+        $minutes = [];
+        foreach (['time-margin', 'auto-complete-after'] as $name) {
+            $value = $input->getOption($name);
+            if ($value === null || !ctype_digit((string) $value)) {
+                $output->writeln('<error>The --'.$name.' option must be a whole number of minutes</error>');
+
+                return Command::FAILURE;
+            }
+            $minutes[$name] = (int) $value;
+        }
+
         try {
             $setting = $this->settingsService->update(
                 (string) $input->getOption('suggested'),
                 (string) $input->getOption('min'),
                 (string) $input->getOption('max'),
-                (int) $input->getOption('time-margin'),
-                (int) $input->getOption('auto-complete-after')
+                $minutes['time-margin'],
+                $minutes['auto-complete-after']
             );
-        } catch (\DomainException | \InvalidArgumentException $error) {
+        } catch (\DomainException | \InvalidArgumentException | \RuntimeException $error) {
             $output->writeln('<error>Refused: '.$error->getMessage().'</error>');
 
             return Command::FAILURE;

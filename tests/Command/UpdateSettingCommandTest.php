@@ -19,7 +19,6 @@ final class UpdateSettingCommandTest extends KernelTestCase
     {
         self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->em->getConnection()->beginTransaction();
         if ($this->em->find(PlatformSetting::class, 1) === null) {
             $this->em->persist(PlatformSetting::defaults());
             $this->em->flush();
@@ -29,7 +28,6 @@ final class UpdateSettingCommandTest extends KernelTestCase
 
     protected function tearDown(): void
     {
-        $this->em->getConnection()->rollBack();
         self::ensureKernelShutdown();
     }
 
