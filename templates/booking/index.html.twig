@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <h1>Mes réservations</h1>
+    {% if bookings is empty %}
+        <p class="muted">Aucune réservation confirmée pour le moment.</p>
+    {% else %}
+        <ul class="result-list">
+            {% for booking in bookings %}
+                {% set trip = booking.trip %}
+                {% set preview = previews[booking.id] %}
+                <li class="result-card">
+                    <div>
+                        <p class="result-cities">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
+                        <p class="muted">
+                            Portion {{ booking.fromPosition }} → {{ booking.toPosition }}
+                            · {{ booking.seats }} place{{ booking.seats > 1 ? 's' : '' }}
+                            · {{ booking.price|mad }} / place
+                        </p>
+                        <p class="muted">{{ preview.label }} — remboursement estimé : {{ preview.amount|mad }} ({{ preview.percent }} %)</p>
+                        {% if lifecycle.isCompleted(trip) and booking.id not in reviewedIds %}
+                            <p><a class="btn btn-small" href="{{ path('app_review_new', { id: booking.id }) }}">Laisser un avis</a></p>
+                        {% endif %}
+                    </div>
+                    <form method="post" action="{{ path('app_booking_cancel', { id: booking.id }) }}" onsubmit="return confirm('Annuler cette réservation ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cancel_booking_' ~ booking.id) }}">
+                        <button class="btn btn-danger" type="submit">Annuler</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}
