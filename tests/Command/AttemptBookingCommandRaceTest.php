@@ -14,10 +14,12 @@ use App\Service\Routing\TripPreviewService;
 use App\Service\Trip\TripCreationService;
 use App\Tests\Support\FakeOsrmClient;
 use App\Tests\Support\InMemoryCache;
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Process\Process;
 
+#[SkipDatabaseRollback]
 class AttemptBookingCommandRaceTest extends KernelTestCase
 {
     private EntityManagerInterface $em;
