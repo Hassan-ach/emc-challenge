@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Service\Trip\TripStopNames;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -179,5 +180,10 @@ class Booking
     public function getPayment(): ?Payment
     {
         return $this->payment;
+    }
+
+    public function getItinerary(): string
+    {
+        return TripStopNames::formatBookingRoute($this);
     }
 }

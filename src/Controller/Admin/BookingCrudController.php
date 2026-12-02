@@ -8,7 +8,7 @@ use App\Entity\Admin;
 use App\Entity\Booking;
 use App\Entity\BookingStatus;
 use App\Service\Booking\CancellationService;
-use App\Service\Trip\TripStopNames;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -17,6 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
@@ -62,27 +63,16 @@ final class BookingCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id');
-        yield AssociationField::new('trip', 'Trajet');
         yield AssociationField::new('passenger', 'Passager');
         yield TextField::new('itinerary', 'Itinéraire')
-            ->hideOnForm()
-            ->formatValue(static function ($value, Booking $booking): string {
-                $trip = $booking->getTrip();
-                if ($trip === null) {
-                    return '—';
-                }
-
-                return TripStopNames::formatRoute(
-                    $trip,
-                    (int) $booking->getFromPosition(),
-                    (int) $booking->getToPosition()
-                );
-            });
+            ->hideOnForm();
+        yield AssociationField::new('trip', 'Trajet')
+            ->hideOnIndex();
         yield IntegerField::new('seats', 'Places');
         yield TextField::new('price', 'Prix / place');
-        yield TextField::new('status', 'Statut')->formatValue(
-            static fn ($value, Booking $booking): string => $booking->getStatus()->value
-        );
+        yield ChoiceField::new('status', 'Statut')
+            ->hideOnForm()
+            ->renderAsBadges();
     }
 
     public function persistEntity(\Doctrine\ORM\EntityManagerInterface $entityManager, $entityInstance): void
@@ -100,6 +90,7 @@ final class BookingCrudController extends AbstractCrudController
         throw new \DomainException('Bookings cannot be deleted from the back-office');
     }
 
+    #[AdminRoute]
     public function cancelTripOfBooking(AdminContext $context, AdminUrlGenerator $adminUrlGenerator): Response
     {
         $booking = $context->getEntity()->getInstance();
