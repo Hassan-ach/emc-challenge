@@ -12,6 +12,7 @@ use App\Entity\Vehicle;
 use App\Service\Routing\OsrmClientInterface;
 use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
+use App\Service\Trip\TripLifecycleService;
 use App\Service\Trip\PriceDistribution;
 use App\Service\Trip\TripCreationService;
 use App\Tests\Support\FakeOsrmClient;
@@ -53,7 +54,7 @@ class TripCreationServiceTest extends KernelTestCase
             new InMemoryCache()
         );
 
-        return new TripCreationService($preview, $this->em);
+        return new TripCreationService($preview, $this->em, new TripLifecycleService($this->em));
     }
 
     public function testCreatesTripWithInterpolatedStopsAndExactPriceDistribution(): void
@@ -175,18 +176,18 @@ class TripCreationServiceTest extends KernelTestCase
         );
 
         $passenger = $this->user('edition-passenger@example.com');
-        $booking = new \App\Entity\Booking();
-        $booking->setTrip($trip);
-        $booking->setPassenger($passenger);
-        $booking->setFromPosition(0);
-        $booking->setToPosition(1);
-        $booking->setSeats(1);
-        $booking->setPrice($trip->getPricePerSeat());
-        $this->em->persist($booking);
-        $this->em->flush();
+        $bookingService = self::getContainer()->get(\App\Service\Booking\BookingService::class);
+        $bookingService->book(
+            passenger: $passenger,
+            trip: $trip,
+            fromPosition: 0,
+            toPosition: 1,
+            seats: 1,
+            now: new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'))
+        );
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('A trip with at least one reservation is immutable');
+        $this->expectExceptionMessage('A trip with a confirmed reservation is immutable');
         $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
             trip: $trip,
             actor: $driver,
@@ -233,7 +234,7 @@ class TripCreationServiceTest extends KernelTestCase
         );
     }
 
-    public function testEditRefusesACancelledTrip(): void
+    public function testEditAllowsACancelledTripWithoutBookings(): void
     {
         [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
         $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
@@ -248,11 +249,47 @@ class TripCreationServiceTest extends KernelTestCase
             seatsOffered: 1,
             pricePerSeat: '120.00'
         );
-        $trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        $cancellation = new \App\Service\Booking\CancellationService($this->em);
+        $cancellation->cancelTrip($trip, $driver);
+
+        $edited = $this->serviceWith(new RoutePlan(100_000, [100_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-05 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-05 10:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '100.00'
+        );
+
+        self::assertSame(100.0, (float) $edited->getTotalKm());
+        self::assertSame('2026-12-05 08:00:00', $edited->getDepartureAt()->format('Y-m-d H:i:s'));
+        self::assertSame(\App\Entity\TripStatus::Cancelled, $edited->getStatus());
+    }
+
+    public function testEditRefusesACompletedTrip(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+        $trip->setCompletedAt(new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')));
         $this->em->flush();
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('A cancelled trip is republished, not edited');
+        $this->expectExceptionMessage('A completed trip cannot be edited');
         $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
             trip: $trip,
             actor: $driver,
@@ -265,6 +302,219 @@ class TripCreationServiceTest extends KernelTestCase
             seatsOffered: 1,
             pricePerSeat: '120.00'
         );
+    }
+
+    public function testEditRevalidatesThePriceCorridor(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '200.00'
+        );
+
+        $setting = $this->em->find(\App\Entity\PlatformSetting::class, 1);
+        $setting->setMinPricePerKm('1.50');
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Price outside the allowed corridor');
+        $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-04 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '200.00'
+        );
+    }
+
+    public function testEditRefusesAVehicleOwnedBySomeoneElse(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        $otherVehicle = $this->vehicle($this->user('other-owner@example.com'), 'ZZ-999-ZZ', 5);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The vehicle must belong to the driver');
+        $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $otherVehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-04 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+    }
+
+    public function testEditRefusesArrivalBeforeDeparture(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Arrival must be after departure');
+        $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-04 11:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+    }
+
+    public function testEditFlagsTheDistanceEstimatedWhenOsrmIsUnavailable(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        $edited = $this->serviceWith(null)->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-04 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        self::assertTrue($edited->isDistanceEstimated());
+    }
+
+    public function testCancelEditRepublishCycleChangesTheAttributes(): void
+    {
+        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        $passenger = $this->user('cycle-passenger@example.com');
+        $bookingService = self::getContainer()->get(\App\Service\Booking\BookingService::class);
+        $booking = $bookingService->book($passenger, $trip, 0, 1, 1, new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC')));
+
+        $cancellation = new \App\Service\Booking\CancellationService($this->em);
+        $cancellation->cancelTrip($trip, $driver);
+
+        $edited = $this->serviceWith(new RoutePlan(100_000, [100_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-05 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-05 10:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '100.00'
+        );
+
+        $lifecycle = new \App\Service\Trip\TripLifecycleService($this->em);
+        $lifecycle->republish($edited, $driver);
+
+        self::assertSame(\App\Entity\TripStatus::Published, $edited->getStatus());
+        self::assertSame('2026-12-05 08:00:00', $edited->getDepartureAt()->format('Y-m-d H:i:s'));
+        self::assertSame(\App\Entity\BookingStatus::Cancelled, $booking->getStatus());
+    }
+
+    public function testEditHoldsTheTripRowLockBeforeItsFirstStatement(): void
+    {        [$driver, $vehicle, $marrakech, , $agadir] = $this->fixtures();
+        $service = $this->serviceWith(new RoutePlan(200_000, [200_000], null, false));
+        $trip = $service->create(
+            driver: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-03 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-03 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        $collector = self::getContainer()->get('App\Testing\SqlCollectorMiddleware.default');
+        $collector->reset();
+
+        $this->serviceWith(new RoutePlan(200_000, [200_000], null, false))->edit(
+            trip: $trip,
+            actor: $driver,
+            vehicle: $vehicle,
+            departureCity: $marrakech,
+            arrivalCity: $agadir,
+            intermediateCities: [],
+            departureAt: new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC')),
+            arrivalAt: new \DateTimeImmutable('2026-12-04 11:00:00', new \DateTimeZone('UTC')),
+            seatsOffered: 1,
+            pricePerSeat: '120.00'
+        );
+
+        self::assertStringContainsString('FOR UPDATE', $collector->statements[0]);
+        self::assertStringContainsString('FROM trip', $collector->statements[0]);
     }
 
     public function testPriceOutsideCorridorIsRefusedWithConcreteRange(): void

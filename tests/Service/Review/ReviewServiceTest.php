@@ -46,8 +46,9 @@ final class ReviewServiceTest extends KernelTestCase
                 new FakeOsrmClient(new RoutePlan(200_000, [200_000], null, false)),
                 new InMemoryCache()
             ),
-            $this->em
-        );
+            $this->em,
+            new TripLifecycleService($this->em)
+            );
     }
 
     protected function tearDown(): void

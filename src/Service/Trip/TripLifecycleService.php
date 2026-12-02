@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Trip;
 
 use App\Entity\Booking;
+use App\Entity\BookingStatus;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
 use App\Entity\TripStatus;
@@ -57,14 +58,19 @@ final class TripLifecycleService
 
     public function assertEditable(Trip $trip): void
     {
-        $hasBookings = $this->em->getRepository(Booking::class)->count(['trip' => $trip]) > 0;
-        if ($hasBookings) {
-            throw new \DomainException('A trip with at least one reservation is immutable');
+        $hasConfirmedBookings = $this->em->getRepository(Booking::class)->count([
+            'trip' => $trip,
+            'status' => BookingStatus::Confirmed,
+        ]) > 0;
+        if ($hasConfirmedBookings) {
+            throw new \DomainException('A trip with a confirmed reservation is immutable');
         }
     }
 
-    public function republish(Trip $trip, User $actor): void
+    public function republish(Trip $trip, User $actor, ?\DateTimeImmutable $now = null): void
     {
+        $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
         if ($trip->getDriver()?->getId() !== $actor->getId()) {
             throw new \DomainException('Only the trip owner can republish it');
         }
@@ -73,6 +79,9 @@ final class TripLifecycleService
         }
         if ($trip->getCompletedAt() !== null) {
             throw new \DomainException('A completed trip cannot be republished');
+        }
+        if ($trip->getDepartureAt() < $now) {
+            throw new \DomainException('A trip whose departure has passed cannot be republished');
         }
 
         $trip->setStatus(TripStatus::Published);

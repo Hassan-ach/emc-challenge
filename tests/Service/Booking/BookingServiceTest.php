@@ -15,6 +15,7 @@ use App\Entity\Vehicle;
 use App\Service\Booking\BookingService;
 use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
+use App\Service\Trip\TripLifecycleService;
 use App\Service\Trip\TripCreationService;
 use App\Tests\Support\FakeOsrmClient;
 use App\Tests\Support\InMemoryCache;
@@ -257,8 +258,9 @@ class BookingServiceTest extends KernelTestCase
                 new FakeOsrmClient(new RoutePlan(300_000, [200_000, 100_000], null, false)),
                 new InMemoryCache()
             ),
-            $this->em
-        );
+            $this->em,
+            new TripLifecycleService($this->em)
+            );
         $this->trip = $creation->create(
             driver: $this->driver,
             vehicle: $vehicle,

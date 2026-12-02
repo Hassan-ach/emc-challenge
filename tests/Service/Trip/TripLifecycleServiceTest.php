@@ -65,6 +65,31 @@ class TripLifecycleServiceTest extends KernelTestCase
         self::assertSame(\App\Entity\TripStatus::Published, $this->trip->getStatus());
     }
 
+    public function testRepublishRefusesATripWhoseDepartureHasPassed(): void
+    {
+        $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('A trip whose departure has passed cannot be republished');
+        $this->service->republish(
+            $this->trip,
+            $this->driver,
+            new \DateTimeImmutable('2026-12-04 08:00:00', new \DateTimeZone('UTC'))
+        );
+    }
+
+    public function testRepublishRefusesACompletedTrip(): void
+    {
+        $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        $this->trip->setCompletedAt(new \DateTimeImmutable('2026-12-03 14:00:00', new \DateTimeZone('UTC')));
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('A completed trip cannot be republished');
+        $this->service->republish($this->trip, $this->driver);
+    }
+
     public function testRepublishRefusesAPublishedTrip(): void
     {
         $this->expectException(\DomainException::class);
@@ -172,7 +197,8 @@ class TripLifecycleServiceTest extends KernelTestCase
                 new FakeOsrmClient(new RoutePlan(300_000, [200_000, 100_000], null, false)),
                 new InMemoryCache()
             ),
-            $this->em
+            $this->em,
+            new TripLifecycleService($this->em)
         );
         $this->trip = $creation->create(
             driver: $this->driver,

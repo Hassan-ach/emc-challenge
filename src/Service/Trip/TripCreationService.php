@@ -8,8 +8,8 @@ use App\Entity\Booking;
 use App\Entity\City;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
-use App\Entity\TripStop;
 use App\Entity\TripStatus;
+use App\Entity\TripStop;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Service\Money\Cents;
@@ -24,6 +24,7 @@ final class TripCreationService
     public function __construct(
         private readonly TripPreviewService $previewService,
         private readonly EntityManagerInterface $em,
+        private readonly TripLifecycleService $lifecycle,
     ) {
     }
 
@@ -38,41 +39,16 @@ final class TripCreationService
         int $seatsOffered,
         string $pricePerSeat,
     ): Trip {
+        $stops = [$departureCity, ...$intermediateCities, $arrivalCity];
+        $plan = $this->resolvePlan($stops, $pricePerSeat);
+
         $this->guardChain($departureCity, $arrivalCity, $intermediateCities);
         $this->guardVehicle($driver, $vehicle, $seatsOffered);
         $this->guardTimes($departureAt, $arrivalAt);
 
-        $stops = [$departureCity, ...$intermediateCities, $arrivalCity];
-        $preview = $this->previewService->preview(
-            $stops,
-            $this->setting()->getSuggestedPricePerKm()
-        );
-
-        if ($preview->totalKmMeters <= 0) {
-            throw new \DomainException('The route returned an empty distance');
-        }
-
-        $totalCents = Cents::fromDecimal($pricePerSeat);
-        $pricePerKmCents = (int) round($totalCents * 1000 / $preview->totalKmMeters);
-        $this->guardPriceCorridor($pricePerKmCents, $totalCents, $preview->totalKmMeters);
-
-        $legPrices = PriceDistribution::distribute($totalCents, $preview->legKmMeters);
-
         $trip = new Trip();
-        $trip->setDriver($driver);
-        $trip->setVehicle($vehicle);
-        $trip->setDepartureCity($departureCity);
-        $trip->setArrivalCity($arrivalCity);
-        $trip->setDepartureAt($departureAt);
-        $trip->setArrivalAt($arrivalAt);
-        $trip->setTotalKm(self::metersToKm($preview->totalKmMeters));
-        $trip->setPricePerSeat(Cents::toDecimal($totalCents));
-        $trip->setPricePerKm(Cents::toPerKmDecimal($pricePerKmCents));
-        $trip->setSeatsOffered($seatsOffered);
-        $trip->setRouteGeometry($preview->geometry);
-        $trip->setDistanceEstimated($preview->estimated);
-
-        $this->attachStops($trip, $stops, $preview, $legPrices, $departureAt, $arrivalAt);
+        $this->hydrate($trip, $driver, $vehicle, $departureCity, $arrivalCity, $departureAt, $arrivalAt, $seatsOffered, $plan);
+        $this->attachStops($trip, $stops, $plan->preview, $plan->legPrices, $departureAt, $arrivalAt);
 
         $this->em->persist($trip);
         $this->em->flush();
@@ -80,6 +56,9 @@ final class TripCreationService
         return $trip;
     }
 
+    /**
+     * @param list<City> $intermediateCities
+     */
     public function edit(
         Trip $trip,
         User $actor,
@@ -95,18 +74,49 @@ final class TripCreationService
         if ($trip->getDriver()?->getId() !== $actor->getId()) {
             throw new \DomainException('Only the trip owner can edit it');
         }
-        if ($trip->getStatus() !== TripStatus::Published) {
-            throw new \DomainException('A cancelled trip is republished, not edited');
+        if ($trip->getCompletedAt() !== null) {
+            throw new \DomainException('A completed trip cannot be edited');
         }
-        if ($this->em->getRepository(Booking::class)->count(['trip' => $trip]) > 0) {
-            throw new \DomainException('A trip with at least one reservation is immutable');
-        }
+
+        $stops = [$departureCity, ...$intermediateCities, $arrivalCity];
+        $plan = $this->resolvePlan($stops, $pricePerSeat);
 
         $this->guardChain($departureCity, $arrivalCity, $intermediateCities);
         $this->guardVehicle($actor, $vehicle, $seatsOffered);
         $this->guardTimes($departureAt, $arrivalAt);
 
-        $stops = [$departureCity, ...$intermediateCities, $arrivalCity];
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+
+        try {
+            $lockedId = $connection->fetchOne(
+                'SELECT id FROM trip WHERE id = ? FOR UPDATE',
+                [$trip->getId()]
+            );
+            if ($lockedId === false) {
+                throw new \DomainException('Trip not found');
+            }
+
+            $this->lifecycle->assertEditable($trip);
+
+            $this->hydrate($trip, $actor, $vehicle, $departureCity, $arrivalCity, $departureAt, $arrivalAt, $seatsOffered, $plan);
+            $trip->getStops()->clear();
+            $this->em->flush();
+            $this->attachStops($trip, $stops, $plan->preview, $plan->legPrices, $departureAt, $arrivalAt);
+            $this->em->flush();
+
+            $connection->commit();
+
+            return $trip;
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
+        }
+    }
+
+    private function resolvePlan(array $stops, string $pricePerSeat): TripPlan
+    {
         $preview = $this->previewService->preview($stops, $this->setting()->getSuggestedPricePerKm());
         if ($preview->totalKmMeters <= 0) {
             throw new \DomainException('The route returned an empty distance');
@@ -115,27 +125,35 @@ final class TripCreationService
         $totalCents = Cents::fromDecimal($pricePerSeat);
         $pricePerKmCents = (int) round($totalCents * 1000 / $preview->totalKmMeters);
         $this->guardPriceCorridor($pricePerKmCents, $totalCents, $preview->totalKmMeters);
-        $legPrices = PriceDistribution::distribute($totalCents, $preview->legKmMeters);
 
+        return new TripPlan($preview, $totalCents, PriceDistribution::distribute($totalCents, $preview->legKmMeters));
+    }
+
+    private function hydrate(
+        Trip $trip,
+        User $driver,
+        Vehicle $vehicle,
+        City $departureCity,
+        City $arrivalCity,
+        \DateTimeImmutable $departureAt,
+        \DateTimeImmutable $arrivalAt,
+        int $seatsOffered,
+        TripPlan $plan,
+    ): void {
+        $trip->setDriver($driver);
         $trip->setVehicle($vehicle);
         $trip->setDepartureCity($departureCity);
         $trip->setArrivalCity($arrivalCity);
         $trip->setDepartureAt($departureAt);
         $trip->setArrivalAt($arrivalAt);
-        $trip->setTotalKm(self::metersToKm($preview->totalKmMeters));
-        $trip->setPricePerSeat(Cents::toDecimal($totalCents));
-        $trip->setPricePerKm(Cents::toPerKmDecimal($pricePerKmCents));
+        $trip->setTotalKm(self::metersToKm($plan->preview->totalKmMeters));
+        $trip->setPricePerSeat(Cents::toDecimal($plan->totalCents));
+        $trip->setPricePerKm(Cents::toPerKmDecimal(
+            (int) round($plan->totalCents * 1000 / $plan->preview->totalKmMeters)
+        ));
         $trip->setSeatsOffered($seatsOffered);
-        $trip->setRouteGeometry($preview->geometry);
-        $trip->setDistanceEstimated($preview->estimated);
-
-        $trip->getStops()->clear();
-        $this->em->flush();
-        $this->attachStops($trip, $stops, $preview, $legPrices, $departureAt, $arrivalAt);
-
-        $this->em->flush();
-
-        return $trip;
+        $trip->setRouteGeometry($plan->preview->geometry);
+        $trip->setDistanceEstimated($plan->preview->estimated);
     }
 
     /**
@@ -245,8 +263,6 @@ final class TripCreationService
     {
         return number_format($meters / 1000, 2, '.', '');
     }
-
-
 
     private static function corridorTotal(int $perKmCents, int $totalKmMeters): string
     {
