@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Service\Auth;
 
 use App\Entity\Admin;
-use App\Entity\User;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -30,26 +28,30 @@ final class AdminAccountService
         }
         $displayName = $this->validator->requireName($displayName, 'display name');
 
-        $taken = $this->em->getRepository(User::class)->findOneBy(['email' => $email]) !== null
-            || $this->em->getRepository(Admin::class)->findOneBy(['email' => $email]) !== null;
-        if ($taken) {
-            throw new \DomainException('An account already exists with this email');
-        }
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
 
-        $admin = new Admin();
-        $admin->setEmail($email);
-        $admin->setDisplayName($displayName);
-        $admin->setPassword($this->passwordHasher->hashPassword($admin, $plainPassword));
-
-        $this->em->persist($admin);
         try {
+            $taken = $connection->fetchOne('SELECT id FROM `user` WHERE email = ? FOR UPDATE', [$email]) !== false
+                || $connection->fetchOne('SELECT id FROM admin WHERE email = ? FOR UPDATE', [$email]) !== false;
+            if ($taken) {
+                throw new \DomainException('An account already exists with this email');
+            }
+
+            $admin = new Admin();
+            $admin->setEmail($email);
+            $admin->setDisplayName($displayName);
+            $admin->setPassword($this->passwordHasher->hashPassword($admin, $plainPassword));
+
+            $this->em->persist($admin);
             $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            $this->em->detach($admin);
+            $connection->commit();
 
-            throw new \DomainException('An account already exists with this email');
+            return $admin;
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
         }
-
-        return $admin;
     }
 }

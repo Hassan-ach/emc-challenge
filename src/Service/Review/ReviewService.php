@@ -9,7 +9,6 @@ use App\Entity\BookingStatus;
 use App\Entity\Review;
 use App\Entity\User;
 use App\Service\Trip\TripLifecycleService;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class ReviewService
@@ -46,25 +45,37 @@ final class ReviewService
         }
 
         $target = $this->resolveTarget($booking, $author);
-        $this->assertNotAlreadyReviewed($booking, $author);
 
-        $review = new Review();
-        $review->setBooking($booking);
-        $review->setAuthor($author);
-        $review->setTarget($target);
-        $review->setRating($rating);
-        $review->setComment($comment === '' ? null : $comment);
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
 
-        $this->em->persist($review);
         try {
+            $existing = $connection->fetchOne(
+                'SELECT id FROM review WHERE booking_id = ? AND author_id = ? FOR UPDATE',
+                [$booking->getId(), $author->getId()]
+            );
+            if ($existing !== false) {
+                throw new \DomainException('This author already reviewed this booking');
+            }
+
+            $review = new Review();
+            $review->setBooking($booking);
+            $review->setAuthor($author);
+            $review->setTarget($target);
+            $review->setRating($rating);
+            $review->setComment($comment === '' ? null : $comment);
+            $review->setCreatedAt($now);
+
+            $this->em->persist($review);
             $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            $this->em->detach($review);
+            $connection->commit();
 
-            throw new \DomainException('This author already reviewed this booking');
+            return $review;
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
         }
-
-        return $review;
     }
 
     public function ratingFor(User $target): ?RatingSummary
@@ -84,22 +95,18 @@ final class ReviewService
     {
         $passenger = $booking->getPassenger();
         $driver = $booking->getTrip()->getDriver();
+        $target = null;
 
         if ($passenger !== null && $passenger->getId() === $author->getId()) {
-            return $driver;
-        }
-        if ($driver !== null && $driver->getId() === $author->getId()) {
-            return $passenger;
+            $target = $driver;
+        } elseif ($driver !== null && $driver->getId() === $author->getId()) {
+            $target = $passenger;
         }
 
-        throw new \DomainException('Only the passenger or the driver of this booking can review it');
-    }
-
-    private function assertNotAlreadyReviewed(Booking $booking, User $author): void
-    {
-        $existing = $this->em->getRepository(Review::class)->findOneBy(['booking' => $booking, 'author' => $author]);
-        if ($existing !== null) {
-            throw new \DomainException('This author already reviewed this booking');
+        if ($target === null) {
+            throw new \DomainException('Only the passenger or the driver of this booking can review it');
         }
+
+        return $target;
     }
 }

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Auth;
 
-use App\Entity\Admin;
 use App\Entity\User;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -41,31 +39,35 @@ final class RegistrationService
             throw new \InvalidArgumentException('The phone number is too long');
         }
 
-        $this->assertEmailAvailable($email);
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
 
-        $user = new User();
-        $user->setEmail($email);
-        $user->setFirstName($firstName);
-        $user->setLastName($lastName);
-        $user->setPhone($phone);
-        $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
-
-        $this->em->persist($user);
         try {
+            $this->assertEmailAvailable($connection, $email);
+
+            $user = new User();
+            $user->setEmail($email);
+            $user->setFirstName($firstName);
+            $user->setLastName($lastName);
+            $user->setPhone($phone);
+            $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+
+            $this->em->persist($user);
             $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            $this->em->detach($user);
+            $connection->commit();
 
-            throw new \DomainException('An account already exists with this email');
+            return $user;
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
         }
-
-        return $user;
     }
 
-    private function assertEmailAvailable(string $email): void
+    private function assertEmailAvailable($connection, string $email): void
     {
-        $taken = $this->em->getRepository(User::class)->findOneBy(['email' => $email]) !== null
-            || $this->em->getRepository(Admin::class)->findOneBy(['email' => $email]) !== null;
+        $taken = $connection->fetchOne('SELECT id FROM `user` WHERE email = ? FOR UPDATE', [$email]) !== false
+            || $connection->fetchOne('SELECT id FROM admin WHERE email = ? FOR UPDATE', [$email]) !== false;
         if ($taken) {
             throw new \DomainException('An account already exists with this email');
         }

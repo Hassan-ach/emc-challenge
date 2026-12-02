@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Review;
 
+use App\Entity\Booking;
 use App\Entity\BookingStatus;
 use App\Entity\City;
 use App\Entity\PlatformSetting;
@@ -26,6 +27,9 @@ final class ReviewServiceTest extends KernelTestCase
     private ReviewService $service;
     private BookingService $bookingService;
     private TripCreationService $creation;
+    private \DateTimeImmutable $now;
+    private User $driver;
+    private User $passenger;
 
     protected function setUp(): void
     {
@@ -189,13 +193,37 @@ final class ReviewServiceTest extends KernelTestCase
         self::assertNull($this->service->ratingFor($stranger));
     }
 
-    private \DateTimeImmutable $now;
+    public function testAllowsAReviewExactlyAtTheGraceEnd(): void
+    {
+        $booking = $this->confirmedBooking('grace-exact@example.com');
 
-    private User $driver;
+        $review = $this->service->create(
+            $booking,
+            $this->passenger,
+            4,
+            null,
+            new \DateTimeImmutable('2026-12-10 12:00:00', new \DateTimeZone('UTC'))
+        );
 
-    private User $passenger;
+        self::assertSame(4, $review->getRating());
+    }
 
-    private function completedBooking(string $email = 'reviewer@example.com', ?string $driverEmail = null)
+    public function testRefusesAReviewOneMinuteBeforeTheGraceEnd(): void
+    {
+        $booking = $this->confirmedBooking('grace-before@example.com');
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('The trip is not completed yet');
+        $this->service->create(
+            $booking,
+            $this->passenger,
+            4,
+            null,
+            new \DateTimeImmutable('2026-12-10 11:59:00', new \DateTimeZone('UTC'))
+        );
+    }
+
+    private function completedBooking(string $email = 'reviewer@example.com', ?string $driverEmail = null): Booking
     {
         $booking = $this->confirmedBooking($email, $driverEmail);
         $booking->getTrip()->setCompletedAt(new \DateTimeImmutable('2026-12-11 11:00:00', new \DateTimeZone('UTC')));
@@ -204,7 +232,7 @@ final class ReviewServiceTest extends KernelTestCase
         return $booking;
     }
 
-    private function confirmedBooking(string $email, ?string $driverEmail = null)
+    private function confirmedBooking(string $email, ?string $driverEmail = null): Booking
     {
         $this->driver = $this->passenger($driverEmail ?? 'review-driver-'.md5($email).'@example.com');
         $vehicle = new Vehicle();
