@@ -26,6 +26,8 @@ final class TripReadService
             ->leftJoin('t.vehicle', 'v')->addSelect('v')
             ->leftJoin('t.departureCity', 'dc')->addSelect('dc')
             ->leftJoin('t.arrivalCity', 'ac')->addSelect('ac')
+            ->leftJoin('t.stops', 's')->addSelect('s')
+            ->leftJoin('s.city', 'sc')->addSelect('sc')
             ->where('t.driver = :driver')
             ->setParameter('driver', $driver->getId())
             ->orderBy('t.departureAt', 'DESC')
@@ -41,6 +43,7 @@ final class TripReadService
     {
         return $this->em->getRepository(Booking::class)->createQueryBuilder('b')
             ->join('b.trip', 't')->addSelect('t')
+            ->leftJoin('t.driver', 'd')->addSelect('d')
             ->leftJoin('t.departureCity', 'dc')->addSelect('dc')
             ->leftJoin('t.arrivalCity', 'ac')->addSelect('ac')
             ->where('b.passenger = :passenger')

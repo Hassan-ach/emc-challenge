@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Trip;
 
+use App\Entity\City;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Service\Booking\BookingService;
+use App\Service\Booking\CancellationService;
 use App\Service\Routing\RoutePlan;
 use App\Service\Routing\TripPreviewService;
+use App\Service\Trip\TripLifecycleService;
 use App\Service\Trip\TripCreationService;
 use App\Service\Trip\TripReadService;
 use App\Tests\Support\FakeOsrmClient;
@@ -30,6 +33,7 @@ final class TripReadServiceTest extends KernelTestCase
         self::bootKernel();
         $container = static::getContainer();
         $this->em = $container->get(EntityManagerInterface::class);
+        $this->em->getConnection()->beginTransaction();
         $this->service = new TripReadService($this->em);
         $this->bookingService = $container->get(BookingService::class);
         $this->seedSettings();
@@ -39,12 +43,13 @@ final class TripReadServiceTest extends KernelTestCase
                 new InMemoryCache()
             ),
             $this->em,
-            new \App\Service\Trip\TripLifecycleService($this->em)
+            new TripLifecycleService($this->em)
         );
     }
 
     protected function tearDown(): void
     {
+        $this->em->getConnection()->rollBack();
         self::ensureKernelShutdown();
     }
 
@@ -106,7 +111,7 @@ final class TripReadServiceTest extends KernelTestCase
             new \DateTimeImmutable('2026-12-01 12:00:00', new \DateTimeZone('UTC'))
         );
 
-        (new \App\Service\Booking\CancellationService($this->em))->cancelByPassenger(
+        (new CancellationService($this->em))->cancelByPassenger(
             $booking,
             $passenger,
             new \DateTimeImmutable('2026-12-05 12:00:00', new \DateTimeZone('UTC'))
@@ -158,9 +163,9 @@ final class TripReadServiceTest extends KernelTestCase
         );
     }
 
-    private function city(string $name, string $latitude = '31.629472', string $longitude = '-7.981084'): \App\Entity\City
+    private function city(string $name, string $latitude = '31.629472', string $longitude = '-7.981084'): City
     {
-        $city = $this->em->getRepository(\App\Entity\City::class)->findOneBy(['name' => $name]);
+        $city = $this->em->getRepository(City::class)->findOneBy(['name' => $name]);
         if ($city === null) {
             $city = new \App\Entity\City();
             $city->setName($name);
