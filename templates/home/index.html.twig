@@ -3,9 +3,29 @@
 {% block title %}Covoiturage régional{% endblock %}
 
 {% block body %}
-<main class="container">
-    <h1>Covoiturage régional</h1>
-    <p>Publiez un trajet interurbain, réservez une portion de trajet — sans surréservation.</p>
-    <a href="/login">Se connecter</a>
-</main>
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div>
+            <p class="eyebrow">Interurbain · Maroc</p>
+            <h1>Covoiturage régional</h1>
+            <p class="lede">Publiez un trajet avec des étapes, réservez une portion — la même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité.</p>
+            {{ form_start(form, { attr: { class: 'search-panel' } }) }}
+                <div class="search-fields">
+                    {{ form_row(form.departure) }}
+                    {{ form_row(form.arrival) }}
+                    {{ form_row(form.date) }}
+                </div>
+                <button class="btn btn-primary" type="submit">Chercher un trajet</button>
+            {{ form_end(form) }}
+        </div>
+        <aside class="hero-card" aria-hidden="true">
+            <ol class="route-sketch">
+                <li><span>Agadir</span><small>08:00</small></li>
+                <li><span>Ouarzazate</span><small>≈ 11:20</small></li>
+                <li><span>Marrakech</span><small>15:00</small></li>
+            </ol>
+            <p>Une place, trois portions. Occupation calculée par tronçon.</p>
+        </aside>
+    </div>
+</section>
 {% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche de trajets{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <h1>Rechercher un trajet</h1>
+    {{ form_start(form, { attr: { class: 'search-panel' } }) }}
+        <div class="search-fields">
+            {{ form_row(form.departure) }}
+            {{ form_row(form.arrival) }}
+            {{ form_row(form.date) }}
+        </div>
+        <button class="btn btn-primary" type="submit">Chercher</button>
+    {{ form_end(form) }}
+
+    {% if searched %}
+        <h2 class="section-title">Résultats</h2>
+        {% if results is empty %}
+            <p class="muted">Aucun trajet avec au moins une place sur cette portion.</p>
+        {% else %}
+            <ul class="result-list">
+                {% for result in results %}
+                    {% set trip = result.trip %}
+                    <li class="result-card">
+                        <div>
+                            <p class="result-cities">
+                                {{ trip.departureCity.name }}
+                                <span aria-hidden="true">→</span>
+                                {{ trip.arrivalCity.name }}
+                            </p>
+                            <p class="muted">
+                                Départ {{ trip.departureAt|casablanca }}
+                                · {{ trip.pricePerSeat|mad }} / place (trajet complet)
+                                · {{ result.seatsAvailable }} place{{ result.seatsAvailable > 1 ? 's' : '' }} sur la portion
+                            </p>
+                            <p class="muted">
+                                Conducteur
+                                <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>
+                            </p>
+                        </div>
+                        <a class="btn" href="{{ path('app_trip_show', { id: trip.id, from: result.fromPosition, to: result.toPosition }) }}">Voir le trajet</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
