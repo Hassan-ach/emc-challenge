@@ -3,21 +3,32 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
+<div class="wrap narrow">
+    <section class="panel">
+        <h1>Connexion</h1>
+        <p class="muted">Compte passager, conducteur ou administration — une seule page.</p>
 
-    {% if error %}
-        <p role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
-    {% endif %}
+        {% if error %}
+            <p class="flash flash-bad" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+        {% endif %}
 
-    <form method="post" action="{{ path('app_login') }}">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <form method="post" action="{{ path('app_login') }}" class="stack">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="{{ last_email }}" required autofocus>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ last_email }}" required autofocus autocomplete="username">
+            </div>
 
-        <label for="password">Mot de passe</label>
-        <input type="password" id="password" name="password" required>
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
 
-        <button type="submit">Se connecter</button>
-    </form>
+            <button type="submit" class="btn btn-primary">Se connecter</button>
+        </form>
+
+        <p class="muted">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+    </section>
+</div>
 {% endblock %}
