@@ -17,7 +17,7 @@ final class SecurityFlowTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->em = static::getContainer()->get('doctrine')->getManager();
+        $this->em = static::getContainer()->get(EntityManagerInterface::class);
     }
 
     protected function tearDown(): void
