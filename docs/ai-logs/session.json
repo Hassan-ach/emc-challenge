@@ -1,0 +1,138 @@
+{
+  "session": {
+    "date": "2026-12-02",
+    "timezone": "Africa/Casablanca",
+    "project": "emc-challenge",
+    "subject": "Sujet 3 — Plateforme de covoiturage régional",
+    "repository": "https://github.com/Hassan-ach/emc-challenge",
+    "redaction": "Local paths, session identifiers and personal data were removed. No API keys or private data are included."
+  },
+  "exchanges": [
+    {
+      "order": 1,
+      "prompt": "create a new branch named theaming and apply the this theam vantage from @hallmark",
+      "scope": "Whole app, chosen by the owner",
+      "actions": [
+        "Created branch theaming from main",
+        "Read the Vantage theme and existing stylesheet",
+        "Introduced design tokens and base rules, restyled every existing class",
+        "Built a live point-cloud hero for the real corridor Agadir → Ouarzazate → Marrakech",
+        "Updated fonts, favicon, locale links and translations in three languages"
+      ],
+      "outcome": "Commit 82ba582 on theaming; visual and static checks clean"
+    },
+    {
+      "order": 2,
+      "prompt": "keep the demo cridentials the hole app is just a demo for a internship position so it's ok it's not a production platform",
+      "actions": ["Restored the demo credentials on the landing page", "Recorded the owner's decision in the record"],
+      "outcome": "Demo accounts remain visible; the reviewer's objection was dismissed on instruction"
+    },
+    {
+      "order": 3,
+      "prompt": "now merge to main then start a validation proccess to this project based on the req at md directory",
+      "actions": [
+        "Fast-forwarded main to include the theming commit",
+        "Read the five assessment levels and the five open questions",
+        "Ran three independent audits plus mechanical checks"
+      ],
+      "outcome": "Levels 1 to 3 pass, level 4 partial, level 5 initially failed"
+    },
+    {
+      "order": 4,
+      "prompt": "add also plain txt instruction so the windows/mac user can run the demo",
+      "actions": ["Drafted a plain-text quick card for macOS and Windows"],
+      "outcome": "Superseded by the next instruction"
+    },
+    {
+      "order": 5,
+      "prompt": "i have some screen in @assets/ add them to the README",
+      "actions": ["Added home, search and trip screenshots to the README and committed them"],
+      "outcome": "Three images tracked under assets/"
+    },
+    {
+      "order": 6,
+      "prompt": "no extra run demo file all the setup instruction in @INSTALL.md",
+      "actions": ["Removed the separate quick card", "Folded macOS, Windows PowerShell and Git Bash instructions into INSTALL.md"],
+      "outcome": "Commit 4547a19"
+    },
+    {
+      "order": 7,
+      "prompt": "make the READM clear remove non relaven section (rewrite the README file from scrach)",
+      "actions": ["Rewrote the README around the brief: subject, levels, features, captures, launch, deliverables"],
+      "outcome": "Commit 19fa3de"
+    },
+    {
+      "order": 8,
+      "prompt": "so if everything read so liver this project?",
+      "actions": ["Reported readiness: code ready, push missing, PDF and traces missing"],
+      "outcome": "Owner asked to push and prepare the artifacts"
+    },
+    {
+      "order": 9,
+      "prompt": "i did some chnages comit those then reask",
+      "actions": ["Committed the owner's edit to the decision log"],
+      "outcome": "Commit 4efba7e"
+    },
+    {
+      "order": 10,
+      "prompt": "push and preapare the pdf artifact and for ai stuff i want all the logs and information in docs/ai-logs dirctory",
+      "actions": [
+        "Pushed main to the public repository",
+        "Wrote a one-page concept note and compiled it to PDF",
+        "Created a curated AI trace directory and an archive"
+      ],
+      "outcome": "Commit 980253e, PDF verified as one page"
+    },
+    {
+      "order": 11,
+      "prompt": "remove non relavent skill and stuff in the ai-logs dir / and other stuff not just skills",
+      "actions": [
+        "Removed the tooling catalogue and auxiliary notes",
+        "Kept only the brief, the prompts and one session note"
+      ],
+      "outcome": "AI trace directory reduced to relevant material"
+    },
+    {
+      "order": 12,
+      "prompt": "remove the zip and add the session json file to that dir and also i did some chnages to the pdf",
+      "actions": [
+        "Removed the traces archive and its README link",
+        "Committed the owner's revised concept note",
+        "Generated this redacted session record"
+      ],
+      "outcome": "Final artifacts in docs/ and docs/ai-logs/"
+    }
+  ],
+  "key_decisions": [
+    "One booking path and one cancellation path, so no caller can bypass the rules",
+    "SELECT ... FOR UPDATE on the trip row as the first statement of the transaction",
+    "Integer cents, UTC storage and Casablanca rendering",
+    "OSRM only at preview and creation; the map reads stored geometry",
+    "Demo credentials kept visible because the project is a non-production internship demo"
+  ],
+  "corrections_made": [
+    "Button colour was overridden by a more specific link selector",
+    "Point cloud was too small inside its frame and overflowed on phones",
+    "Canvas covered the caption, and the page copy exceeded the screen word budget",
+    "Generic headline and section headings were replaced with facts from the domain",
+    "A stale README and a missing installation guide were replaced"
+  ],
+  "validation": {
+    "tests": "253 tests, 717 assertions, all passing",
+    "static_analysis": "no errors",
+    "template_lint": "27 templates valid",
+    "migrations": "already at latest version",
+    "visual_checks": "no failures, no reflex warnings, no warnings",
+    "app": "home page HTTP 200, back office redirects to sign in"
+  },
+  "deliverables": [
+    "README.md",
+    "INSTALL.md",
+    "setup.sh",
+    "assets/home.png",
+    "assets/search_result.png",
+    "assets/trip.png",
+    "docs/note-conceptuelle.pdf",
+    "docs/ai-logs/"
+  ]
+}
