@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\City;
+use App\Service\City\CityService;
+use App\Service\Geocoding\GeocodingService;
+use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+/**
+ * @extends AbstractCrudController<City>
+ */
+#[IsGranted('ROLE_ADMIN')]
+final class CityCrudController extends AbstractCrudController
+{
+    public function __construct(
+        private readonly CityService $cityService,
+        private readonly GeocodingService $geocoding,
+    ) {
+    }
+
+    public static function getEntityFqcn(): string
+    {
+        return City::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('Ville')
+            ->setEntityLabelInPlural('Villes')
+            ->setPageTitle(Crud::PAGE_INDEX, 'Villes')
+            ->setDefaultSort(['name' => 'ASC']);
+    }
+
+    public function configureFields(string $pageName): iterable
+    {
+        yield IdField::new('id')->onlyOnIndex();
+        yield TextField::new('name', 'Nom');
+        yield TextField::new('region', 'Région')->hideOnIndex();
+        yield TextField::new('latitude', 'Latitude')
+            ->setRequired(false)
+            ->setHelp('Laissé vide : géocodage Nominatim à partir du nom.');
+        yield TextField::new('longitude', 'Longitude')
+            ->setRequired(false);
+    }
+
+    public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $city = $this->asCity($entityInstance);
+        $this->fillCoordinates($city);
+        $this->cityService->save($city);
+    }
+
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $city = $this->asCity($entityInstance);
+        $this->fillCoordinates($city);
+        $this->cityService->save($city);
+    }
+
+    public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $this->cityService->delete($this->asCity($entityInstance));
+    }
+
+    private function fillCoordinates(City $city): void
+    {
+        $latitude = trim((string) $city->getLatitude());
+        $longitude = trim((string) $city->getLongitude());
+        if ($latitude !== '' && $longitude !== '') {
+            return;
+        }
+
+        $geocoded = $this->geocoding->geocode((string) $city->getName());
+        if ($geocoded === null) {
+            throw new \DomainException('Impossible de géocoder cette ville. Saisissez les coordonnées.');
+        }
+
+        $city->setLatitude($geocoded->latitude);
+        $city->setLongitude($geocoded->longitude);
+    }
+
+    private function asCity(object $entity): City
+    {
+        if (!$entity instanceof City) {
+            throw new \InvalidArgumentException('Expected a city');
+        }
+
+        return $entity;
+    }
+}

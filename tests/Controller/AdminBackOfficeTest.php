@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Tests\Support\UiFixtures;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class AdminBackOfficeTest extends WebTestCase
+{
+    public function testAdminAreaIsForbiddenForCustomers(): void
+    {
+        $client = static::createClient();
+        $user = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
+            ->user('customer.admin@example.com');
+        $client->loginUser($user);
+        $client->request('GET', '/admin');
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAnonymousIsRedirectedFromAdmin(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/admin');
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testAdminCanOpenTheDashboardAndCityCrud(): void
+    {
+        $client = static::createClient();
+        $admin = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
+            ->admin('admin.ui@example.com');
+        $client->loginUser($admin);
+
+        $client->request('GET', '/admin');
+        self::assertResponseIsSuccessful();
+
+        $client->request('GET', '/admin?crudControllerFqcn='.urlencode(\App\Controller\Admin\CityCrudController::class));
+        self::assertTrue($client->getResponse()->isSuccessful() || $client->getResponse()->isRedirection());
+    }
+}
