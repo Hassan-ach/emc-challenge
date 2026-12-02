@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Service\Search;
 
 use App\Entity\Booking;
@@ -58,7 +60,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S1'),
             $this->city('Essaouira-S1'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -76,7 +78,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Safi-S2'),
             $this->city('Essaouira-S2'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -92,7 +94,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Essaouira-S3'),
             $this->city('Marrakech-S3'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -108,7 +110,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S4'),
             $this->city('Essaouira-S4'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -126,7 +128,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S5'),
             $this->city('Essaouira-S5'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -143,7 +145,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Safi-S6'),
             $this->city('Essaouira-S6'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -158,8 +160,50 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S7'),
             $this->city('Essaouira-S7'),
-            new \DateTimeImmutable('2026-12-11'),
+            new \DateTimeImmutable('2026-12-11', new \DateTimeZone('UTC')),
             $this->now
+        );
+
+        self::assertSame([], $results);
+    }
+
+    public function testIncludesADepartureExactlyAtDayStart(): void
+    {
+        $this->createTrip('Marrakech-S12', 'Safi-S12', 'Essaouira-S12', 1, '2026-12-10 00:00:00');
+
+        $results = $this->search->search(
+            $this->city('Marrakech-S12'),
+            $this->city('Essaouira-S12'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
+            $this->now
+        );
+
+        self::assertCount(1, $results);
+    }
+
+    public function testExcludesADepartureExactlyAtDayEnd(): void
+    {
+        $this->createTrip('Marrakech-S13', 'Safi-S13', 'Essaouira-S13', 1, '2026-12-11 00:00:00');
+
+        $results = $this->search->search(
+            $this->city('Marrakech-S13'),
+            $this->city('Essaouira-S13'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
+            $this->now
+        );
+
+        self::assertSame([], $results);
+    }
+
+    public function testExcludesADepartureExactlyAtTheReferenceNow(): void
+    {
+        $this->createTrip('Marrakech-S14', 'Safi-S14', 'Essaouira-S14', 1, '2026-12-10 08:00:00');
+
+        $results = $this->search->search(
+            $this->city('Marrakech-S14'),
+            $this->city('Essaouira-S14'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
+            new \DateTimeImmutable('2026-12-10 08:00:00', new \DateTimeZone('UTC'))
         );
 
         self::assertSame([], $results);
@@ -188,7 +232,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S9'),
             $this->city('Essaouira-S9'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 
@@ -203,7 +247,7 @@ final class TripSearchServiceTest extends KernelTestCase
         $results = $this->search->search(
             $this->city('Marrakech-S10'),
             $this->city('Essaouira-S10'),
-            new \DateTimeImmutable('2026-12-10'),
+            new \DateTimeImmutable('2026-12-10', new \DateTimeZone('UTC')),
             $this->now
         );
 

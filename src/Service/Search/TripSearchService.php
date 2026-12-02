@@ -37,7 +37,7 @@ final class TripSearchService
                 AND b.to_position   >  leg.position
           GROUP BY p.trip_id, p.from_pos, p.to_pos, leg.position
         )
-        SELECT t.id, t.seats_offered, o.from_pos, o.to_pos,
+        SELECT t.id, o.from_pos, o.to_pos,
                t.seats_offered - MAX(o.used) AS seats_available
         FROM occupation o
         JOIN trip t ON t.id = o.trip_id
@@ -59,7 +59,7 @@ final class TripSearchService
     {
         $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         $nowUtc = $now->setTimezone(new \DateTimeZone('UTC'));
-        $dayStart = $day->setTimezone(new \DateTimeZone('UTC'))->setTime(0, 0);
+        $dayStart = $day->setTime(0, 0)->setTimezone(new \DateTimeZone('UTC'));
         $dayEnd = $dayStart->modify('+1 day');
 
         $rows = $this->em->getConnection()->fetchAllAssociative(self::QUERY, [
@@ -71,9 +71,11 @@ final class TripSearchService
             'status' => TripStatus::Published->value,
         ]);
 
+        $tripsById = $this->loadTrips($rows);
+
         $results = [];
         foreach ($rows as $row) {
-            $trip = $this->em->find(Trip::class, (int) $row['id']);
+            $trip = $tripsById[(int) $row['id']] ?? null;
             if ($trip === null) {
                 continue;
             }
@@ -86,5 +88,33 @@ final class TripSearchService
         }
 
         return $results;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return array<int, Trip>
+     */
+    private function loadTrips(array $rows): array
+    {
+        $ids = array_values(array_unique(array_map(
+            static fn (array $row): int => (int) $row['id'],
+            $rows
+        )));
+        if ($ids === []) {
+            return [];
+        }
+
+        $trips = $this->em->getRepository(Trip::class)->createQueryBuilder('t')
+            ->where('t.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+
+        $byId = [];
+        foreach ($trips as $trip) {
+            $byId[$trip->getId()] = $trip;
+        }
+
+        return $byId;
     }
 }
