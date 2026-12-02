@@ -16,16 +16,19 @@ final class NominatimClientTest extends TestCase
     public function testBuildsTheSearchUrlWithTheRequiredUserAgent(): void
     {
         $requests = [];
-        $client = new MockHttpClient(function (string $method, string $url) use (&$requests): MockResponse {
+        $capturedOptions = [];
+        $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests, &$capturedOptions): MockResponse {
             $requests[] = $url;
+            $capturedOptions[] = $options;
 
             return new MockResponse((string) json_encode(self::payload()));
         });
 
-        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org');
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
         $result = $nominatim->geocode('Marrakech');
 
-        self::assertStringContainsString('/search?q=Marrakech&format=jsonv2&limit=1', $requests[0]);
+        self::assertStringContainsString('/search?q=Marrakech&format=jsonv2&limit=1&addressdetails=0', $requests[0]);
+        self::assertSame('User-Agent: covoiturage-regional/1.0 (demo)', $capturedOptions[0]['normalized_headers']['user-agent'][0]);
         self::assertNotNull($result);
     }
 
@@ -34,7 +37,7 @@ final class NominatimClientTest extends TestCase
         $client = new MockHttpClient(fn (): MockResponse => new MockResponse(
             (string) json_encode(self::payload())
         ));
-        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org');
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
 
         $result = $nominatim->geocode('Marrakech');
 
@@ -47,7 +50,7 @@ final class NominatimClientTest extends TestCase
     public function testReturnsNullWhenThereIsNoResult(): void
     {
         $client = new MockHttpClient(fn (): MockResponse => new MockResponse('[]'));
-        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org');
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
 
         self::assertNull($nominatim->geocode('Nowhere'));
     }
@@ -55,7 +58,7 @@ final class NominatimClientTest extends TestCase
     public function testReturnsNullOnHttpFailure(): void
     {
         $client = new MockHttpClient(fn (): MockResponse => throw new \RuntimeException('nominatim down'));
-        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org');
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
 
         self::assertNull($nominatim->geocode('Marrakech'));
     }
@@ -63,7 +66,7 @@ final class NominatimClientTest extends TestCase
     public function testReturnsNullOnAnUnexpectedPayload(): void
     {
         $client = new MockHttpClient(fn (): MockResponse => new MockResponse('<html>oops</html>'));
-        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org');
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
 
         self::assertNull($nominatim->geocode('Marrakech'));
     }

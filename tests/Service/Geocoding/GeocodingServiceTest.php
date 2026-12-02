@@ -39,4 +39,33 @@ final class GeocodingServiceTest extends KernelTestCase
         self::assertSame('31.629472', $second->latitude);
         self::assertSame(1, $counter->calls);
     }
+
+    public function testCachesAMissForAnHourSoAFailingProviderIsNotRetried(): void
+    {
+        $container = static::getContainer();
+        $counter = new class {
+            public int $calls = 0;
+        };
+        $fake = new class($counter) implements NominatimClientInterface {
+            public function __construct(private readonly object $counter)
+            {
+            }
+
+            public function geocode(string $query): ?GeocodedCity
+            {
+                ++$this->counter->calls;
+
+                return null;
+            }
+        };
+
+        $service = new GeocodingService($fake, $container->get('cache.app'));
+
+        $first = $service->geocode('Nowhere');
+        $second = $service->geocode('Nowhere');
+
+        self::assertNull($first);
+        self::assertNull($second);
+        self::assertSame(1, $counter->calls);
+    }
 }

@@ -9,15 +9,19 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final class NominatimClient implements NominatimClientInterface
 {
+    private ?float $lastRequestAt = null;
+
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly LoggerInterface $logger,
         private readonly string $baseUrl,
+        private readonly float $minIntervalSeconds = 1.0,
     ) {
     }
 
     public function geocode(string $query): ?GeocodedCity
     {
+        $this->paceRequest();
         $url = sprintf(
             '%s/search?q=%s&format=jsonv2&limit=1&addressdetails=0',
             rtrim($this->baseUrl, '/'),
@@ -31,7 +35,10 @@ final class NominatimClient implements NominatimClientInterface
             ]);
             $payload = $response->toArray();
         } catch (\Throwable $error) {
-            $this->logger->warning('Nominatim request failed', ['error' => $error->getMessage()]);
+            $this->logger->warning('Nominatim request failed', [
+                'error' => $error->getMessage(),
+                'query' => $query,
+            ]);
 
             return null;
         }
@@ -47,8 +54,24 @@ final class NominatimClient implements NominatimClientInterface
 
         return new GeocodedCity(
             name: is_string($first['name']) && $first['name'] !== '' ? $first['name'] : $query,
-            latitude: (string) number_format((float) $first['lat'], 6, '.', ''),
-            longitude: (string) number_format((float) $first['lon'], 6, '.', '')
+            latitude: number_format((float) $first['lat'], 6, '.', ''),
+            longitude: number_format((float) $first['lon'], 6, '.', '')
         );
+    }
+
+    private function paceRequest(): void
+    {
+        if ($this->lastRequestAt === null) {
+            $this->lastRequestAt = microtime(true);
+
+            return;
+        }
+
+        $elapsed = microtime(true) - $this->lastRequestAt;
+        $remaining = $this->minIntervalSeconds - $elapsed;
+        if ($remaining > 0) {
+            usleep((int) ceil($remaining * 1_000_000));
+        }
+        $this->lastRequestAt = microtime(true);
     }
 }

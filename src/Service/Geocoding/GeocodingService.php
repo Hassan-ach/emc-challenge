@@ -19,10 +19,11 @@ final class GeocodingService
 
     public function geocode(string $query): ?GeocodedCity
     {
-        $cacheKey = 'geocode_'.sha1(mb_strtolower(trim($query)));
+        $normalized = mb_strtolower(trim($query));
+        $cacheKey = 'geocode_'.sha1($normalized);
 
-        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($query): ?GeocodedCity {
-            $result = $this->nominatim->geocode($query);
+        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($normalized): ?GeocodedCity {
+            $result = $this->nominatim->geocode($normalized);
             $item->expiresAfter($result === null ? 3600 : self::CACHE_TTL_SECONDS);
 
             return $result;
