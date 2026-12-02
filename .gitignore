@@ -28,6 +28,7 @@ Thumbs.db
 .claude/
 .cursor/
 .opencode/
+.cursor/
 
 # Challenge material, deliberately not part of the deliverable
 md/

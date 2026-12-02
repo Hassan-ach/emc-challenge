@@ -1,0 +1,54 @@
+security:
+    password_hashers:
+        App\Entity\User: auto
+        App\Entity\Admin: auto
+
+    providers:
+        app_users:
+            entity: { class: App\Entity\User, property: email }
+        app_admins:
+            entity: { class: App\Entity\Admin, property: email }
+        chain_provider:
+            chain:
+                providers: ['app_users', 'app_admins']
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: chain_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
+                username_parameter: email
+                password_parameter: password
+                default_target_path: app_home
+            logout:
+                path: app_logout
+                target: app_home
+
+    access_control:
+        # - { path: ^/admin, roles: ROLE_ADMIN }
+        # - { path: ^/profile, roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            # Password hashers are resource-intensive by design to ensure security.
+            # In tests, it's safe to reduce their cost to improve performance.
+            App\Entity\User:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon
+            App\Entity\Admin:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10
