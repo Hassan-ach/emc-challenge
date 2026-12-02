@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+<div class="wrap trip-layout">
+    <section class="panel">
+        <h1>{{ title }}</h1>
+        <p class="muted">Le serveur propose un prix (distance × tarif de référence). La bande min/max s’applique à la publication.</p>
+        {{ form_start(form, {
+            attr: {
+                class: 'stack',
+                'data-controller': 'preview',
+                'data-preview-url-value': path('app_trip_preview'),
+                'data-preview-csrf-value': csrf_token('trip_preview'),
+                'data-preview-departure-target': 'preview.departure',
+                'data-preview-arrival-target': 'preview.arrival',
+            }
+        }) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.vehicle) }}
+            {{ form_row(form.departureCity, { attr: { 'data-preview-target': 'departure' } }) }}
+            {{ form_row(form.arrivalCity, { attr: { 'data-preview-target': 'arrival' } }) }}
+            <div
+                class="field"
+                data-preview-target="stops"
+                {% if form.intermediateCities.vars.prototype is defined %}
+                    data-prototype="{{ form_widget(form.intermediateCities.vars.prototype)|e('html_attr') }}"
+                {% endif %}
+            >
+                {{ form_label(form.intermediateCities) }}
+                <div data-preview-target="intermediates">
+                    {{ form_widget(form.intermediateCities) }}
+                </div>
+                <button type="button" class="btn btn-small" data-action="preview#addStop">Ajouter un arrêt</button>
+            </div>
+            {{ form_row(form.departureAt) }}
+            {{ form_row(form.arrivalAt) }}
+            {{ form_row(form.seatsOffered) }}
+            {{ form_row(form.pricePerSeat, { attr: { 'data-preview-target': 'price' } }) }}
+            <p class="muted">Tarif de référence : {{ suggestedRate }} MAD/km. Suggestion : <strong data-preview-target="suggestion">—</strong></p>
+            <button class="btn btn-primary" type="submit">{{ trip ? 'Enregistrer' : 'Publier' }}</button>
+        {{ form_end(form) }}
+    </section>
+    <aside>
+        <div class="map" data-preview-target="map" data-controller="map"></div>
+        <p class="muted" data-preview-target="status">Choisissez au moins deux villes pour l’aperçu.</p>
+    </aside>
+</div>
+{% endblock %}

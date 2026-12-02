@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manifeste — {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <h1>Manifeste</h1>
+    <p class="muted">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }} · {{ trip.departureAt|casablanca }}</p>
+    {% if bookings is empty %}
+        <p>Aucune réservation confirmée.</p>
+    {% else %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Passager</th>
+                    <th>Portion</th>
+                    <th>Places</th>
+                    <th>Prix / place</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('app_profile_show', { id: booking.passenger.id }) }}">{{ booking.passenger.displayName }}</a>
+                            {% if booking.passenger.phone %}<br><small>{{ booking.passenger.phone }}</small>{% endif %}
+                        </td>
+                        <td>{{ booking.fromPosition }} → {{ booking.toPosition }}</td>
+                        <td>{{ booking.seats }}</td>
+                        <td>{{ booking.price|mad }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}
