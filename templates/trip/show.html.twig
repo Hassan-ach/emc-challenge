@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}{% endblock %}
+
+{% block body %}
+<div class="wrap trip-layout">
+    <section>
+        <p class="eyebrow">Trajet n°{{ trip.id }} · {{ trip.status.value }}</p>
+        <h1>{{ trip.departureCity.name }} <span aria-hidden="true">→</span> {{ trip.arrivalCity.name }}</h1>
+        <p class="lede">
+            {{ trip.departureAt|casablanca }} — {{ trip.arrivalAt|casablanca('H:i') }}
+            · {{ trip.totalKm }} km
+            · {{ trip.pricePerSeat|mad }} / place
+            {% if trip.distanceEstimated %}<span class="pill">Distance estimée</span>{% endif %}
+        </p>
+        <p>
+            Conducteur
+            <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>
+            {% if driverRating %}
+                · {{ driverRating.average }}/5 ({{ driverRating.count }} avis)
+            {% endif %}
+        </p>
+        <p class="muted">{{ trip.vehicle }} · {{ trip.seatsOffered }} places proposées</p>
+
+        <ol class="stop-chain">
+            {% for stop in stops %}
+                {% set exact = loop.first or loop.last %}
+                <li>
+                    <strong>{{ stop.city.name }}</strong>
+                    <span>{{ stop_time(stop.scheduledAt, exact, marginMinutes) }}</span>
+                    {% if stop.legToNextKm %}
+                        <small>{{ stop.legToNextKm }} km · {{ stop.legToNextPrice|mad }}</small>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+
+        <div
+            class="map"
+            data-controller="map"
+            data-map-geometry-value="{{ trip.routeGeometry|json_encode|e('html_attr') }}"
+            data-map-stops-value="{{ mapStops|json_encode|e('html_attr') }}"
+        ></div>
+    </section>
+
+    <aside class="panel">
+        <h2>Réserver une portion</h2>
+        <p class="muted">Places disponibles sur la portion sélectionnée : <strong>{{ seatsAvailable }}</strong></p>
+        <p>Prix copié à la réservation : <strong>{{ portionPrice|mad }}</strong> / place</p>
+
+        {% if isAdmin %}
+            <p class="flash flash-bad">Un compte administrateur ne peut pas réserver.</p>
+        {% elseif not canBook %}
+            {% if app.user %}
+                <p class="muted">Vous ne pouvez pas réserver votre propre trajet.</p>
+            {% else %}
+                <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour réserver.</p>
+            {% endif %}
+        {% endif %}
+
+        {% if canBook %}
+            <ol class="compact-stops">
+                {% for stop in stops %}
+                    <li>pos. {{ stop.position }} — {{ stop.city.name }}</li>
+                {% endfor %}
+            </ol>
+            {{ form_start(bookingForm, { attr: { class: 'stack' } }) }}
+                {{ form_row(bookingForm.fromPosition) }}
+                {{ form_row(bookingForm.toPosition) }}
+                {{ form_row(bookingForm.seats) }}
+                <button class="btn btn-primary" type="submit">Confirmer et payer (simulation)</button>
+            {{ form_end(bookingForm) }}
+            <p class="muted">Paiement simulé : la réservation naît confirmée et payée.</p>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
