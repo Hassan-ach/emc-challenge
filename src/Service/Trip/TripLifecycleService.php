@@ -63,6 +63,22 @@ final class TripLifecycleService
         }
     }
 
+    public function republish(Trip $trip, User $actor): void
+    {
+        if ($trip->getDriver()?->getId() !== $actor->getId()) {
+            throw new \DomainException('Only the trip owner can republish it');
+        }
+        if ($trip->getStatus() !== TripStatus::Cancelled) {
+            throw new \DomainException('Only a cancelled trip can be republished');
+        }
+        if ($trip->getCompletedAt() !== null) {
+            throw new \DomainException('A completed trip cannot be republished');
+        }
+
+        $trip->setStatus(TripStatus::Published);
+        $this->em->flush();
+    }
+
     private function autoCompleteAfterMinutes(): int
     {
         $setting = $this->em->find(PlatformSetting::class, 1);

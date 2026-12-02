@@ -55,6 +55,33 @@ class TripLifecycleServiceTest extends KernelTestCase
         self::assertTrue($this->service->isCompleted($this->trip, $now));
     }
 
+    public function testOwnerRepublishesACancelledTrip(): void
+    {
+        $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        $this->em->flush();
+
+        $this->service->republish($this->trip, $this->driver);
+
+        self::assertSame(\App\Entity\TripStatus::Published, $this->trip->getStatus());
+    }
+
+    public function testRepublishRefusesAPublishedTrip(): void
+    {
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Only a cancelled trip can be republished');
+        $this->service->republish($this->trip, $this->driver);
+    }
+
+    public function testRepublishRefusesANonOwner(): void
+    {
+        $this->trip->setStatus(\App\Entity\TripStatus::Cancelled);
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Only the trip owner can republish it');
+        $this->service->republish($this->trip, $this->user('republish-outsider@example.com'));
+    }
+
     public function testOnlyTheOwnerCanCompleteTheTrip(): void
     {
         $other = $this->user('not-owner@example.com');

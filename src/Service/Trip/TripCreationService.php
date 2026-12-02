@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\Trip;
 
+use App\Entity\Booking;
 use App\Entity\City;
 use App\Entity\PlatformSetting;
 use App\Entity\Trip;
 use App\Entity\TripStop;
+use App\Entity\TripStatus;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Service\Money\Cents;
@@ -73,6 +75,64 @@ final class TripCreationService
         $this->attachStops($trip, $stops, $preview, $legPrices, $departureAt, $arrivalAt);
 
         $this->em->persist($trip);
+        $this->em->flush();
+
+        return $trip;
+    }
+
+    public function edit(
+        Trip $trip,
+        User $actor,
+        Vehicle $vehicle,
+        City $departureCity,
+        City $arrivalCity,
+        array $intermediateCities,
+        \DateTimeImmutable $departureAt,
+        \DateTimeImmutable $arrivalAt,
+        int $seatsOffered,
+        string $pricePerSeat,
+    ): Trip {
+        if ($trip->getDriver()?->getId() !== $actor->getId()) {
+            throw new \DomainException('Only the trip owner can edit it');
+        }
+        if ($trip->getStatus() !== TripStatus::Published) {
+            throw new \DomainException('A cancelled trip is republished, not edited');
+        }
+        if ($this->em->getRepository(Booking::class)->count(['trip' => $trip]) > 0) {
+            throw new \DomainException('A trip with at least one reservation is immutable');
+        }
+
+        $this->guardChain($departureCity, $arrivalCity, $intermediateCities);
+        $this->guardVehicle($actor, $vehicle, $seatsOffered);
+        $this->guardTimes($departureAt, $arrivalAt);
+
+        $stops = [$departureCity, ...$intermediateCities, $arrivalCity];
+        $preview = $this->previewService->preview($stops, $this->setting()->getSuggestedPricePerKm());
+        if ($preview->totalKmMeters <= 0) {
+            throw new \DomainException('The route returned an empty distance');
+        }
+
+        $totalCents = Cents::fromDecimal($pricePerSeat);
+        $pricePerKmCents = (int) round($totalCents * 1000 / $preview->totalKmMeters);
+        $this->guardPriceCorridor($pricePerKmCents, $totalCents, $preview->totalKmMeters);
+        $legPrices = PriceDistribution::distribute($totalCents, $preview->legKmMeters);
+
+        $trip->setVehicle($vehicle);
+        $trip->setDepartureCity($departureCity);
+        $trip->setArrivalCity($arrivalCity);
+        $trip->setDepartureAt($departureAt);
+        $trip->setArrivalAt($arrivalAt);
+        $trip->setTotalKm(self::metersToKm($preview->totalKmMeters));
+        $trip->setPricePerSeat(Cents::toDecimal($totalCents));
+        $trip->setPricePerKm(Cents::toPerKmDecimal($pricePerKmCents));
+        $trip->setSeatsOffered($seatsOffered);
+        $trip->setRouteGeometry($preview->geometry);
+        $trip->setDistanceEstimated($preview->estimated);
+
+        $trip->getStops()->clear();
+        $this->em->flush();
+        $this->attachStops($trip, $stops, $preview, $legPrices, $departureAt, $arrivalAt);
+
         $this->em->flush();
 
         return $trip;
