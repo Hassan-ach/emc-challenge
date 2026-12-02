@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes véhicules{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <div class="page-head">
+        <h1>Mes véhicules</h1>
+        <a class="btn btn-primary" href="{{ path('app_vehicle_new') }}">Ajouter</a>
+    </div>
+    {% if vehicles is empty %}
+        <p class="muted">Enregistrez un véhicule pour publier un trajet.</p>
+    {% else %}
+        <ul class="result-list">
+            {% for vehicle in vehicles %}
+                <li class="result-card">
+                    <div>
+                        <p class="result-cities">{{ vehicle.brand }} {{ vehicle.model }}</p>
+                        <p class="muted">{{ vehicle.plate }} · {{ vehicle.seats }} places</p>
+                    </div>
+                    <a class="btn" href="{{ path('app_vehicle_edit', { id: vehicle.id }) }}">Modifier</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}
