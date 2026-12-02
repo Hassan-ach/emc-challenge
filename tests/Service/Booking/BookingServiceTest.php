@@ -108,7 +108,7 @@ class BookingServiceTest extends KernelTestCase
         self::assertSame('80.00', $late->getPrice());
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('boarding');
+        $this->expectExceptionMessage('error.booking.boarding_closed');
 
         $this->service->book(
             $rider,
@@ -135,7 +135,7 @@ class BookingServiceTest extends KernelTestCase
     public function testDriverCannotBookTheirOwnTrip(): void
     {
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('own trip');
+        $this->expectExceptionMessage('error.booking.own_trip');
 
         $this->service->book(
             passenger: $this->driver,
@@ -168,7 +168,7 @@ class BookingServiceTest extends KernelTestCase
         $passenger = $this->passenger('rider4@example.com');
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('boarding');
+        $this->expectExceptionMessage('error.booking.boarding_closed');
 
         $this->service->book(
             passenger: $passenger,
@@ -190,7 +190,7 @@ class BookingServiceTest extends KernelTestCase
         self::assertSame(2, $first->getSeats());
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('seats');
+        $this->expectExceptionMessage('error.booking.no_seats');
 
         $this->service->book($rider2, $this->trip, 0, 1, 1, $now);
     }
@@ -215,7 +215,7 @@ class BookingServiceTest extends KernelTestCase
         $this->service->book($rider, $this->trip, 0, 1, 1, $now);
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('overlapping');
+        $this->expectExceptionMessage('error.booking.overlapping');
 
         $this->service->book($rider, $this->trip, 0, 2, 1, $now);
     }
@@ -235,7 +235,7 @@ class BookingServiceTest extends KernelTestCase
         $now = new \DateTimeImmutable('2026-12-02 12:00:00', new \DateTimeZone('UTC'));
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Positions outside the stop chain of this trip');
+        $this->expectExceptionMessage('error.booking.positions');
         $this->service->book($rider, $this->trip, 0, 3, 1, $now);
     }
 

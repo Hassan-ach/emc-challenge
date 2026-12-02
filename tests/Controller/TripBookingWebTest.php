@@ -49,6 +49,23 @@ final class TripBookingWebTest extends WebTestCase
         self::assertSame(BookingStatus::Confirmed, $booking->getStatus());
     }
 
+    public function testPassengerWithAnOverlappingBookingSeesATranslatedRefusal(): void
+    {
+        $client = static::createClient();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $fx = new UiFixtures($em);
+        $trip = $this->seedTrip($fx);
+        $passenger = $fx->user('rider.overlap@example.com');
+        $fx->book($passenger, $trip, 0, 2, 1, new \DateTimeImmutable('2026-12-02 08:00:00', new \DateTimeZone('UTC')));
+        $client->loginUser($passenger);
+
+        $crawler = $client->request('GET', '/trips/'.$trip->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('button[type="submit"]');
+        self::assertSelectorTextContains('[data-overlap]', 'recouvre');
+        self::assertStringNotContainsString('overlapping', $crawler->filter('[data-overlap]')->text());
+    }
+
     public function testDriverCannotBookOwnTrip(): void
     {
         $client = static::createClient();

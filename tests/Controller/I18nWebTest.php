@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class I18nWebTest extends WebTestCase
 {
@@ -60,5 +61,24 @@ final class I18nWebTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="en"]');
         self::assertSelectorTextContains('h1', 'Search for a trip');
+    }
+
+    public function testBookingDomainErrorsHaveCatalogEntries(): void
+    {
+        static::createClient();
+        $translator = static::getContainer()->get(TranslatorInterface::class);
+
+        self::assertSame(
+            'Vous avez déjà une réservation confirmée qui recouvre cette portion de trajet.',
+            $translator->trans('error.booking.overlapping', [], 'messages', 'fr')
+        );
+        self::assertSame(
+            'You already have a confirmed booking that covers this portion of the trip.',
+            $translator->trans('error.booking.overlapping', [], 'messages', 'en')
+        );
+        self::assertSame(
+            'لديك بالفعل حجز مؤكد يغطي هذا الجزء من الرحلة.',
+            $translator->trans('error.booking.overlapping', [], 'messages', 'ar')
+        );
     }
 }

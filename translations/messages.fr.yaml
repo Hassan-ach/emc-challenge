@@ -149,6 +149,7 @@ trip:
     position: "pos."
     pay: Confirmer et payer (simulation)
     simulated: "Paiement simulé : la réservation naît confirmée et payée."
+    see_bookings: Voir mes réservations
 status:
     published: published
     cancelled: cancelled
@@ -225,6 +226,17 @@ flash:
     vehicle_updated: Véhicule mis à jour.
     welcome: Bienvenue. Votre compte est prêt.
     admin_trip_cancelled: Trajet annulé via le service d’annulation.
+error:
+    booking:
+        seats_range: Une réservation concerne 1 à 4 places.
+        order: L’arrêt d’embarquement doit précéder l’arrêt d’arrivée.
+        trip_not_found: Trajet introuvable.
+        closed: Ce trajet n’est plus ouvert à la réservation.
+        own_trip: Vous ne pouvez pas réserver votre propre trajet.
+        boarding_closed: La réservation se ferme à l’heure d’embarquement de l’arrêt de départ.
+        overlapping: Vous avez déjà une réservation confirmée qui recouvre cette portion de trajet.
+        no_seats: Plus assez de places sur cette portion.
+        positions: Arrêts hors de la chaîne de ce trajet.
 refund:
     tier:
         full: "Plus de 24 h avant l’embarquement : remboursement intégral"

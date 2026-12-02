@@ -50,15 +50,16 @@
 
         {% if isAdmin %}
             <p class="flash flash-bad">{{ 'trip.admin_cannot'|trans }}</p>
+        {% elseif not app.user %}
+            <p><a href="{{ path('app_login') }}">{{ 'trip.login_to_book'|trans }}</a> {{ 'trip.login_to_book_suffix'|trans }}</p>
         {% elseif not canBook %}
-            {% if app.user %}
-                <p class="muted">{{ 'trip.own_trip'|trans }}</p>
-            {% else %}
-                <p><a href="{{ path('app_login') }}">{{ 'trip.login_to_book'|trans }}</a> {{ 'trip.login_to_book_suffix'|trans }}</p>
-            {% endif %}
+            <p class="muted">{{ 'trip.own_trip'|trans }}</p>
+        {% elseif hasOverlappingBooking %}
+            <p class="flash flash-bad" data-overlap>{{ 'error.booking.overlapping'|trans }}</p>
+            <p><a href="{{ path('app_my_bookings') }}">{{ 'trip.see_bookings'|trans }}</a></p>
         {% endif %}
 
-        {% if canBook %}
+        {% if canBook and not hasOverlappingBooking %}
             <ol class="compact-stops">
                 {% for stop in stops %}
                     <li>{{ 'trip.position'|trans }} {{ stop.position }} — {{ stop.city.name }}</li>

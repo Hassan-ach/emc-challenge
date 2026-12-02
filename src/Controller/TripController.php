@@ -47,6 +47,10 @@ final class TripController extends AbstractController
             'action' => $this->generateUrl('app_trip_book', ['id' => $trip->getId()]),
         ]);
 
+        $user = $this->getUser();
+        $hasOverlappingBooking = $user instanceof User
+            && $reads->passengerHasOverlappingBooking($user, $trip, $from, $to);
+
         $setting = $em->find(\App\Entity\PlatformSetting::class, 1);
 
         $mapStops = [];
@@ -70,8 +74,9 @@ final class TripController extends AbstractController
             'toPosition' => $to,
             'driverRating' => $trip->getDriver() !== null ? $reviews->ratingFor($trip->getDriver()) : null,
             'marginMinutes' => $setting?->getTimeMarginMinutes() ?? 15,
-            'canBook' => $this->getUser() instanceof User && $this->isGranted(TripVoter::BOOK, $trip),
-            'isAdmin' => $this->getUser() instanceof Admin,
+            'canBook' => $user instanceof User && $this->isGranted(TripVoter::BOOK, $trip),
+            'hasOverlappingBooking' => $hasOverlappingBooking,
+            'isAdmin' => $user instanceof Admin,
         ]);
     }
 

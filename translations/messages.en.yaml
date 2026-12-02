@@ -149,6 +149,7 @@ trip:
     position: "pos."
     pay: Confirm and pay (simulation)
     simulated: "Simulated payment: the booking is born confirmed and paid."
+    see_bookings: See my bookings
 status:
     published: published
     cancelled: cancelled
@@ -225,6 +226,17 @@ flash:
     vehicle_updated: Vehicle updated.
     welcome: Welcome. Your account is ready.
     admin_trip_cancelled: Trip cancelled through the cancellation service.
+error:
+    booking:
+        seats_range: A booking holds 1 to 4 seats.
+        order: The boarding stop must come before the drop-off stop.
+        trip_not_found: Trip not found.
+        closed: This trip is not open for booking.
+        own_trip: A driver cannot book their own trip.
+        boarding_closed: Booking closes at the boarding time of the departure stop.
+        overlapping: You already have a confirmed booking that covers this portion of the trip.
+        no_seats: Not enough seats left on this portion of the trip.
+        positions: Positions outside the stop chain of this trip.
 refund:
     tier:
         full: "More than 24 h before boarding: full refund"

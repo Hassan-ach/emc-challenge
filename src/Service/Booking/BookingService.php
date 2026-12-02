@@ -36,10 +36,10 @@ final class BookingService
         $tripId = $trip->getId();
 
         if ($seats < 1 || $seats > self::MAX_SEATS_PER_BOOKING) {
-            throw new \InvalidArgumentException('A booking holds 1 to 4 seats');
+            throw new \InvalidArgumentException('error.booking.seats_range');
         }
         if ($fromPosition >= $toPosition) {
-            throw new \InvalidArgumentException('The boarding stop must come before the drop-off stop');
+            throw new \InvalidArgumentException('error.booking.order');
         }
 
         $connection = $this->em->getConnection();
@@ -51,7 +51,7 @@ final class BookingService
                 [$tripId]
             );
             if ($lockedId === false) {
-                throw new \DomainException('Trip not found');
+                throw new \DomainException('error.booking.trip_not_found');
             }
 
             $tripRow = $connection->fetchAssociative(
@@ -59,10 +59,10 @@ final class BookingService
                 [$tripId]
             );
             if ($tripRow['status'] !== TripStatus::Published->value) {
-                throw new \DomainException('This trip is not open for booking');
+                throw new \DomainException('error.booking.closed');
             }
             if ((int) $tripRow['driver_id'] === $passengerId) {
-                throw new \DomainException('A driver cannot book their own trip');
+                throw new \DomainException('error.booking.own_trip');
             }
 
             $this->guardPositions($tripId, $fromPosition, $toPosition);
@@ -73,7 +73,7 @@ final class BookingService
             );
             $nowUtc = $now->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
             if ($nowUtc >= (string) $boardingAt) {
-                throw new \DomainException('Booking closes at the boarding time of the departure stop');
+                throw new \DomainException('error.booking.boarding_closed');
             }
 
             $activeBookings = $connection->fetchAllAssociative(
@@ -86,7 +86,7 @@ final class BookingService
 
             foreach ($activeBookings as $active) {
                 if ((int) $active['passenger_id'] === $passengerId) {
-                    throw new \DomainException('This passenger already has an overlapping booking on this trip');
+                    throw new \DomainException('error.booking.overlapping');
                 }
             }
 
@@ -99,10 +99,7 @@ final class BookingService
                     }
                 }
                 if ($occupied + $seats > $seatsOffered) {
-                    throw new \DomainException(sprintf(
-                        'Not enough seats left on segment %d of this trip',
-                        $segment
-                    ));
+                    throw new \DomainException('error.booking.no_seats');
                 }
             }
 
@@ -149,7 +146,7 @@ final class BookingService
             [$tripId]
         );
         if ($fromPosition < 0 || $toPosition > $maxPosition) {
-            throw new \InvalidArgumentException('Positions outside the stop chain of this trip');
+            throw new \InvalidArgumentException('error.booking.positions');
         }
     }
 
@@ -161,7 +158,7 @@ final class BookingService
             [$tripId, $fromPosition, $toPosition]
         );
         if (count($legPrices) !== $toPosition - $fromPosition) {
-            throw new \InvalidArgumentException('Positions outside the stop chain of this trip');
+            throw new \InvalidArgumentException('error.booking.positions');
         }
 
         return array_sum(array_map(

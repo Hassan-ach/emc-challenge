@@ -82,6 +82,30 @@ final class TripReadService
         ]) > 0;
     }
 
+    public function passengerHasOverlappingBooking(
+        User $passenger,
+        Trip $trip,
+        int $fromPosition,
+        int $toPosition,
+    ): bool {
+        $count = (int) $this->em->getRepository(Booking::class)->createQueryBuilder('b')
+            ->select('COUNT(b.id)')
+            ->where('b.trip = :trip')
+            ->andWhere('b.passenger = :passenger')
+            ->andWhere('b.status = :status')
+            ->andWhere('b.fromPosition < :toPosition')
+            ->andWhere('b.toPosition > :fromPosition')
+            ->setParameter('trip', $trip->getId())
+            ->setParameter('passenger', $passenger->getId())
+            ->setParameter('status', BookingStatus::Confirmed)
+            ->setParameter('toPosition', $toPosition)
+            ->setParameter('fromPosition', $fromPosition)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $count > 0;
+    }
+
     public function seatsAvailable(Trip $trip, int $fromPosition, int $toPosition): int
     {
         $bookings = $this->confirmedBookingsFor($trip);
