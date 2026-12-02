@@ -1,8 +1,6 @@
 # Platform decisions
 
 > **Functional only.** This file records the decisions that define how the platform
-> must behave. It is edited only with the owner's approval: new decisions are appended
-> at the end, and decisions are never silently rewritten.
 > The domain model lives in [`MODELE.md`](./MODELE.md), the physical schema in
 > [`ERD.md`](./ERD.md).
 
