@@ -29,4 +29,24 @@ final class GeocodingService
             return $result;
         });
     }
+
+    /**
+     * @return list<CitySuggestion>
+     */
+    public function searchCities(string $query, int $limit = 8): array
+    {
+        $normalized = mb_strtolower(trim($query));
+        if (mb_strlen($normalized) < 3) {
+            return [];
+        }
+
+        $cacheKey = 'geocode_search_'.sha1($normalized.'|'.$limit);
+
+        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($normalized, $limit): array {
+            $results = $this->nominatim->search($normalized, $limit);
+            $item->expiresAfter($results === [] ? 3600 : self::CACHE_TTL_SECONDS);
+
+            return $results;
+        });
+    }
 }

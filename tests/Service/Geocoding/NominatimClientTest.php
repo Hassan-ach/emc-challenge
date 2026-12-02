@@ -27,7 +27,10 @@ final class NominatimClientTest extends TestCase
         $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
         $result = $nominatim->geocode('Marrakech');
 
-        self::assertStringContainsString('/search?q=Marrakech&format=jsonv2&limit=1&addressdetails=0', $requests[0]);
+        self::assertStringContainsString('/search?', $requests[0]);
+        self::assertStringContainsString('q=Marrakech', $requests[0]);
+        self::assertStringContainsString('countrycodes=ma', $requests[0]);
+        self::assertStringContainsString('limit=1', $requests[0]);
         self::assertSame('User-Agent: covoiturage-regional/1.0 (demo)', $capturedOptions[0]['normalized_headers']['user-agent'][0]);
         self::assertNotNull($result);
     }
@@ -69,6 +72,36 @@ final class NominatimClientTest extends TestCase
         $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
 
         self::assertNull($nominatim->geocode('Marrakech'));
+    }
+
+    public function testSearchParsesSeveralResultsWithRegion(): void
+    {
+        $client = new MockHttpClient(fn (): MockResponse => new MockResponse(
+            (string) json_encode([
+                [
+                    'display_name' => 'Marrakech, Marrakech-Safi, Maroc',
+                    'name' => 'Marrakech',
+                    'lat' => '31.629472',
+                    'lon' => '-7.981084',
+                    'address' => ['state' => 'Marrakech-Safi'],
+                ],
+                [
+                    'display_name' => 'Marra, Maroc',
+                    'name' => 'Marra',
+                    'lat' => '30.100000',
+                    'lon' => '-8.200000',
+                    'address' => ['state' => 'Souss-Massa'],
+                ],
+            ])
+        ));
+        $nominatim = new NominatimClient($client, new NullLogger(), 'https://nominatim.openstreetmap.org', 0);
+
+        $results = $nominatim->search('mar', 5);
+
+        self::assertCount(2, $results);
+        self::assertSame('Marrakech', $results[0]->name);
+        self::assertSame('Marrakech-Safi', $results[0]->region);
+        self::assertSame('Marra', $results[1]->name);
     }
 
     private static function payload(): array

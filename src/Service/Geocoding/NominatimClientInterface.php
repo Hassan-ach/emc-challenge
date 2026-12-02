@@ -7,4 +7,9 @@ namespace App\Service\Geocoding;
 interface NominatimClientInterface
 {
     public function geocode(string $query): ?GeocodedCity;
+
+    /**
+     * @return list<CitySuggestion>
+     */
+    public function search(string $query, int $limit = 8): array;
 }

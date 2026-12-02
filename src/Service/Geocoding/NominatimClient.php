@@ -21,12 +21,71 @@ final class NominatimClient implements NominatimClientInterface
 
     public function geocode(string $query): ?GeocodedCity
     {
-        $this->paceRequest();
-        $url = sprintf(
-            '%s/search?q=%s&format=jsonv2&limit=1&addressdetails=0',
-            rtrim($this->baseUrl, '/'),
-            rawurlencode($query)
+        $suggestions = $this->search($query, 1);
+        if ($suggestions === []) {
+            return null;
+        }
+
+        $first = $suggestions[0];
+
+        return new GeocodedCity(
+            name: $first->name,
+            latitude: $first->latitude,
+            longitude: $first->longitude,
         );
+    }
+
+    public function search(string $query, int $limit = 8): array
+    {
+        $limit = max(1, min($limit, 10));
+        $payload = $this->fetchSearchPayload($query, $limit, true);
+        if ($payload === null) {
+            return [];
+        }
+
+        $suggestions = [];
+        foreach ($payload as $row) {
+            if (!isset($row['lat'], $row['lon'])) {
+                continue;
+            }
+            if (!is_numeric($row['lat']) || !is_numeric($row['lon'])) {
+                continue;
+            }
+
+            $name = is_string($row['name'] ?? null) && $row['name'] !== ''
+                ? $row['name']
+                : $this->nameFromDisplay($row['display_name'] ?? null, $query);
+            $label = is_string($row['display_name'] ?? null) && $row['display_name'] !== ''
+                ? $row['display_name']
+                : $name;
+            $region = $this->extractRegion($row['address'] ?? null);
+
+            $suggestions[] = new CitySuggestion(
+                label: $label,
+                name: $name,
+                region: $region,
+                latitude: number_format((float) $row['lat'], 6, '.', ''),
+                longitude: number_format((float) $row['lon'], 6, '.', ''),
+            );
+        }
+
+        return $suggestions;
+    }
+
+    /**
+     * @return list<array<string, mixed>>|null
+     */
+    private function fetchSearchPayload(string $query, int $limit, bool $withAddressDetails): ?array
+    {
+        $this->paceRequest();
+        $params = [
+            'q' => $query,
+            'format' => 'jsonv2',
+            'limit' => (string) $limit,
+            'addressdetails' => $withAddressDetails ? '1' : '0',
+            'countrycodes' => 'ma',
+        ];
+        $url = sprintf('%s/search?%s', rtrim($this->baseUrl, '/'), http_build_query($params));
 
         try {
             $response = $this->client->request('GET', $url, [
@@ -43,20 +102,34 @@ final class NominatimClient implements NominatimClientInterface
             return null;
         }
 
-        if ($payload === [] || !isset($payload[0]['lat'], $payload[0]['lon'])) {
+        return $payload;
+    }
+
+    private function nameFromDisplay(mixed $displayName, string $fallback): string
+    {
+        if (!is_string($displayName) || $displayName === '') {
+            return $fallback;
+        }
+
+        $parts = array_map(trim(...), explode(',', $displayName));
+
+        return $parts[0] !== '' ? $parts[0] : $fallback;
+    }
+
+    private function extractRegion(mixed $address): ?string
+    {
+        if (!is_array($address)) {
             return null;
         }
 
-        $first = $payload[0];
-        if (!is_numeric($first['lat']) || !is_numeric($first['lon'])) {
-            return null;
+        foreach (['state', 'region', 'province', 'county'] as $key) {
+            $value = $address[$key] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                return trim($value);
+            }
         }
 
-        return new GeocodedCity(
-            name: is_string($first['name']) && $first['name'] !== '' ? $first['name'] : $query,
-            latitude: number_format((float) $first['lat'], 6, '.', ''),
-            longitude: number_format((float) $first['lon'], 6, '.', '')
-        );
+        return null;
     }
 
     private function paceRequest(): void

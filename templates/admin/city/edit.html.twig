@@ -1,0 +1,11 @@
+{% extends '@EasyAdmin/crud/edit.html.twig' %}
+
+{% block edit_form %}
+    {% include 'admin/city/_city_search_panel.html.twig' %}
+    {{ parent() }}
+{% endblock %}
+
+{% block body_javascript %}
+    {{ parent() }}
+    <script src="{{ asset('js/admin-city-search.js') }}"></script>
+{% endblock %}

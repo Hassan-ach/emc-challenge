@@ -279,6 +279,11 @@ admin:
         published: Published
         finished: Finished
         cancelled: Cancelled
+    city:
+        search_label: Search for a city
+        search_placeholder: e.g. Marrakech, Agadir, Fes…
+        search_help: Pick an OpenStreetMap result (Morocco). Name, region and coordinates are filled in for you.
+        coordinates_hidden_help: Filled automatically by the search above.
 flash:
     booking_confirmed: Booking confirmed. The simulated payment was recorded.
     booking_cancelled: Booking cancelled.

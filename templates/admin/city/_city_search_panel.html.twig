@@ -1,0 +1,37 @@
+{% trans_default_domain 'messages' %}
+<style>
+    .ea-new-City .city-coordinates-field,
+    .ea-edit-City .city-coordinates-field {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .city-search-panel { margin-bottom: 1.5rem; max-width: 36rem; }
+    .city-search-input { width: 100%; padding: 0.5rem 0.75rem; }
+    .city-search-results { list-style: none; padding: 0; margin: 0.5rem 0 0; border: 1px solid var(--border-color, #ddd); border-radius: 6px; }
+    .city-search-result { display: block; width: 100%; text-align: left; padding: 0.5rem 0.75rem; border: 0; background: transparent; cursor: pointer; }
+    .city-search-result:hover { background: var(--form-input-hover-bg, #f4f4f4); }
+</style>
+<div
+    class="city-search-panel"
+    data-city-search
+    data-city-search-url="{{ city_search_url }}"
+    data-city-search-min="{{ 3 }}"
+>
+    <label class="city-search-label" for="city-search-input">{{ 'admin.city.search_label'|trans }}</label>
+    <input
+        id="city-search-input"
+        type="search"
+        class="city-search-input"
+        autocomplete="off"
+        placeholder="{{ 'admin.city.search_placeholder'|trans }}"
+    >
+    <p class="city-search-help">{{ 'admin.city.search_help'|trans }}</p>
+    <ul class="city-search-results" data-city-search-results hidden></ul>
+</div>

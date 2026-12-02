@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Geocoding;
 
+use App\Service\Geocoding\CitySuggestion;
 use App\Service\Geocoding\GeocodedCity;
 use App\Service\Geocoding\GeocodingService;
 use App\Service\Geocoding\NominatimClientInterface;
@@ -27,6 +28,11 @@ final class GeocodingServiceTest extends KernelTestCase
                 ++$this->counter->calls;
 
                 return new GeocodedCity('Marrakech', '31.629472', '-7.981084');
+            }
+
+            public function search(string $query, int $limit = 8): array
+            {
+                return [];
             }
         };
 
@@ -57,6 +63,11 @@ final class GeocodingServiceTest extends KernelTestCase
 
                 return null;
             }
+
+            public function search(string $query, int $limit = 8): array
+            {
+                return [];
+            }
         };
 
         $service = new GeocodingService($fake, $container->get('cache.app'));
@@ -66,6 +77,40 @@ final class GeocodingServiceTest extends KernelTestCase
 
         self::assertNull($first);
         self::assertNull($second);
+        self::assertSame(1, $counter->calls);
+    }
+
+    public function testSearchCitiesCachesResultsAndIgnoresShortQueries(): void
+    {
+        $container = static::getContainer();
+        $counter = new class {
+            public int $calls = 0;
+        };
+        $fake = new class($counter) implements NominatimClientInterface {
+            public function __construct(private readonly object $counter)
+            {
+            }
+
+            public function geocode(string $query): ?GeocodedCity
+            {
+                return null;
+            }
+
+            public function search(string $query, int $limit = 8): array
+            {
+                ++$this->counter->calls;
+
+                return [
+                    new CitySuggestion('Marrakech, Maroc', 'Marrakech', 'Marrakech-Safi', '31.629472', '-7.981084'),
+                ];
+            }
+        };
+
+        $service = new GeocodingService($fake, $container->get('cache.app'));
+
+        self::assertSame([], $service->searchCities('ma'));
+        self::assertCount(1, $service->searchCities('marr'));
+        self::assertCount(1, $service->searchCities('marr'));
         self::assertSame(1, $counter->calls);
     }
 }
