@@ -72,8 +72,70 @@ final class VehicleManagementServiceTest extends KernelTestCase
     public function testRegisterRefusesAVehicleWithoutAPassengerSeat(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The vehicle must hold at least 2 seats');
+        $this->expectExceptionMessage('The vehicle must hold between 2 and 9 seats');
         $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 1);
+    }
+
+    public function testRegisterAcceptsNineSeats(): void
+    {
+        $vehicle = $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 9);
+
+        self::assertSame(9, $vehicle->getSeats());
+    }
+
+    public function testRegisterRefusesTenSeats(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The vehicle must hold between 2 and 9 seats');
+        $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 10);
+    }
+
+    public function testUpdateRefusesAPlateHeldByAnotherVehicle(): void
+    {
+        $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 5);
+        $vehicleB = $this->service->register($this->owner, 'Renault', 'Clio', 'BB-222-BB', 4);
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('A vehicle already exists with this plate');
+        $this->service->update($vehicleB, $this->owner, 'Renault', 'Clio', 'AA-111-AA', 4);
+    }
+
+    public function testUpdateRefusesInvalidSeats(): void
+    {
+        $vehicle = $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 5);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The vehicle must hold between 2 and 9 seats');
+        $this->service->update($vehicle, $this->owner, 'Dacia', 'Logan', 'AA-111-AA', 10);
+    }
+
+    public function testUpdateRefusesAnOverlongPlate(): void
+    {
+        $vehicle = $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 5);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->update($vehicle, $this->owner, 'Dacia', 'Logan', 'AA-111-AA-XYZ-1234567', 5);
+    }
+
+    public function testUpdateRefusesABlankBrand(): void
+    {
+        $vehicle = $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 5);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->service->update($vehicle, $this->owner, '   ', 'Logan', 'AA-111-AA', 5);
+    }
+
+    public function testTheUpdateTransactionLocksTheVehicleRowFirst(): void
+    {
+        $vehicle = $this->service->register($this->owner, 'Dacia', 'Logan', 'AA-111-AA', 5);
+        $collector = self::getContainer()->get('App\Testing\SqlCollectorMiddleware.default');
+        $collector->reset();
+
+        $this->service->update($vehicle, $this->owner, 'Dacia', 'Sandero', 'AA-111-AA', 5);
+
+        self::assertStringContainsString('FROM vehicle', $collector->statements[0]);
+        self::assertStringContainsString('WHERE id = ?', $collector->statements[0]);
+        self::assertStringContainsString('FOR UPDATE', $collector->statements[0]);
     }
 
     public function testUpdateChangesTheFieldsForTheOwner(): void

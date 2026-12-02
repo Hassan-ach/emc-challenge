@@ -14,6 +14,7 @@ final class VehicleManagementService
     private const MAX_MODEL_LENGTH = 60;
     private const MAX_PLATE_LENGTH = 20;
     private const MIN_SEATS = 2;
+    private const MAX_SEATS = 9;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -78,6 +79,8 @@ final class VehicleManagementService
         $connection->beginTransaction();
 
         try {
+            $connection->fetchOne('SELECT id FROM vehicle WHERE id = ? FOR UPDATE', [$vehicle->getId()]);
+
             $existingId = $connection->fetchOne(
                 'SELECT id FROM vehicle WHERE plate = ? FOR UPDATE',
                 [$plate]
@@ -102,7 +105,7 @@ final class VehicleManagementService
         }
     }
 
-    private function assertPlateAvailable($connection, string $plate): void
+    private function assertPlateAvailable(\Doctrine\DBAL\Connection $connection, string $plate): void
     {
         $existing = $connection->fetchOne('SELECT id FROM vehicle WHERE plate = ? FOR UPDATE', [$plate]);
         if ($existing !== false) {
@@ -138,10 +141,11 @@ final class VehicleManagementService
 
     private function guardSeats(int $seats): void
     {
-        if ($seats < self::MIN_SEATS) {
+        if ($seats < self::MIN_SEATS || $seats > self::MAX_SEATS) {
             throw new \InvalidArgumentException(sprintf(
-                'The vehicle must hold at least %d seats',
-                self::MIN_SEATS
+                'The vehicle must hold between %d and %d seats',
+                self::MIN_SEATS,
+                self::MAX_SEATS
             ));
         }
     }
