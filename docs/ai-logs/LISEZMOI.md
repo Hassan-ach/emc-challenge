@@ -10,6 +10,7 @@ indépendantes ont été utilisées pour contrôler le résultat.
 
 - `prompts.md` — demandes adressées à l'assistant, dans leur ordre chronologique.
 - `session-notes.md` — ce qui a été fait, corrigé et vérifié pendant les deux dernières séances.
+- `session.json` — le même parcours sous forme structurée, sans données personnelles.
 
 Les chemins locaux, identifiants de session et informations personnelles ont été retirés.
 Aucune clé d'API ni donnée privée ne figure dans ces fichiers.
