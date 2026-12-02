@@ -41,7 +41,7 @@ final class SecurityFlowTest extends WebTestCase
 
         $this->submitLogin('admin@example.com', 'admin-pass-123');
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/admin');
         self::assertStringContainsString('ROLE_ADMIN', implode(',', $this->roles()));
     }
 
@@ -88,6 +88,32 @@ final class SecurityFlowTest extends WebTestCase
 
         self::assertResponseRedirects('/login');
         self::assertSame([], $this->roles());
+    }
+
+    public function testAdminLoginAfterDriverRouteGoesToBackOffice(): void
+    {
+        $this->createAdmin('admin-target@example.com', 'admin-pass-123');
+        $this->client->request('GET', '/driver/trips/new');
+        self::assertResponseRedirects('/login');
+
+        $this->submitLogin('admin-target@example.com', 'admin-pass-123');
+
+        self::assertResponseRedirects('/admin');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testUserLoginAfterAdminRouteGoesHome(): void
+    {
+        $this->createUser('user-target@example.com', 'secret-pass-123');
+        $this->client->request('GET', '/admin');
+        self::assertResponseRedirects('/login');
+
+        $this->submitLogin('user-target@example.com', 'secret-pass-123');
+
+        self::assertResponseRedirects('/');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
     }
 
     public function testLogoutEndsTheSession(): void
