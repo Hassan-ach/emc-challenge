@@ -8,6 +8,7 @@ use App\Entity\Admin;
 use App\Entity\Trip;
 use App\Entity\TripStatus;
 use App\Service\Booking\CancellationService;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -17,6 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
@@ -69,9 +71,9 @@ final class TripCrudController extends AbstractCrudController
         yield DateTimeField::new('arrivalAt', 'Arrivée (UTC)');
         yield IntegerField::new('seatsOffered', 'Places');
         yield TextField::new('pricePerSeat', 'Prix / place');
-        yield TextField::new('status', 'Statut')->formatValue(
-            static fn ($value, Trip $trip): string => $trip->getStatus()->value
-        );
+        yield ChoiceField::new('status', 'Statut')
+            ->hideOnForm()
+            ->renderAsBadges();
     }
 
     public function persistEntity(\Doctrine\ORM\EntityManagerInterface $entityManager, $entityInstance): void
@@ -89,6 +91,7 @@ final class TripCrudController extends AbstractCrudController
         throw new \DomainException('Trips cannot be deleted from the back-office');
     }
 
+    #[AdminRoute]
     public function cancelTrip(AdminContext $context, AdminUrlGenerator $adminUrlGenerator): Response
     {
         $trip = $context->getEntity()->getInstance();
