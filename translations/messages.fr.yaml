@@ -1,0 +1,240 @@
+nav:
+    skip: Aller au contenu
+    main: Principale
+    language: Langue
+    search: Rechercher
+    publish: Publier
+    bookings: Réservations
+    vehicles: Véhicules
+    admin: Back-office
+    login: Connexion
+    register: Créer un compte
+    logout: Déconnexion
+brand:
+    tagline: covoiturage régional
+    title: Rihla — covoiturage régional
+topbar:
+    offer: Covoiturage interurbain au Maroc · places par tronçon · paiement simulé
+    timezone: Horaires affichés en heure de Casablanca
+footer:
+    pitch: La même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité du véhicule.
+    travel: Voyager
+    search: Rechercher un trajet
+    drive: Conduire
+    publish: Publier un trajet
+    vehicles: Gérer les véhicules
+    driver_space: Espace conducteur
+    platform: Plateforme
+    prices: Prix en MAD, sans commission
+    extras: Annulation et avis intégrés
+    copy: Rihla · démo locale · pas de paiement réel ni de notifications.
+home:
+    title: Covoiturage régional
+    eyebrow: Interurbain · Maroc
+    lede: Publiez un trajet avec des étapes, réservez une portion. La même place se revend d’un tronçon à l’autre — jamais au-delà de la capacité.
+    search: Chercher un trajet
+    sketch_title: Exemple de chaîne d’arrêts
+    sketch_note: Occupation calculée par tronçon. Une place peut être vendue plusieurs fois sur des portions successives.
+    stat_seats: places par réservation
+    stat_stops: arrêts intermédiaires max.
+    stat_price: prix figé à la réservation
+    stat_refund: paliers d’annulation
+    how_title: Comment ça marche
+    how_lead: Un seul parcours de réservation, un seul service d’annulation, une carte lue depuis l’itinéraire enregistré.
+    step1_title: Cherchez une portion
+    step1_body: Ville de départ, d’arrivée et date. Seuls les trajets avec au moins une place sur votre portion apparaissent.
+    step2_title: Réservez 1 à 4 places
+    step2_body: Le paiement est simulé. La réservation naît confirmée, le prix de la portion est copié et ne change plus.
+    step3_title: Voyagez, puis notez
+    step3_body: Après le trajet, passager et conducteur s’évaluent mutuellement. L’annulation suit les paliers 100 % / 50 % / 0 %.
+    corridors_title: Corridors fréquents
+    corridors_lead: Des liaisons du jeu de démo, prêtes à chercher.
+    via_essaouira: Via Essaouira
+    short_trip: Trajet court
+    editable: Sans réservation · modifiable par le conducteur
+    guarantees_title: Ce que la plateforme garantit
+    guarantees_lead: Les mêmes règles côté passager, conducteur et back-office.
+    g1_title: Occupation par tronçon
+    g1_body: Une place vendue Marrakech–Essaouira peut être revendue Essaouira–Agadir. Jamais plus que les sièges du véhicule.
+    g2_title: Prix figé
+    g2_body: Le tarif de la portion est copié sur la réservation. Plus de surprise si le conducteur change le prix du trajet.
+    g3_title: Annulation unique
+    g3_body: 100 % avant 24 h, 50 % entre 24 h et 2 h, 0 % ensuite — calculé sur l’heure d’embarquement de l’arrêt.
+    g4_title: Carte enregistrée
+    g4_body: L’itinéraire est figé à la publication. La fiche trajet affiche la géométrie stockée, pas un nouvel appel réseau.
+    faq_title: Questions fréquentes
+    faq1_q: Puis-je réserver seulement une portion du trajet ?
+    faq1_a: Oui. Vous choisissez l’arrêt d’embarquement et l’arrêt d’arrivée. La recherche n’affiche que les trajets avec au moins une place sur cette portion.
+    faq2_q: Le paiement est-il réel ?
+    faq2_a: "Non. C’est une simulation : la réservation naît confirmée et « payée ». Les remboursements suivent les paliers sans mouvement bancaire."
+    faq3_q: Un conducteur peut-il réserver son propre trajet ?
+    faq3_a: Non. Un compte administrateur ne peut pas réserver non plus. Un même compte utilisateur peut en revanche conduire et réserver d’autres trajets.
+    cta_title: Vous avez une voiture ?
+    cta_body: Enregistrez un véhicule, prévisualisez l’itinéraire, publiez un prix dans la bande plateforme.
+    open_admin: Ouvrir le back-office
+demo:
+    title: Comptes de démo
+    passwords: "Mot de passe utilisateurs : userpass · admin : adminpass"
+    admin: Admin
+    driver_amine: Conducteur Amine
+    driver_salma: Conductrice Salma
+    passenger_sofia: Passagère Sofia
+    passenger_yassine: Passager Yassine
+    search_hint: "Recherche : Marrakech → Agadir le %agadir% · Casablanca → Rabat le %rabat%."
+search:
+    title: Rechercher un trajet
+    page_title: Recherche de trajets
+    eyebrow: Passagers
+    submit: Chercher
+    results: Résultats
+    empty: Aucun trajet avec au moins une place sur cette portion.
+    departure: Départ
+    full_trip: / place (trajet complet)
+    seats_on_portion: "%count% place(s) sur la portion"
+    driver: Conducteur
+    view: Voir le trajet
+    placeholder_from: Ville de départ
+    placeholder_to: Ville d’arrivée
+form:
+    departure: Départ
+    arrival: Arrivée
+    date: Date
+    email: Email
+    password: Mot de passe
+    first_name: Prénom
+    last_name: Nom
+    phone: Téléphone
+    confirm_password: Confirmer le mot de passe
+    passwords_mismatch: Les deux mots de passe doivent correspondre.
+    vehicle: Véhicule
+    intermediate_stops: Arrêts intermédiaires
+    intermediate_placeholder: Arrêt intermédiaire (optionnel)
+    seats_offered: Places proposées
+    price_per_seat: Prix par place (trajet complet, MAD)
+    boarding: Embarquement (position)
+    dropoff: Descente (position)
+    seats: Places
+    brand: Marque
+    model: Modèle
+    plate: Immatriculation
+    vehicle_seats: Places (véhicule)
+    rating: Note
+    comment: Commentaire (optionnel)
+login:
+    title: Connexion
+    eyebrow: Espace membre
+    lead: Compte passager, conducteur ou administration — une seule page.
+    submit: Se connecter
+    no_account: Pas encore de compte ?
+register:
+    title: Créer un compte
+    eyebrow: Nouveau compte
+    lead: Un même compte conduit et réserve. L’administration n’est pas ouverte ici.
+    submit: S’inscrire
+    has_account: Déjà inscrit ?
+    login: Se connecter
+trip:
+    number: Trajet n°%id%
+    per_seat: / place
+    estimated: Distance estimée
+    reviews: "%count% avis"
+    seats_offered: "%count% places proposées"
+    book_title: Réserver une portion
+    seats_left: "Places disponibles sur la portion sélectionnée :"
+    copied_price: "Prix copié à la réservation :"
+    admin_cannot: Un compte administrateur ne peut pas réserver.
+    own_trip: Vous ne pouvez pas réserver votre propre trajet.
+    login_to_book: Connectez-vous
+    login_to_book_suffix: pour réserver.
+    position: "pos."
+    pay: Confirmer et payer (simulation)
+    simulated: "Paiement simulé : la réservation naît confirmée et payée."
+status:
+    published: published
+    cancelled: cancelled
+booking:
+    title: Mes réservations
+    empty: Aucune réservation confirmée pour le moment.
+    portion: Portion
+    per_seat: / place
+    refund_estimated: "remboursement estimé :"
+    review: Laisser un avis
+    cancel: Annuler
+    cancel_confirm: Annuler cette réservation ?
+driver:
+    title: Mes trajets
+    empty: Aucun trajet publié.
+    publish: Publier un trajet
+    edit: Modifier le trajet
+    publish_lead: Le serveur propose un prix (distance × tarif de référence). La bande min/max s’applique à la publication.
+    add_stop: Ajouter un arrêt
+    suggested_rate: "Tarif de référence : %rate% MAD/km. Suggestion :"
+    save: Enregistrer
+    completed: terminé
+    sheet: Fiche
+    manifest: Manifeste
+    edit_action: Modifier
+    cancel: Annuler
+    cancel_confirm: Annuler ce trajet et rembourser tous les passagers ?
+    republish: Republier
+    complete: Marquer terminé
+    back: Retour aux trajets
+    no_bookings: Aucune réservation confirmée.
+    passenger: Passager
+    preview_hint: Choisissez au moins deux villes pour l’aperçu.
+vehicle:
+    title: Mes véhicules
+    add: Ajouter
+    add_title: Ajouter un véhicule
+    edit_title: Modifier le véhicule
+    empty: Enregistrez un véhicule pour publier un trajet.
+    seats: "%count% places"
+    edit: Modifier
+    save: Enregistrer
+review:
+    title: Laisser un avis
+    eyebrow: Après le trajet
+    lead: Notez l’autre participant de cette réservation. Un avis par réservation et par auteur.
+    submit: Publier l’avis
+profile:
+    eyebrow: Profil public
+    reviews: "%count% avis"
+    none: Pas encore d’avis.
+    by: par
+admin:
+    title: Back-office
+    dashboard: Tableau de bord
+    cities: Villes
+    settings: Paramètres
+    trips: Trajets
+    bookings: Réservations
+    reviews: Avis
+    public: Site public
+    intro: Villes, paramètres, trajets et réservations (lecture + annulation), avis (suppression uniquement). Toute écriture passe par les services métier.
+flash:
+    booking_confirmed: Réservation confirmée. Le paiement simulé a été enregistré.
+    booking_cancelled: Réservation annulée.
+    trip_locked: "Ce trajet a déjà une réservation confirmée : il n’est plus modifiable."
+    trip_cancelled: Trajet annulé. Les passagers sont remboursés intégralement.
+    trip_completed: Trajet marqué comme terminé.
+    trip_republished: Trajet republié.
+    trip_published: Trajet publié.
+    trip_updated: Trajet mis à jour.
+    review_saved: Avis enregistré. Merci.
+    vehicle_saved: Véhicule enregistré.
+    vehicle_updated: Véhicule mis à jour.
+    welcome: Bienvenue. Votre compte est prêt.
+    admin_trip_cancelled: Trajet annulé via le service d’annulation.
+refund:
+    tier:
+        full: "Plus de 24 h avant l’embarquement : remboursement intégral"
+        half: "Entre 24 h et 2 h avant l’embarquement : 50 %"
+        none: "2 h ou moins avant l’embarquement : aucun remboursement"
+time:
+    approx: "≈ %time% (±%margin% min)"
+js:
+    preview_loading: Calcul de l’itinéraire…
+    preview_unavailable: Aperçu indisponible pour cette chaîne.
+    preview_estimated: "Distance estimée : %km% km"
+    preview_road: "Distance routière : %km% km"
+    preview_pick: Choisissez au moins deux villes pour l’aperçu.

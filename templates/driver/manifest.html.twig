@@ -1,27 +1,27 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Manifeste — {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}{% endblock %}
+{% block title %}{{ 'driver.manifest'|trans }} — {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}{% endblock %}
 
 {% block body %}
 <div class="wrap">
     <div class="page-head">
         <div>
-            <p class="eyebrow">Conducteur</p>
-            <h1>Manifeste</h1>
+            <p class="eyebrow">{{ 'footer.drive'|trans }}</p>
+            <h1>{{ 'driver.manifest'|trans }}</h1>
         </div>
-        <a class="btn" href="{{ path('app_driver_trips') }}">Retour aux trajets</a>
+        <a class="btn" href="{{ path('app_driver_trips') }}">{{ 'driver.back'|trans }}</a>
     </div>
     <p class="muted">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }} · {{ trip.departureAt|casablanca }}</p>
     {% if bookings is empty %}
-        <p>Aucune réservation confirmée.</p>
+        <p>{{ 'driver.no_bookings'|trans }}</p>
     {% else %}
         <table class="table">
             <thead>
                 <tr>
-                    <th>Passager</th>
-                    <th>Portion</th>
-                    <th>Places</th>
-                    <th>Prix / place</th>
+                    <th>{{ 'driver.passenger'|trans }}</th>
+                    <th>{{ 'booking.portion'|trans }}</th>
+                    <th>{{ 'form.seats'|trans }}</th>
+                    <th>{{ 'booking.per_seat'|trans }}</th>
                 </tr>
             </thead>
             <tbody>

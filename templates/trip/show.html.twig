@@ -5,22 +5,22 @@
 {% block body %}
 <div class="wrap trip-layout">
     <section>
-        <p class="eyebrow">Trajet n°{{ trip.id }} · {{ trip.status.value }}</p>
+        <p class="eyebrow">{{ 'trip.number'|trans({ '%id%': trip.id }) }} · {{ ('status.' ~ trip.status.value)|trans }}</p>
         <h1>{{ trip.departureCity.name }} <span aria-hidden="true">→</span> {{ trip.arrivalCity.name }}</h1>
         <p class="lede">
             {{ trip.departureAt|casablanca }} — {{ trip.arrivalAt|casablanca('H:i') }}
             · {{ trip.totalKm }} km
-            · {{ trip.pricePerSeat|mad }} / place
-            {% if trip.distanceEstimated %}<span class="pill">Distance estimée</span>{% endif %}
+            · {{ trip.pricePerSeat|mad }} {{ 'trip.per_seat'|trans }}
+            {% if trip.distanceEstimated %}<span class="pill">{{ 'trip.estimated'|trans }}</span>{% endif %}
         </p>
         <p>
-            Conducteur
+            {{ 'search.driver'|trans }}
             <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>
             {% if driverRating %}
-                · {{ driverRating.average }}/5 ({{ driverRating.count }} avis)
+                · {{ driverRating.average }}/5 ({{ 'trip.reviews'|trans({ '%count%': driverRating.count }) }})
             {% endif %}
         </p>
-        <p class="muted">{{ trip.vehicle }} · {{ trip.seatsOffered }} places proposées</p>
+        <p class="muted">{{ trip.vehicle }} · {{ 'trip.seats_offered'|trans({ '%count%': trip.seatsOffered }) }}</p>
 
         <ol class="stop-chain">
             {% for stop in stops %}
@@ -44,33 +44,33 @@
     </section>
 
     <aside class="panel">
-        <h2>Réserver une portion</h2>
-        <p class="muted">Places disponibles sur la portion sélectionnée : <strong>{{ seatsAvailable }}</strong></p>
-        <p>Prix copié à la réservation : <strong>{{ portionPrice|mad }}</strong> / place</p>
+        <h2>{{ 'trip.book_title'|trans }}</h2>
+        <p class="muted">{{ 'trip.seats_left'|trans }} <strong>{{ seatsAvailable }}</strong></p>
+        <p>{{ 'trip.copied_price'|trans }} <strong>{{ portionPrice|mad }}</strong> {{ 'trip.per_seat'|trans }}</p>
 
         {% if isAdmin %}
-            <p class="flash flash-bad">Un compte administrateur ne peut pas réserver.</p>
+            <p class="flash flash-bad">{{ 'trip.admin_cannot'|trans }}</p>
         {% elseif not canBook %}
             {% if app.user %}
-                <p class="muted">Vous ne pouvez pas réserver votre propre trajet.</p>
+                <p class="muted">{{ 'trip.own_trip'|trans }}</p>
             {% else %}
-                <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour réserver.</p>
+                <p><a href="{{ path('app_login') }}">{{ 'trip.login_to_book'|trans }}</a> {{ 'trip.login_to_book_suffix'|trans }}</p>
             {% endif %}
         {% endif %}
 
         {% if canBook %}
             <ol class="compact-stops">
                 {% for stop in stops %}
-                    <li>pos. {{ stop.position }} — {{ stop.city.name }}</li>
+                    <li>{{ 'trip.position'|trans }} {{ stop.position }} — {{ stop.city.name }}</li>
                 {% endfor %}
             </ol>
             {{ form_start(bookingForm, { attr: { class: 'stack' } }) }}
                 {{ form_row(bookingForm.fromPosition) }}
                 {{ form_row(bookingForm.toPosition) }}
                 {{ form_row(bookingForm.seats) }}
-                <button class="btn btn-primary" type="submit">Confirmer et payer (simulation)</button>
+                <button class="btn btn-primary" type="submit">{{ 'trip.pay'|trans }}</button>
             {{ form_end(bookingForm) }}
-            <p class="muted">Paiement simulé : la réservation naît confirmée et payée.</p>
+            <p class="muted">{{ 'trip.simulated'|trans }}</p>
         {% endif %}
     </aside>
 </div>

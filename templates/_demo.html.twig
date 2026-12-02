@@ -1,12 +1,15 @@
 <aside class="demo-card">
-    <h2>Comptes de démo</h2>
-    <p class="muted">Mot de passe utilisateurs : <strong>userpass</strong> · admin : <strong>adminpass</strong></p>
+    <h2>{{ 'demo.title'|trans }}</h2>
+    <p class="muted">{{ 'demo.passwords'|trans }}</p>
     <table>
-        <tr><td>Admin</td><td><code>admin@covoiturage.local</code></td></tr>
-        <tr><td>Conducteur Amine</td><td><code>amine@example.com</code></td></tr>
-        <tr><td>Conductrice Salma</td><td><code>salma@example.com</code></td></tr>
-        <tr><td>Passagère Sofia</td><td><code>sofia@example.com</code></td></tr>
-        <tr><td>Passager Yassine</td><td><code>yassine@example.com</code></td></tr>
+        <tr><td>{{ 'demo.admin'|trans }}</td><td><code>admin@covoiturage.local</code></td></tr>
+        <tr><td>{{ 'demo.driver_amine'|trans }}</td><td><code>amine@example.com</code></td></tr>
+        <tr><td>{{ 'demo.driver_salma'|trans }}</td><td><code>salma@example.com</code></td></tr>
+        <tr><td>{{ 'demo.passenger_sofia'|trans }}</td><td><code>sofia@example.com</code></td></tr>
+        <tr><td>{{ 'demo.passenger_yassine'|trans }}</td><td><code>yassine@example.com</code></td></tr>
     </table>
-    <p class="muted">Recherche : Marrakech → Agadir le {{ date('+5 days')|date('d/m/Y', 'Africa/Casablanca') }} · Casablanca → Rabat le {{ date('+2 days')|date('d/m/Y', 'Africa/Casablanca') }}.</p>
+    <p class="muted">{{ 'demo.search_hint'|trans({
+        '%agadir%': date('+5 days')|date('d/m/Y', 'Africa/Casablanca'),
+        '%rabat%': date('+2 days')|date('d/m/Y', 'Africa/Casablanca'),
+    }) }}</p>
 </aside>

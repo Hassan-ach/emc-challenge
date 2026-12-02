@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}{{ 'login.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap auth-layout">
     <section class="panel">
-        <p class="eyebrow">Espace membre</p>
-        <h1>Connexion</h1>
-        <p class="muted">Compte passager, conducteur ou administration — une seule page.</p>
+        <p class="eyebrow">{{ 'login.eyebrow'|trans }}</p>
+        <h1>{{ 'login.title'|trans }}</h1>
+        <p class="muted">{{ 'login.lead'|trans }}</p>
 
         {% if error %}
             <p class="flash flash-bad" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
@@ -17,19 +17,19 @@
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
             <div class="field">
-                <label for="email">Email</label>
+                <label for="email">{{ 'form.email'|trans }}</label>
                 <input type="email" id="email" name="email" value="{{ last_email }}" required autofocus autocomplete="username">
             </div>
 
             <div class="field">
-                <label for="password">Mot de passe</label>
+                <label for="password">{{ 'form.password'|trans }}</label>
                 <input type="password" id="password" name="password" required autocomplete="current-password">
             </div>
 
-            <button type="submit" class="btn btn-primary">Se connecter</button>
+            <button type="submit" class="btn btn-primary">{{ 'login.submit'|trans }}</button>
         </form>
 
-        <p class="muted">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        <p class="muted">{{ 'login.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a></p>
     </section>
     {% include '_demo.html.twig' %}
 </div>

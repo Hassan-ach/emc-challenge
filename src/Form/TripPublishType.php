@@ -34,26 +34,26 @@ final class TripPublishType extends AbstractType
                     ->where('v.owner = :owner')
                     ->setParameter('owner', $driver->getId())
                     ->orderBy('v.plate', 'ASC'),
-                'label' => 'Véhicule',
+                'label' => 'form.vehicle',
             ])
             ->add('departureCity', EntityType::class, [
                 'class' => City::class,
                 'choice_label' => 'name',
-                'label' => 'Départ',
-                'placeholder' => 'Ville de départ',
+                'label' => 'form.departure',
+                'placeholder' => 'search.placeholder_from',
             ])
             ->add('arrivalCity', EntityType::class, [
                 'class' => City::class,
                 'choice_label' => 'name',
-                'label' => 'Arrivée',
-                'placeholder' => 'Ville d’arrivée',
+                'label' => 'form.arrival',
+                'placeholder' => 'search.placeholder_to',
             ])
             ->add('intermediateCities', CollectionType::class, [
                 'entry_type' => EntityType::class,
                 'entry_options' => [
                     'class' => City::class,
                     'choice_label' => 'name',
-                    'placeholder' => 'Arrêt intermédiaire (optionnel)',
+                    'placeholder' => 'form.intermediate_placeholder',
                     'required' => false,
                     'label' => false,
                 ],
@@ -61,26 +61,26 @@ final class TripPublishType extends AbstractType
                 'allow_delete' => true,
                 'by_reference' => false,
                 'required' => false,
-                'label' => 'Arrêts intermédiaires',
+                'label' => 'form.intermediate_stops',
             ])
             ->add('departureAt', DateTimeType::class, [
                 'widget' => 'single_text',
-                'label' => 'Départ',
+                'label' => 'form.departure',
                 'view_timezone' => 'Africa/Casablanca',
                 'model_timezone' => 'UTC',
             ])
             ->add('arrivalAt', DateTimeType::class, [
                 'widget' => 'single_text',
-                'label' => 'Arrivée',
+                'label' => 'form.arrival',
                 'view_timezone' => 'Africa/Casablanca',
                 'model_timezone' => 'UTC',
             ])
             ->add('seatsOffered', IntegerType::class, [
-                'label' => 'Places proposées',
+                'label' => 'form.seats_offered',
                 'attr' => ['min' => 1],
             ])
             ->add('pricePerSeat', TextType::class, [
-                'label' => 'Prix par place (trajet complet, MAD)',
+                'label' => 'form.price_per_seat',
             ]);
     }
 

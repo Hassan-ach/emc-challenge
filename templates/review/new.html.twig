@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Laisser un avis{% endblock %}
+{% block title %}{{ 'review.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap narrow">
     <section class="panel">
-        <p class="eyebrow">Après le trajet</p>
-        <h1>Laisser un avis</h1>
-        <p class="muted">Notez l’autre participant de cette réservation. Un avis par réservation et par auteur.</p>
+        <p class="eyebrow">{{ 'review.eyebrow'|trans }}</p>
+        <h1>{{ 'review.title'|trans }}</h1>
+        <p class="muted">{{ 'review.lead'|trans }}</p>
         {{ form_start(form, { attr: { class: 'stack' } }) }}
             {{ form_errors(form) }}
             {{ form_widget(form) }}
-            <button class="btn btn-primary" type="submit">Publier l’avis</button>
+            <button class="btn btn-primary" type="submit">{{ 'review.submit'|trans }}</button>
         {{ form_end(form) }}
     </section>
 </div>

@@ -36,7 +36,7 @@ final class ReviewController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $reviews->create($booking, $user, $data->rating, $data->comment);
-                $this->addFlash('success', 'Avis enregistré. Merci.');
+                $this->addFlash('success', 'flash.review_saved');
 
                 return $this->redirectToRoute('app_my_bookings');
             } catch (\DomainException|\InvalidArgumentException $exception) {

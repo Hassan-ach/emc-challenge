@@ -50,7 +50,7 @@ final class BookingController extends AbstractController
 
         try {
             $cancellations->cancelByPassenger($booking, $this->currentUser());
-            $this->addFlash('success', 'Réservation annulée.');
+            $this->addFlash('success', 'flash.booking_cancelled');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }

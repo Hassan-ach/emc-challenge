@@ -24,17 +24,17 @@ final class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Rihla — back-office')
-            ->setLocales(['fr']);
+            ->setLocales(['fr', 'en', 'ar']);
     }
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkToDashboard('Tableau de bord', 'fa fa-home');
-        yield MenuItem::linkTo(CityCrudController::class, 'Villes', 'fa fa-map-marker');
-        yield MenuItem::linkTo(SettingsCrudController::class, 'Paramètres', 'fa fa-sliders');
-        yield MenuItem::linkTo(TripCrudController::class, 'Trajets', 'fa fa-route');
-        yield MenuItem::linkTo(BookingCrudController::class, 'Réservations', 'fa fa-ticket');
-        yield MenuItem::linkTo(ReviewCrudController::class, 'Avis', 'fa fa-star');
-        yield MenuItem::linkToUrl('Site public', 'fa fa-globe', '/');
+        yield MenuItem::linkToDashboard('admin.dashboard', 'fa fa-home');
+        yield MenuItem::linkTo(CityCrudController::class, 'admin.cities', 'fa fa-map-marker');
+        yield MenuItem::linkTo(SettingsCrudController::class, 'admin.settings', 'fa fa-sliders');
+        yield MenuItem::linkTo(TripCrudController::class, 'admin.trips', 'fa fa-route');
+        yield MenuItem::linkTo(BookingCrudController::class, 'admin.bookings', 'fa fa-ticket');
+        yield MenuItem::linkTo(ReviewCrudController::class, 'admin.reviews', 'fa fa-star');
+        yield MenuItem::linkToUrl('admin.public', 'fa fa-globe', '/');
     }
 }

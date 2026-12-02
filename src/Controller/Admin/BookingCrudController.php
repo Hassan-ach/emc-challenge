@@ -101,7 +101,7 @@ final class BookingCrudController extends AbstractCrudController
 
         try {
             $this->cancellations->cancelTrip($booking->getTrip(), $actor);
-            $this->addFlash('success', 'Trajet annulé via le service d’annulation.');
+            $this->addFlash('success', 'flash.admin_trip_cancelled');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('danger', $exception->getMessage());
         }

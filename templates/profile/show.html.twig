@@ -5,12 +5,12 @@
 {% block body %}
 <div class="wrap narrow">
     <section class="panel">
-        <p class="eyebrow">Profil public</p>
+        <p class="eyebrow">{{ 'profile.eyebrow'|trans }}</p>
         <h1>{{ profile.displayName }}</h1>
         {% if rating %}
-            <p class="lede">{{ rating.average }}/5 · {{ rating.count }} avis</p>
+            <p class="lede">{{ rating.average }}/5 · {{ 'profile.reviews'|trans({ '%count%': rating.count }) }}</p>
         {% else %}
-            <p class="muted">Pas encore d’avis.</p>
+            <p class="muted">{{ 'profile.none'|trans }}</p>
         {% endif %}
         {% if reviews is empty %}
         {% else %}
@@ -18,7 +18,7 @@
                 {% for review in reviews %}
                     <li>
                         <strong>{{ review.rating }}/5</strong>
-                        <span class="muted">par {{ review.author.displayName }} · {{ review.createdAt|casablanca('d/m/Y') }}</span>
+                        <span class="muted">{{ 'profile.by'|trans }} {{ review.author.displayName }} · {{ review.createdAt|casablanca('d/m/Y') }}</span>
                         {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
                     </li>
                 {% endfor %}

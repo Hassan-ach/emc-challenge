@@ -1,18 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes trajets{% endblock %}
+{% block title %}{{ 'driver.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap">
     <div class="page-head">
         <div>
-            <p class="eyebrow">Conducteur</p>
-            <h1>Mes trajets</h1>
+            <p class="eyebrow">{{ 'footer.drive'|trans }}</p>
+            <h1>{{ 'driver.title'|trans }}</h1>
         </div>
-        <a class="btn btn-primary" href="{{ path('app_driver_trip_new') }}">Publier un trajet</a>
+        <a class="btn btn-primary" href="{{ path('app_driver_trip_new') }}">{{ 'driver.publish'|trans }}</a>
     </div>
     {% if trips is empty %}
-        <p class="muted">Aucun trajet publié.</p>
+        <p class="muted">{{ 'driver.empty'|trans }}</p>
     {% else %}
         <ul class="result-list">
             {% for trip in trips %}
@@ -21,33 +21,33 @@
                         <p class="result-cities">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
                         <p class="muted">
                             {{ trip.departureAt|casablanca }}
-                            · {{ trip.status.value }}
-                            {% if lifecycle.isCompleted(trip) %}· terminé{% endif %}
+                            · {{ ('status.' ~ trip.status.value)|trans }}
+                            {% if lifecycle.isCompleted(trip) %}· {{ 'driver.completed'|trans }}{% endif %}
                             · {{ trip.pricePerSeat|mad }}
                         </p>
                     </div>
                     <div class="actions">
-                        <a class="btn btn-small" href="{{ path('app_trip_show', { id: trip.id }) }}">Fiche</a>
-                        <a class="btn btn-small" href="{{ path('app_driver_trip_manifest', { id: trip.id }) }}">Manifeste</a>
+                        <a class="btn btn-small" href="{{ path('app_trip_show', { id: trip.id }) }}">{{ 'driver.sheet'|trans }}</a>
+                        <a class="btn btn-small" href="{{ path('app_driver_trip_manifest', { id: trip.id }) }}">{{ 'driver.manifest'|trans }}</a>
                         {% if not reads.hasConfirmedBookings(trip) and trip.completedAt is null %}
-                            <a class="btn btn-small" href="{{ path('app_driver_trip_edit', { id: trip.id }) }}">Modifier</a>
+                            <a class="btn btn-small" href="{{ path('app_driver_trip_edit', { id: trip.id }) }}">{{ 'driver.edit_action'|trans }}</a>
                         {% endif %}
                         {% if trip.status.value == 'published' and trip.completedAt is null %}
-                            <form method="post" action="{{ path('app_driver_trip_cancel', { id: trip.id }) }}" onsubmit="return confirm('Annuler ce trajet et rembourser tous les passagers ?');">
+                            <form method="post" action="{{ path('app_driver_trip_cancel', { id: trip.id }) }}" onsubmit="return confirm({{ 'driver.cancel_confirm'|trans|json_encode|raw }});">
                                 <input type="hidden" name="_token" value="{{ csrf_token('cancel_trip_' ~ trip.id) }}">
-                                <button class="btn btn-small btn-danger" type="submit">Annuler</button>
+                                <button class="btn btn-small btn-danger" type="submit">{{ 'driver.cancel'|trans }}</button>
                             </form>
                         {% endif %}
                         {% if trip.status.value == 'cancelled' and trip.completedAt is null %}
                             <form method="post" action="{{ path('app_driver_trip_republish', { id: trip.id }) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('republish_trip_' ~ trip.id) }}">
-                                <button class="btn btn-small" type="submit">Republier</button>
+                                <button class="btn btn-small" type="submit">{{ 'driver.republish'|trans }}</button>
                             </form>
                         {% endif %}
                         {% if trip.status.value == 'published' and not lifecycle.isCompleted(trip) %}
                             <form method="post" action="{{ path('app_driver_trip_complete', { id: trip.id }) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('complete_trip_' ~ trip.id) }}">
-                                <button class="btn btn-small" type="submit">Marquer terminé</button>
+                                <button class="btn btn-small" type="submit">{{ 'driver.complete'|trans }}</button>
                             </form>
                         {% endif %}
                     </div>

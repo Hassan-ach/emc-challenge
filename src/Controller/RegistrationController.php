@@ -41,7 +41,7 @@ final class RegistrationController extends AbstractController
                 );
                 $security->login($user);
 
-                $this->addFlash('success', 'Bienvenue. Votre compte est prêt.');
+                $this->addFlash('success', 'flash.welcome');
 
                 return $this->redirectToRoute('app_home');
             } catch (\DomainException|\InvalidArgumentException $exception) {

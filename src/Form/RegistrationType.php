@@ -18,18 +18,18 @@ final class RegistrationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName', TextType::class, ['label' => 'Prénom'])
-            ->add('lastName', TextType::class, ['label' => 'Nom'])
-            ->add('email', EmailType::class, ['label' => 'E-mail'])
+            ->add('firstName', TextType::class, ['label' => 'form.first_name'])
+            ->add('lastName', TextType::class, ['label' => 'form.last_name'])
+            ->add('email', EmailType::class, ['label' => 'form.email'])
             ->add('phone', TextType::class, [
-                'label' => 'Téléphone',
+                'label' => 'form.phone',
                 'required' => false,
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
-                'invalid_message' => 'Les deux mots de passe doivent correspondre.',
-                'first_options' => ['label' => 'Mot de passe'],
-                'second_options' => ['label' => 'Confirmer le mot de passe'],
+                'invalid_message' => 'form.passwords_mismatch',
+                'first_options' => ['label' => 'form.password'],
+                'second_options' => ['label' => 'form.confirm_password'],
             ]);
     }
 

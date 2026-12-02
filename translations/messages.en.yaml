@@ -1,0 +1,240 @@
+nav:
+    skip: Skip to content
+    main: Main
+    language: Language
+    search: Search
+    publish: Publish
+    bookings: Bookings
+    vehicles: Vehicles
+    admin: Back office
+    login: Sign in
+    register: Create an account
+    logout: Sign out
+brand:
+    tagline: regional carpooling
+    title: Rihla — regional carpooling
+topbar:
+    offer: Intercity carpooling in Morocco · seats by segment · simulated payment
+    timezone: Times shown in Casablanca time
+footer:
+    pitch: The same seat can be resold from one segment to the next, never beyond the vehicle’s capacity.
+    travel: Travel
+    search: Search for a trip
+    drive: Drive
+    publish: Publish a trip
+    vehicles: Manage vehicles
+    driver_space: Driver space
+    platform: Platform
+    prices: Prices in MAD, no commission
+    extras: Cancellation and reviews included
+    copy: Rihla · local demo · no real payments or notifications.
+home:
+    title: Regional carpooling
+    eyebrow: Intercity · Morocco
+    lede: Publish a trip with stops, book a portion. The same seat can be resold from one segment to the next — never beyond capacity.
+    search: Search for a trip
+    sketch_title: Sample stop chain
+    sketch_note: Occupancy is computed per segment. A seat can be sold several times on successive portions.
+    stat_seats: seats per booking
+    stat_stops: intermediate stops max.
+    stat_price: price frozen at booking
+    stat_refund: cancellation tiers
+    how_title: How it works
+    how_lead: One booking path, one cancellation service, a map read from the stored route.
+    step1_title: Search a portion
+    step1_body: Departure city, arrival city and date. Only trips with at least one seat on your portion appear.
+    step2_title: Book 1 to 4 seats
+    step2_body: Payment is simulated. The booking is born confirmed, and the portion price is copied and never changes.
+    step3_title: Ride, then review
+    step3_body: After the trip, passenger and driver rate each other. Cancellation follows the 100% / 50% / 0% tiers.
+    corridors_title: Popular corridors
+    corridors_lead: Demo links ready to search.
+    via_essaouira: Via Essaouira
+    short_trip: Short trip
+    editable: No bookings · editable by the driver
+    guarantees_title: What the platform guarantees
+    guarantees_lead: The same rules for passenger, driver and back office.
+    g1_title: Occupancy per segment
+    g1_body: A seat sold Marrakech–Essaouira can be resold Essaouira–Agadir. Never more than the vehicle’s seats.
+    g2_title: Frozen price
+    g2_body: The portion fare is copied onto the booking. No surprise if the driver later changes the trip price.
+    g3_title: One cancellation path
+    g3_body: 100% before 24 h, 50% between 24 h and 2 h, 0% after — based on the boarding stop time.
+    g4_title: Stored map
+    g4_body: The route is frozen at publication. The trip page reads stored geometry, not a new network call.
+    faq_title: Frequently asked questions
+    faq1_q: Can I book only a portion of the trip?
+    faq1_a: Yes. You choose the boarding stop and the drop-off stop. Search only shows trips with at least one seat on that portion.
+    faq2_q: Is payment real?
+    faq2_a: "No. It is a simulation: the booking is born confirmed and “paid”. Refunds follow the tiers with no bank movement."
+    faq3_q: Can a driver book their own trip?
+    faq3_a: No. An admin account cannot book either. The same user account can drive and book other trips.
+    cta_title: Got a car?
+    cta_body: Register a vehicle, preview the route, publish a price inside the platform band.
+    open_admin: Open the back office
+demo:
+    title: Demo accounts
+    passwords: "User password: userpass · admin: adminpass"
+    admin: Admin
+    driver_amine: Driver Amine
+    driver_salma: Driver Salma
+    passenger_sofia: Passenger Sofia
+    passenger_yassine: Passenger Yassine
+    search_hint: "Search: Marrakech → Agadir on %agadir% · Casablanca → Rabat on %rabat%."
+search:
+    title: Search for a trip
+    page_title: Trip search
+    eyebrow: Passengers
+    submit: Search
+    results: Results
+    empty: No trip with at least one seat on this portion.
+    departure: Departure
+    full_trip: / seat (full trip)
+    seats_on_portion: "%count% seat(s) on the portion"
+    driver: Driver
+    view: View trip
+    placeholder_from: Departure city
+    placeholder_to: Arrival city
+form:
+    departure: Departure
+    arrival: Arrival
+    date: Date
+    email: Email
+    password: Password
+    first_name: First name
+    last_name: Last name
+    phone: Phone
+    confirm_password: Confirm password
+    passwords_mismatch: The two passwords must match.
+    vehicle: Vehicle
+    intermediate_stops: Intermediate stops
+    intermediate_placeholder: Intermediate stop (optional)
+    seats_offered: Seats offered
+    price_per_seat: Price per seat (full trip, MAD)
+    boarding: Boarding (position)
+    dropoff: Drop-off (position)
+    seats: Seats
+    brand: Brand
+    model: Model
+    plate: Plate
+    vehicle_seats: Seats (vehicle)
+    rating: Rating
+    comment: Comment (optional)
+login:
+    title: Sign in
+    eyebrow: Member space
+    lead: Passenger, driver or admin — a single page.
+    submit: Sign in
+    no_account: No account yet?
+register:
+    title: Create an account
+    eyebrow: New account
+    lead: The same account drives and books. Administration is not opened here.
+    submit: Sign up
+    has_account: Already registered?
+    login: Sign in
+trip:
+    number: Trip #%id%
+    per_seat: / seat
+    estimated: Estimated distance
+    reviews: "%count% reviews"
+    seats_offered: "%count% seats offered"
+    book_title: Book a portion
+    seats_left: "Seats left on the selected portion:"
+    copied_price: "Price copied at booking:"
+    admin_cannot: An administrator account cannot book.
+    own_trip: You cannot book your own trip.
+    login_to_book: Sign in
+    login_to_book_suffix: to book.
+    position: "pos."
+    pay: Confirm and pay (simulation)
+    simulated: "Simulated payment: the booking is born confirmed and paid."
+status:
+    published: published
+    cancelled: cancelled
+booking:
+    title: My bookings
+    empty: No confirmed booking yet.
+    portion: Portion
+    per_seat: / seat
+    refund_estimated: "estimated refund:"
+    review: Leave a review
+    cancel: Cancel
+    cancel_confirm: Cancel this booking?
+driver:
+    title: My trips
+    empty: No published trip.
+    publish: Publish a trip
+    edit: Edit the trip
+    publish_lead: The server suggests a price (distance × reference rate). The min/max band applies at publication.
+    add_stop: Add a stop
+    suggested_rate: "Reference rate: %rate% MAD/km. Suggestion:"
+    save: Save
+    completed: completed
+    sheet: Trip page
+    manifest: Manifest
+    edit_action: Edit
+    cancel: Cancel
+    cancel_confirm: Cancel this trip and refund all passengers?
+    republish: Republish
+    complete: Mark completed
+    back: Back to trips
+    no_bookings: No confirmed booking.
+    passenger: Passenger
+    preview_hint: Choose at least two cities for the preview.
+vehicle:
+    title: My vehicles
+    add: Add
+    add_title: Add a vehicle
+    edit_title: Edit the vehicle
+    empty: Register a vehicle to publish a trip.
+    seats: "%count% seats"
+    edit: Edit
+    save: Save
+review:
+    title: Leave a review
+    eyebrow: After the trip
+    lead: Rate the other participant of this booking. One review per booking and author.
+    submit: Publish the review
+profile:
+    eyebrow: Public profile
+    reviews: "%count% reviews"
+    none: No reviews yet.
+    by: by
+admin:
+    title: Back office
+    dashboard: Dashboard
+    cities: Cities
+    settings: Settings
+    trips: Trips
+    bookings: Bookings
+    reviews: Reviews
+    public: Public site
+    intro: Cities, settings, trips and bookings (read + cancel), reviews (delete only). Every write goes through domain services.
+flash:
+    booking_confirmed: Booking confirmed. The simulated payment was recorded.
+    booking_cancelled: Booking cancelled.
+    trip_locked: "This trip already has a confirmed booking: it can no longer be edited."
+    trip_cancelled: Trip cancelled. Passengers are fully refunded.
+    trip_completed: Trip marked as completed.
+    trip_republished: Trip republished.
+    trip_published: Trip published.
+    trip_updated: Trip updated.
+    review_saved: Review saved. Thank you.
+    vehicle_saved: Vehicle saved.
+    vehicle_updated: Vehicle updated.
+    welcome: Welcome. Your account is ready.
+    admin_trip_cancelled: Trip cancelled through the cancellation service.
+refund:
+    tier:
+        full: "More than 24 h before boarding: full refund"
+        half: "Between 24 h and 2 h before boarding: 50%"
+        none: "2 h or less before boarding: no refund"
+time:
+    approx: "≈ %time% (±%margin% min)"
+js:
+    preview_loading: Computing the route…
+    preview_unavailable: Preview unavailable for this chain.
+    preview_estimated: "Estimated distance: %km% km"
+    preview_road: "Road distance: %km% km"
+    preview_pick: Choose at least two cities for the preview.

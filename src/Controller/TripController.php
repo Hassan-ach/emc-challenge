@@ -93,7 +93,7 @@ final class TripController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $bookingService->book($user, $trip, $data->fromPosition, $data->toPosition, $data->seats);
-                $this->addFlash('success', 'Réservation confirmée. Le paiement simulé a été enregistré.');
+                $this->addFlash('success', 'flash.booking_confirmed');
 
                 return $this->redirectToRoute('app_my_bookings');
             } catch (\DomainException|\InvalidArgumentException $exception) {

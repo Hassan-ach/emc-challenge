@@ -103,7 +103,7 @@ final class TripCrudController extends AbstractCrudController
 
         try {
             $this->cancellations->cancelTrip($trip, $actor);
-            $this->addFlash('success', 'Trajet annulé. Les passagers sont remboursés intégralement.');
+            $this->addFlash('success', 'flash.trip_cancelled');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('danger', $exception->getMessage());
         }

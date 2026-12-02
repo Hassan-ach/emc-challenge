@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap trip-layout">
     <section class="panel">
-        <p class="eyebrow">Conducteur</p>
-        <h1>{{ title }}</h1>
-        <p class="muted">Le serveur propose un prix (distance × tarif de référence). La bande min/max s’applique à la publication.</p>
+        <p class="eyebrow">{{ 'footer.drive'|trans }}</p>
+        <h1>{{ title|trans }}</h1>
+        <p class="muted">{{ 'driver.publish_lead'|trans }}</p>
         {{ form_start(form, {
             attr: {
                 class: 'stack',
@@ -33,19 +33,19 @@
                 <div data-preview-target="intermediates">
                     {{ form_widget(form.intermediateCities) }}
                 </div>
-                <button type="button" class="btn btn-small" data-action="preview#addStop">Ajouter un arrêt</button>
+                <button type="button" class="btn btn-small" data-action="preview#addStop">{{ 'driver.add_stop'|trans }}</button>
             </div>
             {{ form_row(form.departureAt) }}
             {{ form_row(form.arrivalAt) }}
             {{ form_row(form.seatsOffered) }}
             {{ form_row(form.pricePerSeat, { attr: { 'data-preview-target': 'price' } }) }}
-            <p class="muted">Tarif de référence : {{ suggestedRate }} MAD/km. Suggestion : <strong data-preview-target="suggestion">—</strong></p>
-            <button class="btn btn-primary" type="submit">{{ trip ? 'Enregistrer' : 'Publier' }}</button>
+            <p class="muted">{{ 'driver.suggested_rate'|trans({ '%rate%': suggestedRate }) }} <strong data-preview-target="suggestion">—</strong></p>
+            <button class="btn btn-primary" type="submit">{{ trip ? 'driver.save'|trans : 'nav.publish'|trans }}</button>
         {{ form_end(form) }}
     </section>
     <aside>
         <div class="map" data-preview-target="map" data-controller="map"></div>
-        <p class="muted" data-preview-target="status">Choisissez au moins deux villes pour l’aperçu.</p>
+        <p class="muted" data-preview-target="status">{{ 'driver.preview_hint'|trans }}</p>
     </aside>
 </div>
 {% endblock %}

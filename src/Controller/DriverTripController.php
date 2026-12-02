@@ -54,7 +54,7 @@ final class DriverTripController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted(TripVoter::EDIT, $trip);
         if ($reads->hasConfirmedBookings($trip)) {
-            $this->addFlash('error', 'Ce trajet a déjà une réservation confirmée : il n’est plus modifiable.');
+            $this->addFlash('error', 'flash.trip_locked');
 
             return $this->redirectToRoute('app_driver_trips');
         }
@@ -70,7 +70,7 @@ final class DriverTripController extends AbstractController
 
         try {
             $cancellations->cancelTrip($trip, $this->currentUser());
-            $this->addFlash('success', 'Trajet annulé. Les passagers sont remboursés intégralement.');
+            $this->addFlash('success', 'flash.trip_cancelled');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
@@ -86,7 +86,7 @@ final class DriverTripController extends AbstractController
 
         try {
             $lifecycle->complete($trip, $this->currentUser());
-            $this->addFlash('success', 'Trajet marqué comme terminé.');
+            $this->addFlash('success', 'flash.trip_completed');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
@@ -102,7 +102,7 @@ final class DriverTripController extends AbstractController
 
         try {
             $lifecycle->republish($trip, $this->currentUser());
-            $this->addFlash('success', 'Trajet republié.');
+            $this->addFlash('success', 'flash.trip_republished');
         } catch (\DomainException|\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
@@ -164,7 +164,7 @@ final class DriverTripController extends AbstractController
                         $data->seatsOffered,
                         $this->normalizePrice($data->pricePerSeat),
                     );
-                    $this->addFlash('success', 'Trajet publié.');
+                    $this->addFlash('success', 'flash.trip_published');
                 } else {
                     $creation->edit(
                         $trip,
@@ -178,7 +178,7 @@ final class DriverTripController extends AbstractController
                         $data->seatsOffered,
                         $this->normalizePrice($data->pricePerSeat),
                     );
-                    $this->addFlash('success', 'Trajet mis à jour.');
+                    $this->addFlash('success', 'flash.trip_updated');
                 }
 
                 return $this->redirectToRoute('app_driver_trips');
@@ -194,7 +194,7 @@ final class DriverTripController extends AbstractController
             'form' => $form,
             'trip' => $trip,
             'suggestedRate' => $setting?->getSuggestedPricePerKm() ?? '0.725',
-            'title' => $trip === null ? 'Publier un trajet' : 'Modifier le trajet',
+            'title' => $trip === null ? 'driver.publish' : 'driver.edit',
         ]);
     }
 

@@ -45,9 +45,9 @@ final class CancellationService
         };
 
         $label = match ($percent) {
-            100 => 'Plus de 24 h avant l’embarquement : remboursement intégral',
-            50 => 'Entre 24 h et 2 h avant l’embarquement : 50 %',
-            default => '2 h ou moins avant l’embarquement : aucun remboursement',
+            100 => 'refund.tier.full',
+            50 => 'refund.tier.half',
+            default => 'refund.tier.none',
         };
 
         return new RefundPreview(

@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 final class AppExtension extends AbstractExtension
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     public const DISPLAY_TIMEZONE = 'Africa/Casablanca';
 
     public function getFilters(): array
@@ -50,6 +56,9 @@ final class AppExtension extends AbstractExtension
             return $clock;
         }
 
-        return sprintf('≈ %s (±%d min)', $clock, $marginMinutes);
+        return $this->translator->trans('time.approx', [
+            '%time%' => $clock,
+            '%margin%' => $marginMinutes,
+        ]);
     }
 }

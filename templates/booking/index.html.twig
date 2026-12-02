@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes réservations{% endblock %}
+{% block title %}{{ 'booking.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap">
     <div class="page-head">
         <div>
-            <p class="eyebrow">Passagers</p>
-            <h1>Mes réservations</h1>
+            <p class="eyebrow">{{ 'search.eyebrow'|trans }}</p>
+            <h1>{{ 'booking.title'|trans }}</h1>
         </div>
     </div>
     {% if bookings is empty %}
-        <p class="muted">Aucune réservation confirmée pour le moment.</p>
+        <p class="muted">{{ 'booking.empty'|trans }}</p>
     {% else %}
         <ul class="result-list">
             {% for booking in bookings %}
@@ -21,18 +21,18 @@
                     <div>
                         <p class="result-cities">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
                         <p class="muted">
-                            Portion {{ booking.fromPosition }} → {{ booking.toPosition }}
-                            · {{ booking.seats }} place{{ booking.seats > 1 ? 's' : '' }}
-                            · {{ booking.price|mad }} / place
+                            {{ 'booking.portion'|trans }} {{ booking.fromPosition }} → {{ booking.toPosition }}
+                            · {{ booking.seats }} {{ 'form.seats'|trans|lower }}
+                            · {{ booking.price|mad }} {{ 'booking.per_seat'|trans }}
                         </p>
-                        <p class="muted">{{ preview.label }} — remboursement estimé : {{ preview.amount|mad }} ({{ preview.percent }} %)</p>
+                        <p class="muted">{{ preview.label|trans }} — {{ 'booking.refund_estimated'|trans }} {{ preview.amount|mad }} ({{ preview.percent }} %)</p>
                         {% if lifecycle.isCompleted(trip) and booking.id not in reviewedIds %}
-                            <p><a class="btn btn-small" href="{{ path('app_review_new', { id: booking.id }) }}">Laisser un avis</a></p>
+                            <p><a class="btn btn-small" href="{{ path('app_review_new', { id: booking.id }) }}">{{ 'booking.review'|trans }}</a></p>
                         {% endif %}
                     </div>
-                    <form method="post" action="{{ path('app_booking_cancel', { id: booking.id }) }}" onsubmit="return confirm('Annuler cette réservation ?');">
+                    <form method="post" action="{{ path('app_booking_cancel', { id: booking.id }) }}" onsubmit="return confirm({{ 'booking.cancel_confirm'|trans|json_encode|raw }});">
                         <input type="hidden" name="_token" value="{{ csrf_token('cancel_booking_' ~ booking.id) }}">
-                        <button class="btn btn-danger" type="submit">Annuler</button>
+                        <button class="btn btn-danger" type="submit">{{ 'booking.cancel'|trans }}</button>
                     </form>
                 </li>
             {% endfor %}

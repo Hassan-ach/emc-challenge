@@ -145,6 +145,37 @@ a:hover { color: var(--brand-dark); text-decoration: underline; }
     border-radius: 999px;
 }
 
+.lang-switch {
+    display: inline-flex;
+    gap: 0.35rem;
+    margin-inline-start: 0.4rem;
+    padding-inline-start: 0.6rem;
+    border-inline-start: 1px solid var(--line);
+}
+
+.lang-switch a {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+
+.lang-switch a.is-active {
+    color: var(--brand);
+    text-decoration: none;
+}
+
+html[dir="rtl"] {
+    font-family: "Noto Sans Arabic", var(--sans);
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] .brand strong,
+html[dir="rtl"] .result-cities {
+    font-family: "Noto Sans Arabic", var(--display);
+}
+
 .hero {
     position: relative;
     padding: 4.2rem 0 3.2rem;

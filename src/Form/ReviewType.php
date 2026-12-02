@@ -17,7 +17,7 @@ final class ReviewType extends AbstractType
     {
         $builder
             ->add('rating', ChoiceType::class, [
-                'label' => 'Note',
+                'label' => 'form.rating',
                 'choices' => [
                     '1' => 1,
                     '2' => 2,
@@ -28,7 +28,7 @@ final class ReviewType extends AbstractType
                 'expanded' => true,
             ])
             ->add('comment', TextareaType::class, [
-                'label' => 'Commentaire (optionnel)',
+                'label' => 'form.comment',
                 'required' => false,
                 'attr' => ['maxlength' => 500, 'rows' => 4],
             ]);

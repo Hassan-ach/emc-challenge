@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Créer un compte{% endblock %}
+{% block title %}{{ 'register.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap narrow">
     <section class="panel">
-        <p class="eyebrow">Nouveau compte</p>
-        <h1>Créer un compte</h1>
-        <p class="muted">Un même compte conduit et réserve. L’administration n’est pas ouverte ici.</p>
+        <p class="eyebrow">{{ 'register.eyebrow'|trans }}</p>
+        <h1>{{ 'register.title'|trans }}</h1>
+        <p class="muted">{{ 'register.lead'|trans }}</p>
         {{ form_start(form, { attr: { class: 'stack' } }) }}
             {{ form_errors(form) }}
             {{ form_row(form.firstName) }}
@@ -15,9 +15,9 @@
             {{ form_row(form.email) }}
             {{ form_row(form.phone) }}
             {{ form_row(form.plainPassword) }}
-            <button type="submit" class="btn btn-primary">S’inscrire</button>
+            <button type="submit" class="btn btn-primary">{{ 'register.submit'|trans }}</button>
         {{ form_end(form) }}
-        <p class="muted">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+        <p class="muted">{{ 'register.has_account'|trans }} <a href="{{ path('app_login') }}">{{ 'register.login'|trans }}</a></p>
     </section>
 </div>
 {% endblock %}

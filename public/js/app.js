@@ -1,4 +1,8 @@
 (function () {
+    function i18n(name) {
+        return document.documentElement.getAttribute('data-i18n-' + name) || '';
+    }
+
     function parseJson(value) {
         if (value === null || value === undefined || value === '' || value === 'null') {
             return null;
@@ -121,7 +125,7 @@
             return;
         }
         if (status) {
-            status.textContent = 'Calcul de l’itinéraire…';
+            status.textContent = i18n('preview-loading');
         }
         const response = await fetch(form.getAttribute('data-preview-url-value'), {
             method: 'POST',
@@ -133,7 +137,7 @@
         });
         if (!response.ok) {
             if (status) {
-                status.textContent = 'Aperçu indisponible pour cette chaîne.';
+                status.textContent = i18n('preview-unavailable');
             }
             return;
         }
@@ -145,9 +149,10 @@
             price.value = String(payload.suggestedPrice);
         }
         if (status) {
-            status.textContent = payload.estimated
-                ? 'Distance estimée : ' + payload.totalKm + ' km'
-                : 'Distance routière : ' + payload.totalKm + ' km';
+            status.textContent = (payload.estimated
+                ? i18n('preview-estimated')
+                : i18n('preview-road')
+            ).replace('%km%', String(payload.totalKm));
         }
         if (map) {
             redrawMap(map, payload.geometry, []);

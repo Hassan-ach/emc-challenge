@@ -16,11 +16,11 @@ final class VehicleType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('brand', TextType::class, ['label' => 'Marque'])
-            ->add('model', TextType::class, ['label' => 'Modèle'])
-            ->add('plate', TextType::class, ['label' => 'Immatriculation'])
+            ->add('brand', TextType::class, ['label' => 'form.brand'])
+            ->add('model', TextType::class, ['label' => 'form.model'])
+            ->add('plate', TextType::class, ['label' => 'form.plate'])
             ->add('seats', IntegerType::class, [
-                'label' => 'Places (véhicule)',
+                'label' => 'form.vehicle_seats',
                 'attr' => ['min' => 2, 'max' => 9],
             ]);
     }

@@ -1,13 +1,20 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html
+    lang="{{ app.request.locale }}"
+    dir="{{ app.request.locale == 'ar' ? 'rtl' : 'ltr' }}"
+    data-i18n-preview-loading="{{ 'js.preview_loading'|trans }}"
+    data-i18n-preview-unavailable="{{ 'js.preview_unavailable'|trans }}"
+    data-i18n-preview-estimated="{{ 'js.preview_estimated'|trans }}"
+    data-i18n-preview-road="{{ 'js.preview_road'|trans }}"
+>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Rihla — covoiturage régional{% endblock %}</title>
+        <title>{% block title %}{{ 'brand.title'|trans }}{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.05em%22 font-size=%2296%22>🚐</text></svg>">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         {% block stylesheets %}{% endblock %}
@@ -16,11 +23,11 @@
         {% block javascripts %}{% endblock %}
     </head>
     <body>
-        <a class="skip-link" href="#main">Aller au contenu</a>
+        <a class="skip-link" href="#main">{{ 'nav.skip'|trans }}</a>
         <div class="topbar">
             <div class="wrap">
-                <span>Covoiturage interurbain au Maroc · places par tronçon · paiement simulé</span>
-                <span>Horaires affichés en heure de Casablanca</span>
+                <span>{{ 'topbar.offer'|trans }}</span>
+                <span>{{ 'topbar.timezone'|trans }}</span>
             </div>
         </div>
         <header class="site-header">
@@ -29,35 +36,45 @@
                     <span class="brand-mark" aria-hidden="true"></span>
                     <span>
                         <strong>Rihla</strong>
-                        <small>covoiturage régional</small>
+                        <small>{{ 'brand.tagline'|trans }}</small>
                     </span>
                 </a>
-                <nav class="nav" aria-label="Principale">
-                    <a href="{{ path('app_search') }}">Rechercher</a>
+                <nav class="nav" aria-label="{{ 'nav.main'|trans }}">
+                    <a href="{{ path('app_search') }}">{{ 'nav.search'|trans }}</a>
                     {% if app.user %}
                         {% if is_granted('ROLE_ADMIN') %}
-                            <a href="{{ path('admin') }}">Back-office</a>
+                            <a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a>
                         {% else %}
-                            <a href="{{ path('app_driver_trips') }}">Publier</a>
-                            <a href="{{ path('app_my_bookings') }}">Réservations</a>
-                            <a href="{{ path('app_vehicle_index') }}">Véhicules</a>
+                            <a href="{{ path('app_driver_trips') }}">{{ 'nav.publish'|trans }}</a>
+                            <a href="{{ path('app_my_bookings') }}">{{ 'nav.bookings'|trans }}</a>
+                            <a href="{{ path('app_vehicle_index') }}">{{ 'nav.vehicles'|trans }}</a>
                         {% endif %}
                         <span class="nav-user">{{ app.user.userIdentifier }}</span>
-                        <a href="{{ path('app_logout') }}">Déconnexion</a>
+                        <a href="{{ path('app_logout') }}">{{ 'nav.logout'|trans }}</a>
                     {% else %}
-                        <a href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn btn-small btn-primary" href="{{ path('app_register') }}">Créer un compte</a>
+                        <a href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
+                        <a class="btn btn-small btn-primary" href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a>
                     {% endif %}
+                    <span class="lang-switch" aria-label="{{ 'nav.language'|trans }}">
+                        {% for locale in ['fr', 'en', 'ar'] %}
+                            <a
+                                href="{{ path('app_locale', { locale: locale }) }}"
+                                hreflang="{{ locale }}"
+                                lang="{{ locale }}"
+                                class="{{ app.request.locale == locale ? 'is-active' : '' }}"
+                            >{{ locale|upper }}</a>
+                        {% endfor %}
+                    </span>
                 </nav>
             </div>
         </header>
 
         <div class="wrap flashes" role="status">
             {% for message in app.flashes('success') %}
-                <p class="flash flash-ok" data-flash>{{ message }}</p>
+                <p class="flash flash-ok" data-flash>{{ message|trans }}</p>
             {% endfor %}
             {% for message in app.flashes('error') %}
-                <p class="flash flash-bad" data-flash>{{ message }}</p>
+                <p class="flash flash-bad" data-flash>{{ message|trans }}</p>
             {% endfor %}
         </div>
 
@@ -72,41 +89,41 @@
                         <span class="brand-mark" aria-hidden="true"></span>
                         <strong>Rihla</strong>
                     </a>
-                    <p>La même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité du véhicule.</p>
+                    <p>{{ 'footer.pitch'|trans }}</p>
                 </div>
                 <div>
-                    <h3>Voyager</h3>
+                    <h3>{{ 'footer.travel'|trans }}</h3>
                     <ul>
-                        <li><a href="{{ path('app_search') }}">Rechercher un trajet</a></li>
-                        <li><a href="{{ path('app_register') }}">Créer un compte</a></li>
-                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                        <li><a href="{{ path('app_search') }}">{{ 'footer.search'|trans }}</a></li>
+                        <li><a href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a></li>
+                        <li><a href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h3>Conduire</h3>
+                    <h3>{{ 'footer.drive'|trans }}</h3>
                     <ul>
                         {% if is_granted('ROLE_ADMIN') %}
-                            <li><a href="{{ path('admin') }}">Back-office</a></li>
+                            <li><a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a></li>
                         {% else %}
-                            <li><a href="{{ path('app_driver_trip_new') }}">Publier un trajet</a></li>
-                            <li><a href="{{ path('app_vehicle_index') }}">Gérer les véhicules</a></li>
-                            <li><a href="{{ path('app_driver_trips') }}">Espace conducteur</a></li>
+                            <li><a href="{{ path('app_driver_trip_new') }}">{{ 'footer.publish'|trans }}</a></li>
+                            <li><a href="{{ path('app_vehicle_index') }}">{{ 'footer.vehicles'|trans }}</a></li>
+                            <li><a href="{{ path('app_driver_trips') }}">{{ 'footer.driver_space'|trans }}</a></li>
                         {% endif %}
                     </ul>
                 </div>
                 <div>
-                    <h3>Plateforme</h3>
+                    <h3>{{ 'footer.platform'|trans }}</h3>
                     <ul>
                         {% if not is_granted('ROLE_USER') %}
-                            <li><a href="{{ path('admin') }}">Back-office</a></li>
+                            <li><a href="{{ path('admin') }}">{{ 'nav.admin'|trans }}</a></li>
                         {% endif %}
-                        <li>Prix en MAD, sans commission</li>
-                        <li>Annulation et avis intégrés</li>
+                        <li>{{ 'footer.prices'|trans }}</li>
+                        <li>{{ 'footer.extras'|trans }}</li>
                     </ul>
                 </div>
             </div>
             <div class="wrap footer-copy">
-                <p>Rihla · démo locale · pas de paiement réel ni de notifications.</p>
+                <p>{{ 'footer.copy'|trans }}</p>
             </div>
         </footer>
     </body>

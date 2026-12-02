@@ -16,13 +16,13 @@ final class BookingType extends AbstractType
     {
         $builder
             ->add('fromPosition', IntegerType::class, [
-                'label' => 'Embarquement (position)',
+                'label' => 'form.boarding',
             ])
             ->add('toPosition', IntegerType::class, [
-                'label' => 'Descente (position)',
+                'label' => 'form.dropoff',
             ])
             ->add('seats', IntegerType::class, [
-                'label' => 'Places',
+                'label' => 'form.seats',
                 'attr' => ['min' => 1, 'max' => 4],
             ]);
     }

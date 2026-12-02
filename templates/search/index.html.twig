@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Recherche de trajets{% endblock %}
+{% block title %}{{ 'search.page_title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="wrap">
     <div class="page-head">
         <div>
-            <p class="eyebrow">Passagers</p>
-            <h1>Rechercher un trajet</h1>
+            <p class="eyebrow">{{ 'search.eyebrow'|trans }}</p>
+            <h1>{{ 'search.title'|trans }}</h1>
         </div>
     </div>
     {{ form_start(form, { attr: { class: 'search-panel' } }) }}
@@ -16,13 +16,13 @@
             {{ form_row(form.arrival) }}
             {{ form_row(form.date) }}
         </div>
-        <button class="btn btn-primary" type="submit">Chercher</button>
+        <button class="btn btn-primary" type="submit">{{ 'search.submit'|trans }}</button>
     {{ form_end(form) }}
 
     {% if searched %}
-        <h2 class="section-title">Résultats</h2>
+        <h2 class="section-title">{{ 'search.results'|trans }}</h2>
         {% if results is empty %}
-            <p class="muted">Aucun trajet avec au moins une place sur cette portion.</p>
+            <p class="muted">{{ 'search.empty'|trans }}</p>
         {% else %}
             <ul class="result-list">
                 {% for result in results %}
@@ -35,16 +35,16 @@
                                 {{ trip.arrivalCity.name }}
                             </p>
                             <p class="muted">
-                                Départ {{ trip.departureAt|casablanca }}
-                                · {{ trip.pricePerSeat|mad }} / place (trajet complet)
-                                · {{ result.seatsAvailable }} place{{ result.seatsAvailable > 1 ? 's' : '' }} sur la portion
+                                {{ 'search.departure'|trans }} {{ trip.departureAt|casablanca }}
+                                · {{ trip.pricePerSeat|mad }} {{ 'search.full_trip'|trans }}
+                                · {{ 'search.seats_on_portion'|trans({ '%count%': result.seatsAvailable }) }}
                             </p>
                             <p class="muted">
-                                Conducteur
+                                {{ 'search.driver'|trans }}
                                 <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>
                             </p>
                         </div>
-                        <a class="btn" href="{{ path('app_trip_show', { id: trip.id, from: result.fromPosition, to: result.toPosition }) }}">Voir le trajet</a>
+                        <a class="btn" href="{{ path('app_trip_show', { id: trip.id, from: result.fromPosition, to: result.toPosition }) }}">{{ 'search.view'|trans }}</a>
                     </li>
                 {% endfor %}
             </ul>

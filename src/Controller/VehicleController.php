@@ -45,7 +45,7 @@ final class VehicleController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $vehicles->register($this->currentUser(), $data->brand, $data->model, $data->plate, $data->seats);
-                $this->addFlash('success', 'Véhicule enregistré.');
+                $this->addFlash('success', 'flash.vehicle_saved');
 
                 return $this->redirectToRoute('app_vehicle_index');
             } catch (\DomainException|\InvalidArgumentException $exception) {
@@ -55,7 +55,7 @@ final class VehicleController extends AbstractController
 
         return $this->render('vehicle/form.html.twig', [
             'form' => $form,
-            'title' => 'Ajouter un véhicule',
+            'title' => 'vehicle.add_title',
         ]);
     }
 
@@ -76,7 +76,7 @@ final class VehicleController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $vehicles->update($vehicle, $this->currentUser(), $data->brand, $data->model, $data->plate, $data->seats);
-                $this->addFlash('success', 'Véhicule mis à jour.');
+                $this->addFlash('success', 'flash.vehicle_updated');
 
                 return $this->redirectToRoute('app_vehicle_index');
             } catch (\DomainException|\InvalidArgumentException $exception) {
@@ -86,7 +86,7 @@ final class VehicleController extends AbstractController
 
         return $this->render('vehicle/form.html.twig', [
             'form' => $form,
-            'title' => 'Modifier le véhicule',
+            'title' => 'vehicle.edit_title',
         ]);
     }
 
