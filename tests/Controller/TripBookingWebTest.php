@@ -70,6 +70,10 @@ final class TripBookingWebTest extends WebTestCase
         $booking = $em->getRepository(Booking::class)->findOneBy(['passenger' => $passenger]);
         self::assertNotNull($booking);
         self::assertSame(BookingStatus::Confirmed, $booking->getStatus());
+
+        $client->request('GET', '/my-bookings');
+        self::assertSelectorTextContains('.result-cities', 'Marrakech-T');
+        self::assertSelectorTextContains('.result-cities', 'Agadir-T');
     }
 
     public function testBoardingDropoffSelectsExcludeInvalidStops(): void
@@ -129,7 +133,7 @@ final class TripBookingWebTest extends WebTestCase
         $crawler = $client->request('GET', '/trips/'.$trip->getId());
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('button[type="submit"]');
-        self::assertSelectorTextContains('[data-overlap]', 'recouvre');
+        self::assertSelectorTextContains('[data-overlap]', 'itinéraire');
         self::assertStringNotContainsString('overlapping', $crawler->filter('[data-overlap]')->text());
     }
 

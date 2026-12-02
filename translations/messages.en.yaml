@@ -14,7 +14,7 @@ brand:
     tagline: regional carpooling
     title: Rihla — regional carpooling
 topbar:
-    offer: Intercity carpooling in Morocco · seats by segment · simulated payment
+    offer: Intercity carpooling in Morocco · between two cities · simulated payment
     timezone: Times shown in Casablanca time
 footer:
     pitch: The same seat can be resold from one segment to the next, never beyond the vehicle’s capacity.
@@ -31,20 +31,20 @@ footer:
 home:
     title: Regional carpooling
     eyebrow: Intercity · Morocco
-    lede: Publish a trip with stops, book a portion. The same seat can be resold from one segment to the next — never beyond capacity.
+    lede: Publish a trip with stops, book between two cities. The same seat can be resold from one stop to the next — never beyond capacity.
     search: Search for a trip
     sketch_title: Sample stop chain
-    sketch_note: Occupancy is computed per segment. A seat can be sold several times on successive portions.
+    sketch_note: Occupancy is computed between each city. A seat can be sold several times on successive legs.
     stat_seats: seats per booking
     stat_stops: intermediate stops max.
     stat_price: price frozen at booking
     stat_refund: cancellation tiers
     how_title: How it works
     how_lead: One booking path, one cancellation service, a map read from the stored route.
-    step1_title: Search a portion
-    step1_body: Departure city, arrival city and date. Only trips with at least one seat on your portion appear.
+    step1_title: Search for a trip
+    step1_body: Departure city, arrival city and date. Only trips with at least one seat on that route appear.
     step2_title: Book 1 to 4 seats
-    step2_body: Payment is simulated. The booking is born confirmed, and the portion price is copied and never changes.
+    step2_body: Payment is simulated. The booking is born confirmed, and the price is copied and never changes.
     step3_title: Ride, then review
     step3_body: After the trip, passenger and driver rate each other. Cancellation follows the 100% / 50% / 0% tiers.
     corridors_title: Popular corridors
@@ -57,14 +57,14 @@ home:
     g1_title: Occupancy per segment
     g1_body: A seat sold Marrakech–Essaouira can be resold Essaouira–Agadir. Never more than the vehicle’s seats.
     g2_title: Frozen price
-    g2_body: The portion fare is copied onto the booking. No surprise if the driver later changes the trip price.
+    g2_body: The fare between your cities is copied onto the booking. No surprise if the driver later changes the trip price.
     g3_title: One cancellation path
     g3_body: 100% before 24 h, 50% between 24 h and 2 h, 0% after — based on the boarding stop time.
     g4_title: Stored map
     g4_body: The route is frozen at publication. The trip page reads stored geometry, not a new network call.
     faq_title: Frequently asked questions
-    faq1_q: Can I book only a portion of the trip?
-    faq1_a: Yes. You choose the boarding stop and the drop-off stop. Search only shows trips with at least one seat on that portion.
+    faq1_q: Can I book only between two cities on the trip?
+    faq1_a: Yes. You choose the boarding city and the drop-off city. Search only shows trips with at least one seat on that route.
     faq2_q: Is payment real?
     faq2_a: "No. It is a simulation: the booking is born confirmed and “paid”. Refunds follow the tiers with no bank movement."
     faq3_q: Can a driver book their own trip?
@@ -87,10 +87,11 @@ search:
     eyebrow: Passengers
     submit: Search
     results: Results
-    empty: No trip with at least one seat on this portion.
+    empty: No trip with at least one seat between these cities.
+    seats_on_route: "%count% seat(s) available"
+    via_trip: "Driver’s full trip:"
     departure: Departure
     full_trip: / seat (full trip)
-    seats_on_portion: "%count% seat(s) on the portion"
     driver: Driver
     view: View trip
     placeholder_from: Departure city
@@ -141,17 +142,16 @@ trip:
     estimated: Estimated distance
     reviews: "%count% reviews"
     seats_offered: "%count% seats offered"
-    book_title: Book a portion
-    seats_left: "Seats left on the selected portion:"
+    book_title: Book seats
+    seats_left: "Seats available between these cities:"
     copied_price: "Price copied at booking:"
-    per_seat_on_portion: "Price per seat on this portion:"
+    per_seat_on_route: "Price per seat on this route:"
     total_to_pay: "Total to pay:"
     portion_invalid: "Boarding must come before drop-off."
     admin_cannot: An administrator account cannot book.
     own_trip: You cannot book your own trip.
     login_to_book: Sign in
     login_to_book_suffix: to book.
-    position: "pos."
     pay: Confirm and pay (simulation)
     simulated: "Simulated payment: the booking is born confirmed and paid."
     see_bookings: See my bookings
@@ -161,7 +161,8 @@ status:
 booking:
     title: My bookings
     empty: No confirmed booking yet.
-    portion: Portion
+    route: Route
+    trip_full: "Full trip:"
     per_seat: / seat
     refund_estimated: "estimated refund:"
     review: Leave a review
@@ -239,9 +240,9 @@ error:
         closed: This trip is not open for booking.
         own_trip: A driver cannot book their own trip.
         boarding_closed: Booking closes at the boarding time of the departure stop.
-        overlapping: You already have a confirmed booking that covers this portion of the trip.
-        no_seats: Not enough seats left on this portion of the trip.
-        positions: Positions outside the stop chain of this trip.
+        overlapping: You already have a confirmed booking on this trip for the same route.
+        no_seats: Not enough seats between these cities.
+        positions: These cities are not on this trip.
 refund:
     tier:
         full: "More than 24 h before boarding: full refund"

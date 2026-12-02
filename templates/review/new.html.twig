@@ -8,6 +8,7 @@
         <p class="eyebrow">{{ 'review.eyebrow'|trans }}</p>
         <h1>{{ 'review.title'|trans }}</h1>
         <p class="muted">{{ 'review.lead'|trans }}</p>
+        <p class="lede">{{ booking_route(booking) }}</p>
         {{ form_start(form, { attr: { class: 'stack' } }) }}
             {{ form_errors(form) }}
             {{ form_widget(form) }}

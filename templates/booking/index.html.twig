@@ -19,9 +19,9 @@
                 {% set preview = previews[booking.id] %}
                 <li class="result-card">
                     <div>
-                        <p class="result-cities">{{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
+                        <p class="result-cities">{{ booking_route(booking) }}</p>
                         <p class="muted">
-                            {{ 'booking.portion'|trans }} {{ booking.fromPosition }} → {{ booking.toPosition }}
+                            {{ 'booking.trip_full'|trans }} {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}
                             · {{ booking.seats }} {{ 'form.seats'|trans|lower }}
                             · {{ booking.price|mad }} {{ 'booking.per_seat'|trans }}
                         </p>

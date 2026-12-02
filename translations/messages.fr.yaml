@@ -14,10 +14,10 @@ brand:
     tagline: covoiturage régional
     title: Rihla — covoiturage régional
 topbar:
-    offer: Covoiturage interurbain au Maroc · places par tronçon · paiement simulé
+    offer: Covoiturage interurbain au Maroc · entre deux villes · paiement simulé
     timezone: Horaires affichés en heure de Casablanca
 footer:
-    pitch: La même place se revend d’un tronçon à l’autre, jamais au-delà de la capacité du véhicule.
+    pitch: La même place peut être revendue d’une ville à l’autre, jamais au-delà de la capacité du véhicule.
     travel: Voyager
     search: Rechercher un trajet
     drive: Conduire
@@ -31,20 +31,20 @@ footer:
 home:
     title: Covoiturage régional
     eyebrow: Interurbain · Maroc
-    lede: Publiez un trajet avec des étapes, réservez une portion. La même place se revend d’un tronçon à l’autre — jamais au-delà de la capacité.
+    lede: Publiez un trajet avec des étapes, réservez entre deux villes. La même place peut être revendue d’une étape à l’autre — jamais au-delà de la capacité.
     search: Chercher un trajet
     sketch_title: Exemple de chaîne d’arrêts
-    sketch_note: Occupation calculée par tronçon. Une place peut être vendue plusieurs fois sur des portions successives.
+    sketch_note: Occupation calculée entre chaque ville. Une place peut être vendue plusieurs fois sur des étapes successives.
     stat_seats: places par réservation
     stat_stops: arrêts intermédiaires max.
     stat_price: prix figé à la réservation
     stat_refund: paliers d’annulation
     how_title: Comment ça marche
     how_lead: Un seul parcours de réservation, un seul service d’annulation, une carte lue depuis l’itinéraire enregistré.
-    step1_title: Cherchez une portion
-    step1_body: Ville de départ, d’arrivée et date. Seuls les trajets avec au moins une place sur votre portion apparaissent.
+    step1_title: Cherchez un trajet
+    step1_body: Ville de départ, ville d’arrivée et date. Seuls les trajets avec au moins une place sur cet itinéraire apparaissent.
     step2_title: Réservez 1 à 4 places
-    step2_body: Le paiement est simulé. La réservation naît confirmée, le prix de la portion est copié et ne change plus.
+    step2_body: Le paiement est simulé. La réservation naît confirmée, le prix est copié et ne change plus.
     step3_title: Voyagez, puis notez
     step3_body: Après le trajet, passager et conducteur s’évaluent mutuellement. L’annulation suit les paliers 100 % / 50 % / 0 %.
     corridors_title: Corridors fréquents
@@ -54,17 +54,17 @@ home:
     editable: Sans réservation · modifiable par le conducteur
     guarantees_title: Ce que la plateforme garantit
     guarantees_lead: Les mêmes règles côté passager, conducteur et back-office.
-    g1_title: Occupation par tronçon
+    g1_title: Occupation entre les villes
     g1_body: Une place vendue Marrakech–Essaouira peut être revendue Essaouira–Agadir. Jamais plus que les sièges du véhicule.
     g2_title: Prix figé
-    g2_body: Le tarif de la portion est copié sur la réservation. Plus de surprise si le conducteur change le prix du trajet.
+    g2_body: Le tarif entre vos villes est copié sur la réservation. Plus de surprise si le conducteur change le prix du trajet.
     g3_title: Annulation unique
     g3_body: 100 % avant 24 h, 50 % entre 24 h et 2 h, 0 % ensuite — calculé sur l’heure d’embarquement de l’arrêt.
     g4_title: Carte enregistrée
     g4_body: L’itinéraire est figé à la publication. La fiche trajet affiche la géométrie stockée, pas un nouvel appel réseau.
     faq_title: Questions fréquentes
-    faq1_q: Puis-je réserver seulement une portion du trajet ?
-    faq1_a: Oui. Vous choisissez l’arrêt d’embarquement et l’arrêt d’arrivée. La recherche n’affiche que les trajets avec au moins une place sur cette portion.
+    faq1_q: Puis-je réserver seulement entre deux villes du trajet ?
+    faq1_a: Oui. Vous choisissez la ville d’embarquement et la ville de descente. La recherche n’affiche que les trajets avec au moins une place sur cet itinéraire.
     faq2_q: Le paiement est-il réel ?
     faq2_a: "Non. C’est une simulation : la réservation naît confirmée et « payée ». Les remboursements suivent les paliers sans mouvement bancaire."
     faq3_q: Un conducteur peut-il réserver son propre trajet ?
@@ -87,10 +87,11 @@ search:
     eyebrow: Passagers
     submit: Chercher
     results: Résultats
-    empty: Aucun trajet avec au moins une place sur cette portion.
+    empty: Aucun trajet avec au moins une place entre ces villes.
+    seats_on_route: "%count% place(s) disponibles"
+    via_trip: "Trajet conducteur :"
     departure: Départ
     full_trip: / place (trajet complet)
-    seats_on_portion: "%count% place(s) sur la portion"
     driver: Conducteur
     view: Voir le trajet
     placeholder_from: Ville de départ
@@ -141,17 +142,16 @@ trip:
     estimated: Distance estimée
     reviews: "%count% avis"
     seats_offered: "%count% places proposées"
-    book_title: Réserver une portion
-    seats_left: "Places disponibles sur la portion sélectionnée :"
+    book_title: Réserver des places
+    seats_left: "Places disponibles entre ces villes :"
     copied_price: "Prix copié à la réservation :"
-    per_seat_on_portion: "Prix par place sur cette portion :"
+    per_seat_on_route: "Prix par place sur cet itinéraire :"
     total_to_pay: "Total à payer :"
     portion_invalid: "L’embarquement doit être avant la descente."
     admin_cannot: Un compte administrateur ne peut pas réserver.
     own_trip: Vous ne pouvez pas réserver votre propre trajet.
     login_to_book: Connectez-vous
     login_to_book_suffix: pour réserver.
-    position: "pos."
     pay: Confirmer et payer (simulation)
     simulated: "Paiement simulé : la réservation naît confirmée et payée."
     see_bookings: Voir mes réservations
@@ -161,7 +161,8 @@ status:
 booking:
     title: Mes réservations
     empty: Aucune réservation confirmée pour le moment.
-    portion: Portion
+    route: Itinéraire
+    trip_full: "Trajet complet :"
     per_seat: / place
     refund_estimated: "remboursement estimé :"
     review: Laisser un avis
@@ -239,9 +240,9 @@ error:
         closed: Ce trajet n’est plus ouvert à la réservation.
         own_trip: Vous ne pouvez pas réserver votre propre trajet.
         boarding_closed: La réservation se ferme à l’heure d’embarquement de l’arrêt de départ.
-        overlapping: Vous avez déjà une réservation confirmée qui recouvre cette portion de trajet.
-        no_seats: Plus assez de places sur cette portion.
-        positions: Arrêts hors de la chaîne de ce trajet.
+        overlapping: Vous avez déjà une réservation confirmée sur ce trajet pour ce même itinéraire.
+        no_seats: Plus assez de places entre ces villes.
+        positions: Ces villes ne font pas partie de ce trajet.
 refund:
     tier:
         full: "Plus de 24 h avant l’embarquement : remboursement intégral"

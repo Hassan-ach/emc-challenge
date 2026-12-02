@@ -19,7 +19,7 @@
             <thead>
                 <tr>
                     <th>{{ 'driver.passenger'|trans }}</th>
-                    <th>{{ 'booking.portion'|trans }}</th>
+                    <th>{{ 'booking.route'|trans }}</th>
                     <th>{{ 'form.seats'|trans }}</th>
                     <th>{{ 'booking.per_seat'|trans }}</th>
                 </tr>
@@ -31,7 +31,7 @@
                             <a href="{{ path('app_profile_show', { id: booking.passenger.id }) }}">{{ booking.passenger.displayName }}</a>
                             {% if booking.passenger.phone %}<br><small>{{ booking.passenger.phone }}</small>{% endif %}
                         </td>
-                        <td>{{ booking.fromPosition }} → {{ booking.toPosition }}</td>
+                        <td>{{ booking_route(booking) }}</td>
                         <td>{{ booking.seats }}</td>
                         <td>{{ booking.price|mad }}</td>
                     </tr>

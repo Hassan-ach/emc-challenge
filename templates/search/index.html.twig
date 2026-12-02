@@ -30,15 +30,17 @@
                     <li class="result-card">
                         <div>
                             <p class="result-cities">
-                                {{ trip.departureCity.name }}
+                                {{ result.fromCity }}
                                 <span aria-hidden="true">→</span>
-                                {{ trip.arrivalCity.name }}
+                                {{ result.toCity }}
                             </p>
                             <p class="muted">
                                 {{ 'search.departure'|trans }} {{ trip.departureAt|casablanca }}
-                                · {{ trip.pricePerSeat|mad }} {{ 'search.full_trip'|trans }}
-                                · {{ 'search.seats_on_portion'|trans({ '%count%': result.seatsAvailable }) }}
+                                · {{ 'search.seats_on_route'|trans({ '%count%': result.seatsAvailable }) }}
                             </p>
+                            {% if trip.departureCity.name != result.fromCity or trip.arrivalCity.name != result.toCity %}
+                                <p class="muted">{{ 'search.via_trip'|trans }} {{ trip.departureCity.name }} → {{ trip.arrivalCity.name }}</p>
+                            {% endif %}
                             <p class="muted">
                                 {{ 'search.driver'|trans }}
                                 <a href="{{ path('app_profile_show', { id: trip.driver.id }) }}">{{ trip.driver.displayName }}</a>

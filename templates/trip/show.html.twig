@@ -74,7 +74,7 @@
                 {{ form_row(bookingForm.seats) }}
                 <div class="booking-quote" aria-live="polite">
                     <p class="muted">{{ 'trip.seats_left'|trans }} <strong data-booking-seats-left>{{ seatsAvailable }}</strong></p>
-                    <p>{{ 'trip.per_seat_on_portion'|trans }} <strong data-booking-unit-price>{{ portionPrice|mad }}</strong></p>
+                    <p>{{ 'trip.per_seat_on_route'|trans }} <strong data-booking-unit-price>{{ portionPrice|mad }}</strong></p>
                     <p class="booking-total">{{ 'trip.total_to_pay'|trans }} <strong data-booking-total-price>{{ bookingTotalPrice|mad }}</strong></p>
                 </div>
                 <button class="btn btn-primary" type="submit" data-booking-submit>{{ 'trip.pay'|trans }}</button>

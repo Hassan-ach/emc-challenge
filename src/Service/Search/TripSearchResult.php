@@ -13,6 +13,8 @@ final class TripSearchResult
         public readonly int $fromPosition,
         public readonly int $toPosition,
         public readonly int $seatsAvailable,
+        public readonly string $fromCity,
+        public readonly string $toCity,
     ) {
     }
 }

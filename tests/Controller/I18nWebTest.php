@@ -69,15 +69,15 @@ final class I18nWebTest extends WebTestCase
         $translator = static::getContainer()->get(TranslatorInterface::class);
 
         self::assertSame(
-            'Vous avez déjà une réservation confirmée qui recouvre cette portion de trajet.',
+            'Vous avez déjà une réservation confirmée sur ce trajet pour ce même itinéraire.',
             $translator->trans('error.booking.overlapping', [], 'messages', 'fr')
         );
         self::assertSame(
-            'You already have a confirmed booking that covers this portion of the trip.',
+            'You already have a confirmed booking on this trip for the same route.',
             $translator->trans('error.booking.overlapping', [], 'messages', 'en')
         );
         self::assertSame(
-            'لديك بالفعل حجز مؤكد يغطي هذا الجزء من الرحلة.',
+            'لديك بالفعل حجز مؤكد على هذه الرحلة لنفس المسار.',
             $translator->trans('error.booking.overlapping', [], 'messages', 'ar')
         );
     }

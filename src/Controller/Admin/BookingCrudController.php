@@ -8,6 +8,7 @@ use App\Entity\Admin;
 use App\Entity\Booking;
 use App\Entity\BookingStatus;
 use App\Service\Booking\CancellationService;
+use App\Service\Trip\TripStopNames;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -63,8 +64,20 @@ final class BookingCrudController extends AbstractCrudController
         yield IdField::new('id');
         yield AssociationField::new('trip', 'Trajet');
         yield AssociationField::new('passenger', 'Passager');
-        yield IntegerField::new('fromPosition', 'De');
-        yield IntegerField::new('toPosition', 'À');
+        yield TextField::new('itinerary', 'Itinéraire')
+            ->hideOnForm()
+            ->formatValue(static function ($value, Booking $booking): string {
+                $trip = $booking->getTrip();
+                if ($trip === null) {
+                    return '—';
+                }
+
+                return TripStopNames::formatRoute(
+                    $trip,
+                    (int) $booking->getFromPosition(),
+                    (int) $booking->getToPosition()
+                );
+            });
         yield IntegerField::new('seats', 'Places');
         yield TextField::new('price', 'Prix');
         yield TextField::new('status', 'Statut')->formatValue(

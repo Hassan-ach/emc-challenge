@@ -6,6 +6,7 @@ namespace App\Service\Search;
 
 use App\Entity\City;
 use App\Entity\Trip;
+use App\Service\Trip\TripStopNames;
 use App\Entity\TripStatus;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -79,11 +80,15 @@ final class TripSearchService
             if ($trip === null) {
                 continue;
             }
+            $fromPosition = (int) $row['from_pos'];
+            $toPosition = (int) $row['to_pos'];
             $results[] = new TripSearchResult(
                 trip: $trip,
-                fromPosition: (int) $row['from_pos'],
-                toPosition: (int) $row['to_pos'],
-                seatsAvailable: (int) $row['seats_available']
+                fromPosition: $fromPosition,
+                toPosition: $toPosition,
+                seatsAvailable: (int) $row['seats_available'],
+                fromCity: TripStopNames::cityAt($trip, $fromPosition) ?? '',
+                toCity: TripStopNames::cityAt($trip, $toPosition) ?? '',
             );
         }
 
@@ -107,10 +112,10 @@ final class TripSearchService
         $trips = $this->em->getRepository(Trip::class)->createQueryBuilder('t')
             ->leftJoin('t.driver', 'd')->addSelect('d')
             ->leftJoin('t.vehicle', 'v')->addSelect('v')
-            ->leftJoin('t.departureCity', 'dc')->addSelect('dc')
-            ->leftJoin('t.arrivalCity', 'ac')->addSelect('ac')
             ->leftJoin('t.stops', 's')->addSelect('s')
             ->leftJoin('s.city', 'sc')->addSelect('sc')
+            ->leftJoin('t.departureCity', 'dc')->addSelect('dc')
+            ->leftJoin('t.arrivalCity', 'ac')->addSelect('ac')
             ->where('t.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->getQuery()
