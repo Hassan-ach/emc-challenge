@@ -41,6 +41,22 @@ final class AdminBackOfficeTest extends WebTestCase
         self::assertTrue($client->getResponse()->isSuccessful() || $client->getResponse()->isRedirection());
     }
 
+    public function testLegacyAdminPathRedirectsWithLocaleInUrl(): void
+    {
+        $client = static::createClient();
+        $admin = (new UiFixtures(static::getContainer()->get(EntityManagerInterface::class)))
+            ->admin('admin.legacypath@example.com');
+        $client->loginUser($admin);
+
+        $client->request('GET', '/admin/review');
+        self::assertResponseRedirects('/admin/fr/review');
+        $client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $client->request('GET', '/admin/review?_locale=ar');
+        self::assertResponseRedirects('/admin/ar/review');
+    }
+
     public function testAdminHonoursLocaleInUrl(): void
     {
         $client = static::createClient();
