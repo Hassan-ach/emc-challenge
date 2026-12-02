@@ -79,7 +79,7 @@ final class BookingCrudController extends AbstractCrudController
                 );
             });
         yield IntegerField::new('seats', 'Places');
-        yield TextField::new('price', 'Prix');
+        yield TextField::new('price', 'Prix / place');
         yield TextField::new('status', 'Statut')->formatValue(
             static fn ($value, Booking $booking): string => $booking->getStatus()->value
         );

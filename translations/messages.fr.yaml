@@ -163,6 +163,10 @@ booking:
     empty: Aucune réservation confirmée pour le moment.
     route: Itinéraire
     trip_full: "Trajet complet :"
+    col_unit_price: Prix / place
+    col_amount_paid: Montant payé
+    unit_price: "%amount% / place"
+    total_paid: "Total payé : %amount%"
     per_seat: / place
     refund_estimated: "remboursement estimé :"
     review: Laisser un avis

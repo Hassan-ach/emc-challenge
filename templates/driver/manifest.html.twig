@@ -21,7 +21,8 @@
                     <th>{{ 'driver.passenger'|trans }}</th>
                     <th>{{ 'booking.route'|trans }}</th>
                     <th>{{ 'form.seats'|trans }}</th>
-                    <th>{{ 'booking.per_seat'|trans }}</th>
+                    <th>{{ 'booking.col_unit_price'|trans }}</th>
+                    <th>{{ 'booking.col_amount_paid'|trans }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,7 +34,8 @@
                         </td>
                         <td>{{ booking_route(booking) }}</td>
                         <td>{{ booking.seats }}</td>
-                        <td>{{ booking.price|mad }}</td>
+                        <td>{{ booking_unit_price(booking)|mad }}</td>
+                        <td>{{ booking_total_paid(booking)|mad }}</td>
                     </tr>
                 {% endfor %}
             </tbody>

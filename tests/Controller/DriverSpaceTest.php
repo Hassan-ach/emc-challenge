@@ -65,10 +65,24 @@ final class DriverSpaceTest extends WebTestCase
             new \DateTimeImmutable('2026-12-26 10:00:00', new \DateTimeZone('UTC')),
         );
 
+        $passenger = $fx->user('passenger.manifest@example.com');
+        $fx->book(
+            $passenger,
+            $trip,
+            0,
+            1,
+            2,
+            new \DateTimeImmutable('2026-12-20 08:00:00', new \DateTimeZone('UTC'))
+        );
+
         $client->loginUser($driver);
-        $client->request('GET', '/driver/trips/'.$trip->getId().'/manifest');
+        $crawler = $client->request('GET', '/driver/trips/'.$trip->getId().'/manifest');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Manifeste');
+        $headers = $crawler->filter('thead th')->each(static fn ($node): string => trim($node->text()));
+        self::assertContains('Montant payé', $headers);
+        self::assertContains('Prix / place', $headers);
+        self::assertGreaterThanOrEqual(1, $crawler->filter('tbody tr')->count());
 
         $client->loginUser($other);
         $client->request('GET', '/driver/trips/'.$trip->getId().'/manifest');

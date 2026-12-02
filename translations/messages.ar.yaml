@@ -164,6 +164,10 @@ booking:
     empty: لا يوجد حجز مؤكد حالياً.
     route: المسار
     trip_full: "الرحلة الكاملة:"
+    col_unit_price: السعر / مقعد
+    col_amount_paid: المبلغ المدفوع
+    unit_price: "%amount% / مقعد"
+    total_paid: "المجموع المدفوع : %amount%"
     per_seat: / مقعد
     refund_estimated: "الاسترداد التقديري:"
     review: اترك تقييماً

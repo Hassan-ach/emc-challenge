@@ -6,6 +6,7 @@ namespace App\Twig;
 
 use App\Entity\Booking;
 use App\Entity\Trip;
+use App\Service\Booking\BookingAmounts;
 use App\Service\Trip\TripStopNames;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
@@ -35,6 +36,8 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('stop_time', $this->stopTime(...)),
             new TwigFunction('trip_route', $this->tripRoute(...)),
             new TwigFunction('booking_route', $this->bookingRoute(...)),
+            new TwigFunction('booking_total_paid', $this->bookingTotalPaid(...)),
+            new TwigFunction('booking_unit_price', $this->bookingUnitPrice(...)),
         ];
     }
 
@@ -46,6 +49,16 @@ final class AppExtension extends AbstractExtension
     public function bookingRoute(Booking $booking): string
     {
         return TripStopNames::formatBookingRoute($booking);
+    }
+
+    public function bookingTotalPaid(Booking $booking): ?string
+    {
+        return BookingAmounts::totalPaid($booking);
+    }
+
+    public function bookingUnitPrice(Booking $booking): ?string
+    {
+        return BookingAmounts::unitPrice($booking);
     }
 
     public function casablanca(\DateTimeInterface $dateTime, string $format = 'd/m/Y H:i'): string

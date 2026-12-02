@@ -163,6 +163,10 @@ booking:
     empty: No confirmed booking yet.
     route: Route
     trip_full: "Full trip:"
+    col_unit_price: Price / seat
+    col_amount_paid: Amount paid
+    unit_price: "%amount% / seat"
+    total_paid: "Total paid: %amount%"
     per_seat: / seat
     refund_estimated: "estimated refund:"
     review: Leave a review
